@@ -3,6 +3,7 @@ add_library(canis_core STATIC
   src/canis_c_api.cpp
   src/alpha.cpp
   src/sett_gateway.cpp
+  src/sett_gateway_c_api.cpp
 )
 target_include_directories(canis_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(canis_core PUBLIC cxx_std_11)
