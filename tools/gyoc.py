@@ -236,7 +236,7 @@ def emit_ir(program):
         if isinstance(value, list): return [normalize(item) for item in value]
         if isinstance(value, tuple): return [normalize(item) for item in value]
         return value
-    return json.dumps({"ir_version": 1, "language": "ɣơ", "functions": normalize(program.functions)}, sort_keys=True, indent=2) + "\\n"
+    return json.dumps({"ir_version": 1, "language": "ɣơ", "functions": normalize(program.functions)}, sort_keys=True, indent=2) + "\n"
 
 def diagnostics(error, filename):
     t = error.token
