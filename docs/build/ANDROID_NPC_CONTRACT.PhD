@@ -1,0 +1,31 @@
+# CANIS Android Native Platform Contract (.PhD)
+
+format: CANIS-PLATFORM-CONTRACT/1
+platform: android
+abi: arm64-v8a
+minimum_api: 21
+native_contract_fixture: android/fixtures/canis_npc_fixture.cpp
+jni_bridge: android/src/canis_jni.cpp
+cmake_target: canis_android_npc_fixture
+required_exports:
+  - canis_validate_observation
+  - canis_engine_version
+preserved_companions:
+  - YARO-0001
+  - CANIS-ORIG-0001
+  - CANIS-ORIG-0002
+
+build_ethics:
+  - Drive Slow: configure, compile, link, and validate as separate stages.
+  - NPC means Native Platform Contract; it is a deterministic compile/link fixture.
+  - NPC is not a compiler, SDK, emulator, ABI translator, or replacement for the actual Android NDK.
+  - A real arm64-v8a Android binary requires the Android NDK toolchain.
+  - Never label a host-only fixture as an Android build.
+  - Keep external provider and memory consent disabled by default.
+  - Do not modify main or replace existing companion records.
+
+acceptance:
+  - Android NDK toolchain file exists.
+  - canis_android and stride_android build for arm64-v8a.
+  - canis_android_npc_fixture compiles and links.
+  - Host CANIS self-check and CTest pass independently.
