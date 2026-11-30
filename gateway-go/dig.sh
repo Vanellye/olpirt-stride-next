@@ -14,6 +14,13 @@ for ID in YARO-0001 CANIS-ORIG-0001 CANIS-ORIG-0002; do
   echo "PASS: $ID exists in native registry"
 done
 
+echo "========== DIG 2B: PLATFORM CONTRACT SPECS =========="
+test -s docs/build/ANDROID_NPC_CONTRACT.PhD
+test -s docs/build/IOS_SIMULATOR_CONTRACT.PhD
+grep -q "actual Android NDK" docs/build/ANDROID_NPC_CONTRACT.PhD
+grep -q "Objective-C++" docs/build/IOS_SIMULATOR_CONTRACT.PhD
+echo "PASS: Android and iOS .PhD contracts are present"
+
 echo "========== DIG 3: NATIVE GO TESTS =========="
 cd gateway-go
 CGO_ENABLED=1 go test -count=1 -v ./...
