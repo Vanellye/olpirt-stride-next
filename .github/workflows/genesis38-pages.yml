@@ -1,0 +1,44 @@
+name: Genesis 38 static site
+
+on:
+  push:
+    branches: [feature/genesis38-static-pages]
+    paths:
+      - "static/genesis38/source.zip.b64"
+      - ".github/workflows/genesis38-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and validate static package
+        run: |
+          mkdir -p /tmp/genesis38
+          base64 --decode static/genesis38/source.zip.b64 > /tmp/genesis38/source.zip
+          unzip -q /tmp/genesis38/source.zip -d /tmp/genesis38/site
+          test -s /tmp/genesis38/site/index.html
+          test -s /tmp/genesis38/site/core.js
+          test -s /tmp/genesis38/site/learning.js
+          test -s /tmp/genesis38/site/genesis-registry.json
+          node /tmp/genesis38/site/test.js
+          echo "Genesis 38 static payload validated."
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/genesis38/site
+      - id: deployment
+        uses: actions/deploy-pages@v4
