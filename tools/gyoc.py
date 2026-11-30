@@ -1,168 +1,252 @@
 #!/usr/bin/env python3
-"""Ɣơ bootstrap compiler: shared parser/typed IR, C++ and LLVM-IR backends."""
+"""Ɣơ bootstrap frontend: lexer, parser, typed IR, source diagnostics, C++ and LLVM IR."""
 import argparse, dataclasses, pathlib, re, sys
 
-TOKEN = re.compile(r"\s+|//[^\n]*|[A-Za-z_][A-Za-z0-9_]*|[0-9]+|->|==|[+*/(){}:,;=\-]")
-@dataclasses.dataclass
-class Tok:
+@dataclasses.dataclass(frozen=True)
+class Token:
     kind: str
     value: str
-    pos: int
-class Error(Exception): pass
+    offset: int
+    line: int
+    column: int
+
+class GyoError(Exception):
+    def __init__(self, message, token=None):
+        self.message, self.token = message, token
+        super().__init__(message)
+
 class Lexer:
-    def __init__(self, text):
-        self.items=[]
-        pos=0
-        while pos<len(text):
-            m=TOKEN.match(text,pos)
-            if not m: raise Error(f"lex error at byte {pos}: {text[pos:pos+16]!r}")
-            v=m.group(0); start=pos; pos=m.end()
-            if v.isspace() or v.startswith("//"): continue
-            kind="id" if v[0].isalpha() or v[0]=="_" else ("int" if v[0].isdigit() else v)
-            self.items.append(Tok(kind,v,start))
-        self.items.append(Tok("eof","",len(text)))
+    pattern = re.compile(r"(?P<ws>\s+)|(?P<comment>//[^\n]*)|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<int>[0-9]+)|(?P<op>->|[+*/(){}:,;=\-])")
+    def __init__(self, source, filename="<input>"):
+        self.source, self.filename, self.tokens = source, filename, []
+        pos, line, col = 0, 1, 1
+        while pos < len(source):
+            m = self.pattern.match(source, pos)
+            if not m:
+                raise GyoError(f"unrecognized character {source[pos]!r}", Token("invalid", source[pos], pos, line, col))
+            value, kind = m.group(), m.lastgroup
+            tok = Token(kind, value, pos, line, col)
+            if kind not in ("ws", "comment"): self.tokens.append(tok)
+            for ch in value:
+                if ch == "\n": line, col = line + 1, 1
+                else: col += 1
+            pos = m.end()
+        self.tokens.append(Token("eof", "", pos, line, col))
+
+@dataclasses.dataclass
+class Expr:
+    kind: str
+    value: object
+    children: list
+    token: Token
+    type: str = None
+
+@dataclasses.dataclass
+class Stmt:
+    kind: str
+    name: str
+    declared_type: str
+    expr: Expr
+    token: Token
+
+@dataclasses.dataclass
+class Function:
+    name: str
+    params: list
+    result: str
+    body: list
+    token: Token
+
+@dataclasses.dataclass
+class Program:
+    functions: list
+
 class Parser:
-    def __init__(self,text): self.ts=Lexer(text).items; self.i=0
-    def peek(self): return self.ts[self.i]
-    def take(self,v=None):
-        t=self.peek()
-        if v is not None and t.value!=v: raise Error(f"parse error at {t.pos}: expected {v!r}, got {t.value!r}")
-        self.i+=1; return t
-    def ident(self):
-        t=self.take()
-        if t.kind!="id": raise Error(f"expected identifier at {t.pos}")
-        return t.value
-    def typ(self):
-        t=self.ident()
-        if t not in ("i32","i64"): raise Error(f"unsupported type {t!r}")
+    def __init__(self, source, filename="<input>"):
+        self.tokens = Lexer(source, filename).tokens
+        self.i, self.filename = 0, filename
+    def peek(self): return self.tokens[self.i]
+    def take(self, value=None):
+        t = self.peek()
+        if value is not None and t.value != value: raise GyoError(f"expected {value!r}, found {t.value or 'end of file'!r}", t)
+        self.i += 1
         return t
-    def program(self):
-        fs=[]
-        while self.peek().kind!="eof":
-            self.take("fn"); name=self.ident(); self.take("("); args=[]
-            if self.peek().value!=")":
+    def identifier(self):
+        t = self.take()
+        if t.kind != "id" or t.value in ("fn", "let", "return"): raise GyoError("expected identifier", t)
+        return t
+    def type_name(self):
+        t = self.identifier()
+        if t.value not in ("i32", "i64"): raise GyoError(f"unsupported type {t.value!r}; expected i32 or i64", t)
+        return t.value
+    def parse(self):
+        functions = []
+        while self.peek().kind != "eof":
+            start = self.take("fn")
+            name = self.identifier().value
+            self.take("("); params = []
+            if self.peek().value != ")":
                 while True:
-                    n=self.ident(); self.take(":"); ty=self.typ(); args.append((n,ty))
-                    if self.peek().value!=",": break
+                    p = self.identifier(); self.take(":"); params.append((p.value, self.type_name(), p))
+                    if self.peek().value != ",": break
                     self.take(",")
-            self.take(")"); self.take("->"); ret=self.typ(); self.take("{")
-            body=[]
-            while self.peek().value!="}":
-                if self.peek().value=="let":
-                    self.take("let"); n=self.ident(); self.take(":"); ty=self.typ(); self.take("="); e=self.expr(); self.take(";")
-                    body.append(("let",n,ty,e))
-                else:
-                    self.take("return"); e=self.expr(); self.take(";"); body.append(("return",e))
-                    if self.peek().value!="}": raise Error("only one terminal return is supported")
-            self.take("}"); fs.append((name,args,ret,body))
-        if not fs or not any(f[0]=="main" and not f[1] and f[2]=="i32" for f in fs):
-            raise Error("program requires fn main() -> i32")
-        names=[f[0] for f in fs]
-        if len(names)!=len(set(names)): raise Error("duplicate function")
-        return fs
-    def expr(self,minp=0):
-        t=self.take()
-        if t.kind=="int": left=("num",int(t.value))
-        elif t.value=="(": left=self.expr(); self.take(")")
-        elif t.kind=="id":
-            if self.peek().value=="(":
-                self.take("("); args=[]
-                if self.peek().value!=")":
+            self.take(")"); self.take("->"); result = self.type_name(); self.take("{")
+            body = []
+            while self.peek().value != "}":
+                if self.peek().kind == "eof": raise GyoError("unterminated function body", self.peek())
+                t = self.peek()
+                if t.value == "let":
+                    self.take(); n = self.identifier(); self.take(":"); ty = self.type_name(); self.take("=")
+                    e = self.expression(); self.take(";"); body.append(Stmt("let", n.value, ty, e, n))
+                elif t.value == "return":
+                    self.take(); e = self.expression(); self.take(";"); body.append(Stmt("return", None, None, e, t))
+                    if self.peek().value != "}": raise GyoError("return must be the final statement in this language subset", self.peek())
+                else: raise GyoError("expected let or return statement", t)
+            self.take("}")
+            functions.append(Function(name, params, result, body, start))
+        if not functions: raise GyoError("program must define fn main() -> i32", self.peek())
+        names = [f.name for f in functions]
+        if len(names) != len(set(names)): raise GyoError("duplicate function declaration", next(f.token for f in functions if names.count(f.name) > 1))
+        if not any(f.name == "main" and not f.params and f.result == "i32" for f in functions):
+            raise GyoError("program must define fn main() -> i32", functions[0].token)
+        return Program(functions)
+    def expression(self, min_precedence=0):
+        t = self.take()
+        if t.kind == "int": left = Expr("number", int(t.value), [], t)
+        elif t.value == "(":
+            left = self.expression(); self.take(")")
+        elif t.value == "-": left = Expr("neg", "-", [self.expression(30)], t)
+        elif t.kind == "id":
+            if self.peek().value == "(":
+                self.take("("); args = []
+                if self.peek().value != ")":
                     while True:
-                        args.append(self.expr())
-                        if self.peek().value!=",": break
+                        args.append(self.expression())
+                        if self.peek().value != ",": break
                         self.take(",")
-                self.take(")"); left=("call",t.value,args)
-            else: left=("var",t.value)
-        elif t.value=="-": left=("neg",self.expr(30))
-        else: raise Error(f"expected expression at {t.pos}")
-        prec={"+":10,"-":10,"*":20,"/":20}
-        while self.peek().value in prec and prec[self.peek().value]>=minp:
-            op=self.take().value; right=self.expr(prec[op]+1); left=("bin",op,left,right)
+                self.take(")"); left = Expr("call", t.value, args, t)
+            else: left = Expr("variable", t.value, [], t)
+        else: raise GyoError("expected expression", t)
+        precedence = {"+":10, "-":10, "*":20, "/":20}
+        while self.peek().value in precedence and precedence[self.peek().value] >= min_precedence:
+            op = self.take(); right = self.expression(precedence[op.value] + 1)
+            left = Expr("binary", op.value, [left, right], op)
         return left
 
-def check(fs):
-    signatures={n:([t for _,t in a],r) for n,a,r,_ in fs}
-    for n,args,ret,body in fs:
-        env={k:v for k,v in args}; returned=False
-        for st in body:
-            if st[0]=="let":
-                _,name,ty,e=st
-                if name in env: raise Error(f"{n}: duplicate binding {name}")
-                got=infer(e,env,signatures)
-                if got!=ty: raise Error(f"{n}: binding {name} expects {ty}, got {got}")
-                env[name]=ty
+def type_check(program):
+    signatures = {f.name: ([p[1] for p in f.params], f.result) for f in program.functions}
+    for f in program.functions:
+        env = {}
+        for name, ty, tok in f.params:
+            if name in env: raise GyoError(f"duplicate parameter {name!r}", tok)
+            env[name] = ty
+        returned = False
+        for st in f.body:
+            if st.kind == "let":
+                if st.name in env: raise GyoError(f"duplicate binding {st.name!r}", st.token)
+                actual = infer(st.expr, env, signatures)
+                if actual != st.declared_type: raise GyoError(f"binding {st.name!r} declares {st.declared_type} but expression has type {actual}", st.token)
+                env[st.name] = st.declared_type
             else:
-                got=infer(st[1],env,signatures)
-                if got!=ret: raise Error(f"{n}: return expects {ret}, got {got}")
-                returned=True
-        if not returned: raise Error(f"{n}: missing return")
-def infer(e,env,sigs):
-    k=e[0]
-    if k=="num": return "i32" if e[1] < 2**31 else "i64"
-    if k=="var":
-        if e[1] not in env: raise Error(f"unknown variable {e[1]}")
-        return env[e[1]]
-    if k=="neg": return infer(e[1],env,sigs)
-    if k=="bin":
-        a=infer(e[2],env,sigs); b=infer(e[3],env,sigs)
-        if a!=b: raise Error(f"arithmetic type mismatch: {a} and {b}")
-        return a
-    if k=="call":
-        if e[1] not in sigs: raise Error(f"unknown function {e[1]}")
-        params,ret=sigs[e[1]]
-        if len(params)!=len(e[2]): raise Error(f"{e[1]} argument count mismatch")
-        for x,t in zip(e[2],params):
-            if infer(x,env,sigs)!=t: raise Error(f"{e[1]} argument type mismatch")
-        return ret
+                actual = infer(st.expr, env, signatures)
+                if actual != f.result: raise GyoError(f"return type is {actual}; function requires {f.result}", st.token)
+                returned = True
+        if not returned: raise GyoError(f"function {f.name!r} has no return statement", f.token)
+    return program
+
+def infer(e, env, signatures):
+    if e.kind == "number":
+        if e.value > 2**63-1: raise GyoError("integer literal exceeds i64 range", e.token)
+        e.type = "i32" if e.value <= 2**31-1 else "i64"
+    elif e.kind == "variable":
+        if e.value not in env: raise GyoError(f"unknown variable {e.value!r}", e.token)
+        e.type = env[e.value]
+    elif e.kind == "neg":
+        e.type = infer(e.children[0], env, signatures)
+    elif e.kind == "binary":
+        a, b = (infer(x, env, signatures) for x in e.children)
+        if a != b: raise GyoError(f"operator {e.value!r} cannot combine {a} and {b}", e.token)
+        e.type = a
+    elif e.kind == "call":
+        if e.value not in signatures: raise GyoError(f"unknown function {e.value!r}", e.token)
+        params, result = signatures[e.value]
+        if len(params) != len(e.children): raise GyoError(f"function {e.value!r} expects {len(params)} arguments, got {len(e.children)}", e.token)
+        for arg, expected in zip(e.children, params):
+            actual = infer(arg, env, signatures)
+            if actual != expected: raise GyoError(f"argument type is {actual}; expected {expected}", arg.token)
+        e.type = result
+    return e.type
+
 def cpp_expr(e):
-    if e[0]=="num": return str(e[1])
-    if e[0]=="var": return e[1]
-    if e[0]=="neg": return "(-"+cpp_expr(e[1])+")"
-    if e[0]=="bin": return "("+cpp_expr(e[2])+e[1]+cpp_expr(e[3])+")"
-    if e[0]=="call": return e[1]+"("+", ".join(map(cpp_expr,e[2]))+")"
-def emit_cpp(fs):
-    out=["#include <cstdint>"]
-    for n,args,r,body in fs:
-        ty="std::int32_t" if r=="i32" else "std::int64_t"
-        params=", ".join(("std::int32_t" if t=="i32" else "std::int64_t")+" "+v for v,t in args)
-        out.append(f'extern "C" {ty} gy0_{n}({params}) {{')
-        for st in body:
-            if st[0]=="let": out.append(f"  {'std::int32_t' if st[2]=='i32' else 'std::int64_t'} {st[1]} = {cpp_expr(st[3])};")
-            else: out.append("  return "+cpp_expr(st[1])+";")
+    if e.kind == "number": return str(e.value)
+    if e.kind == "variable": return e.value
+    if e.kind == "neg": return "(-" + cpp_expr(e.children[0]) + ")"
+    if e.kind == "binary": return "(" + cpp_expr(e.children[0]) + e.value + cpp_expr(e.children[1]) + ")"
+    if e.kind == "call": return "gy0_" + e.value + "(" + ", ".join(cpp_expr(x) for x in e.children) + ")"
+
+def emit_cpp(program):
+    out = ["#include <cstdint>"]
+    for f in program.functions:
+        ty = "std::int32_t" if f.result == "i32" else "std::int64_t"
+        params = ", ".join(("std::int32_t" if t == "i32" else "std::int64_t") + " " + n for n,t,_ in f.params)
+        out.append(f'extern "C" {ty} gy0_{f.name}({params}) {{')
+        for st in f.body:
+            if st.kind == "let": out.append(f"  {'std::int32_t' if st.declared_type == 'i32' else 'std::int64_t'} {st.name} = {cpp_expr(st.expr)};")
+            else: out.append("  return " + cpp_expr(st.expr) + ";")
         out.append("}")
-    return "\n".join(out)+"\n"
-def emit_llvm(fs):
-    sigs={n:([t for _,t in a],r) for n,a,r,_ in fs}; out=['; Ɣơ direct LLVM IR backend', 'target triple = "unknown-unknown-unknown"']
-    def typ(t): return "i32" if t=="i32" else "i64"
-    for n,args,r,body in fs:
-        params=", ".join(f"{typ(t)} %arg{i}" for i,(_,t) in enumerate(args))
-        out.append(f"define {typ(r)} @gy0_{n}({params}) {{"); out.append("entry:")
-        env={name:f"%arg{i}" for i,(name,_) in enumerate(args)}; counter=[0]
+    return "\n".join(out) + "\n"
+
+def emit_llvm(program):
+    sigs = {f.name: ([p[1] for p in f.params], f.result) for f in program.functions}
+    out = ['; Ɣơ direct LLVM IR backend', 'target triple = "unknown-unknown-unknown"']
+    def irtype(t): return "i32" if t == "i32" else "i64"
+    for f in program.functions:
+        params = ", ".join(f"{irtype(t)} %arg{i}" for i,(_,t,_) in enumerate(f.params))
+        out.extend([f"define {irtype(f.result)} @gy0_{f.name}({params}) {{", "entry:"])
+        env = {n:f"%arg{i}" for i,(n,_,_) in enumerate(f.params)}
+        envtypes = {n:t for n,t,_ in f.params}; counter = [0]
         def gen(e):
-            k=e[0]
-            if k=="num": return str(e[1])
-            if k=="var": return env[e[1]]
-            if k=="neg":
-                v=gen(e[1]); z=f"%v{counter[0]}"; counter[0]+=1; out.append(f"  {z} = sub {typ(infer(e[1],{x:t for x,t in args},sigs))} 0, {v}"); return z
-            if k=="bin":
-                l=gen(e[2]); rr=gen(e[3]); z=f"%v{counter[0]}"; counter[0]+=1
-                t=infer(e,{x:t for x,t in args},sigs); op={"+":"add","-":"sub","*":"mul","/":"sdiv"}[e[1]]
-                out.append(f"  {z} = {op} {typ(t)} {l}, {rr}"); return z
-            raise Error("direct LLVM backend currently requires call-free expressions")
-        for st in body:
-            if st[0]=="let": env[st[1]]=gen(st[3])
-            else: out.append(f"  ret {typ(r)} {gen(st[1])}")
+            if e.kind == "number": return str(e.value)
+            if e.kind == "variable": return env[e.value]
+            if e.kind == "neg":
+                v = gen(e.children[0]); z = f"%v{counter[0]}"; counter[0]+=1
+                out.append(f"  {z} = sub {irtype(e.type)} 0, {v}"); return z
+            if e.kind == "binary":
+                l, r = gen(e.children[0]), gen(e.children[1]); z=f"%v{counter[0]}"; counter[0]+=1
+                op = {"+":"add", "-":"sub", "*":"mul", "/":"sdiv"}[e.value]
+                out.append(f"  {z} = {op} {irtype(e.type)} {l}, {r}"); return z
+            if e.kind == "call":
+                vals = [gen(x) for x in e.children]
+                args = ", ".join(f"{irtype(t)} {v}" for t,v in zip(sigs[e.value][0], vals))
+                z=f"%v{counter[0]}"; counter[0]+=1
+                out.append(f"  {z} = call {irtype(e.type)} @gy0_{e.value}({args})"); return z
+            raise GyoError("unsupported expression in direct backend", e.token)
+        for st in f.body:
+            if st.kind == "let":
+                env[st.name] = gen(st.expr); envtypes[st.name] = st.declared_type
+            else: out.append(f"  ret {irtype(f.result)} {gen(st.expr)}")
         out.append("}")
-    return "\n".join(out)+"\n"
-def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("source"); ap.add_argument("--emit",choices=["ir","cpp","llvm"],default="ir"); ap.add_argument("-o","--output")
-    a=ap.parse_args()
+    return "\n".join(out) + "\n"
+
+def diagnostics(error, filename):
+    t = error.token
+    if t: return f"{filename}:{t.line}:{t.column}: error: {error.message}"
+    return f"{filename}: error: {error.message}"
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Ɣơ compiler bootstrap")
+    ap.add_argument("source"); ap.add_argument("--emit", choices=("ir","cpp","llvm"), default="ir")
+    ap.add_argument("-o","--output")
+    args = ap.parse_args(argv); path = pathlib.Path(args.source)
     try:
-        fs=Parser(pathlib.Path(a.source).read_text(encoding="utf-8")).program(); check(fs)
-        text={"ir":repr(fs),"cpp":emit_cpp(fs),"llvm":emit_llvm(fs)}[a.emit]
-        if a.output: pathlib.Path(a.output).write_text(text,encoding="utf-8")
-        else: print(text,end="")
-    except (Error,OSError) as e: print(f"Ɣơ: {e}",file=sys.stderr); return 1
-    return 0
-if __name__=="__main__": sys.exit(main())
+        program = type_check(Parser(path.read_text(encoding="utf-8"), str(path)).parse())
+        emitted = {"ir":repr(program), "cpp":emit_cpp(program), "llvm":emit_llvm(program)}[args.emit]
+        if args.output: pathlib.Path(args.output).write_text(emitted, encoding="utf-8")
+        else: sys.stdout.write(emitted)
+        return 0
+    except GyoError as e:
+        print(diagnostics(e, str(path)), file=sys.stderr); return 1
+    except OSError as e:
+        print(f"{path}: error: {e}", file=sys.stderr); return 1
+
+if __name__ == "__main__": sys.exit(main())
