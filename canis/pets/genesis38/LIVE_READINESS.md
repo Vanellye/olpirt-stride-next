@@ -45,7 +45,8 @@ All 38 Genesis 38 registry entries have user-authorized human review recorded. T
 - [x] Target clarified as ChatGPT Settings/integration, not a physical device
 - [x] ChatGPT product boundaries documented
 - [ ] Choose supported ChatGPT integration surface available to the account
-- [ ] Implement and security-test integration API
+- [x] Implement initial fail-closed WSGI API foundation and endpoint contract tests (CI verification pending)
+- [ ] Add per-user OAuth/scopes and production authentication hardening
 - [ ] Encrypted persistent-memory backend and user controls
 - [ ] Opt-in privacy-preserving analytics
 - [ ] Per-action confirmation and revocation workflow
