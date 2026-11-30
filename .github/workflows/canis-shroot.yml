@@ -32,13 +32,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: android-actions/setup-android@v3
       - name: Install Android NDK and Ninja
+        shell: bash
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build
-          sdkmanager --install "ndk;27.2.12479018"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "ndk;27.2.12479018"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Verify NDK toolchain
+        run: test -f "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
       - name: Configure Android
         run: |
           cmake -S . -B build-android -G Ninja \
@@ -49,7 +56,7 @@ jobs:
             -DSTRIDE_BUILD_TESTS=OFF \
             -DCANIS_BUILD_TESTS=OFF \
             -DCANIS_BUILD_EXECUTIVE=OFF
-      - name: Build Android JNI libraries
+      - name: Build JNI libraries and NPC contract fixture
         run: cmake --build build-android --parallel 2
 
   ios-simulator:
