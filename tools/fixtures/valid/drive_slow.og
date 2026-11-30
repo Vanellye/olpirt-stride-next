@@ -1,0 +1,8 @@
+// Ɣơ source: deterministic, side-effect-free arithmetic fixture
+fn bounded_step(current: i32, increment: i32) -> i32 {
+  return current + increment;
+}
+fn main() -> i32 {
+  let next: i32 = bounded_step(40, 2);
+  return next;
+}
