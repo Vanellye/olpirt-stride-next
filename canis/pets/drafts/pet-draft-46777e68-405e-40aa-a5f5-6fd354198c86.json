@@ -1,0 +1,21 @@
+{
+  "accessibility": {
+    "captions_enabled": true,
+    "reduced_motion": false,
+    "text_scale": 1.0,
+    "voice_enabled": false
+  },
+  "analytics_consent": false,
+  "archetype": "explorer",
+  "autonomous_actions": false,
+  "draft_id": "pet-draft-46777e68-405e-40aa-a5f5-6fd354198c86",
+  "external_device_control": false,
+  "memory_consent": false,
+  "name": "Nova",
+  "personality": {
+    "interaction_style": "conversational",
+    "tone": "playful",
+    "verbosity": "balanced"
+  },
+  "status": "pending_approval"
+}

@@ -1,0 +1,21 @@
+{
+  "accessibility": {
+    "captions_enabled": true,
+    "reduced_motion": false,
+    "text_scale": 1.0,
+    "voice_enabled": false
+  },
+  "analytics_consent": false,
+  "archetype": "scholar",
+  "autonomous_actions": false,
+  "draft_id": "pet-draft-d31e9f69-8624-4775-a536-ffa6d14728c8",
+  "external_device_control": false,
+  "memory_consent": false,
+  "name": "Sage",
+  "personality": {
+    "interaction_style": "structured",
+    "tone": "formal",
+    "verbosity": "detailed"
+  },
+  "status": "pending_approval"
+}

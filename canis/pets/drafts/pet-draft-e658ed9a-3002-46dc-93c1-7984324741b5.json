@@ -1,0 +1,21 @@
+{
+  "accessibility": {
+    "captions_enabled": true,
+    "reduced_motion": false,
+    "text_scale": 1.0,
+    "voice_enabled": false
+  },
+  "analytics_consent": false,
+  "archetype": "friend",
+  "autonomous_actions": false,
+  "draft_id": "pet-draft-e658ed9a-3002-46dc-93c1-7984324741b5",
+  "external_device_control": false,
+  "memory_consent": false,
+  "name": "Ember",
+  "personality": {
+    "interaction_style": "conversational",
+    "tone": "friendly",
+    "verbosity": "balanced"
+  },
+  "status": "pending_approval"
+}

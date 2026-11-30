@@ -1,0 +1,21 @@
+{
+  "accessibility": {
+    "captions_enabled": true,
+    "reduced_motion": false,
+    "text_scale": 1.0,
+    "voice_enabled": false
+  },
+  "analytics_consent": false,
+  "archetype": "guardian",
+  "autonomous_actions": false,
+  "draft_id": "pet-draft-ed9f6896-5f25-4d91-b4b2-13752a954f47",
+  "external_device_control": false,
+  "memory_consent": false,
+  "name": "Aster",
+  "personality": {
+    "interaction_style": "structured",
+    "tone": "calm",
+    "verbosity": "concise"
+  },
+  "status": "pending_approval"
+}
