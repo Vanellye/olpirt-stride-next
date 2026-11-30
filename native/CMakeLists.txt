@@ -1,4 +1,4 @@
-add_library(stride_core STATIC src/stride_core.cpp)
+add_library(stride_core STATIC src/stride_core.cpp src/gy_abi.cpp)
 target_include_directories(stride_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(stride_core PUBLIC cxx_std_11)
 if(STRIDE_ENABLE_WARNINGS)
