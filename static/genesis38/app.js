@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const REGISTRY_URL='../../canis/pets/genesis38/registry.json';
+const REGISTRY_URL='./genesis-registry.json';
 const KEY='genesis38.static.progress.v1';
 const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let registry=null,selected=null,progress={};
