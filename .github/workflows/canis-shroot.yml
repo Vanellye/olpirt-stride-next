@@ -27,7 +27,8 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
       - name: Ɣơ DIG compiler tests
-        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+        run: bash -n tools/termux_artiq_host.sh
+          python3 -m unittest discover -s tools -p 'test_*.py' -v
 
   android-ndk:
     name: Android NDK arm64-v8a
