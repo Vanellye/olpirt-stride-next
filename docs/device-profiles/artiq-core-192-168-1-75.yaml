@@ -1,0 +1,27 @@
+profile_version: 1
+profile_id: artiq-core-192-168-1-75
+endpoint:
+  host: 192.168.1.75
+  device_id: core
+  driver: artiq.coredevice.core.Core
+  ref_period_seconds: 0.000000001
+controller:
+  name: core_log
+  bind: "::1"
+  port: 1380
+resources:
+  - name: led0
+    mapping_status: unresolved
+permissions:
+  discovery: read_only
+  configuration_read: scoped
+  configuration_write: approval_required
+  execute: explicit_approval_required
+  erase: denied
+  firmware_flash: denied
+  reboot: denied
+  unreviewed_write: denied
+safety:
+  automatic_activation: false
+  guessed_hardware_mapping: false
+  strap_actuation: false
