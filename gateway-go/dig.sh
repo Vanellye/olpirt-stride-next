@@ -8,6 +8,11 @@ echo "========== DIG 1: GIT =========="
 git status --short --branch
 git diff --check
 
+echo "========== DIG 1B: PYTHON CONTRACTS =========="
+bash -n tools/termux_artiq_host.sh
+bash -n tools/lab_doorway_preflight.sh
+PYTHONPATH=. python3 -m unittest discover -s tools -p 'test_*.py' -v
+
 echo "========== DIG 2: ORIGINAL COMPANIONS =========="
 for ID in YARO-0001 CANIS-ORIG-0001 CANIS-ORIG-0002; do
   grep -q "$ID" canis/src/alpha.cpp
@@ -20,6 +25,12 @@ test -s docs/build/IOS_SIMULATOR_CONTRACT.PhD
 grep -q "actual Android NDK" docs/build/ANDROID_NPC_CONTRACT.PhD
 grep -q "Objective-C++" docs/build/IOS_SIMULATOR_CONTRACT.PhD
 echo "PASS: Android and iOS .PhD contracts are present"
+
+echo "========== DIG 2C: LAB DOORWAY CONTRACT =========="
+test -s docs/hardware/LAB_DOORWAY.md
+grep -q "read-only discovery" docs/hardware/LAB_DOORWAY.md
+grep -q "USB tethering" docs/hardware/LAB_DOORWAY.md
+echo "PASS: Lab Doorway boundary documented"
 
 echo "========== DIG 3: NATIVE GO TESTS =========="
 cd gateway-go
@@ -60,16 +71,12 @@ test "$READY" = 1
 echo "PASS: Gateway health"
 
 echo "========== DIG 7: AUTHORIZATION =========="
-CODE=$(curl -s -o /dev/null -w '%{http_code}' \
-  "$BASE/v1/companions")
+CODE=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/v1/companions")
 test "$CODE" = 401
 echo "PASS: unauthenticated access rejected"
 
 echo "========== DIG 8: NATIVE REGISTRY =========="
-REGISTRY=$(curl -fsS \
-  -H "Authorization: Bearer $TOKEN" \
-  "$BASE/v1/companions")
-
+REGISTRY=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$BASE/v1/companions")
 printf '%s\n' "$REGISTRY"
 
 for ID in YARO-0001 CANIS-ORIG-0001 CANIS-ORIG-0002; do
@@ -84,7 +91,6 @@ for ID in YARO-0001 CANIS-ORIG-0001 CANIS-ORIG-0002; do
     -H "Content-Type: application/json" \
     -d '{"message":"Hello, are you here?"}' \
     "$BASE/v1/companions/$ID/interact")
-
   printf '%s\n' "$RESPONSE"
   printf '%s' "$RESPONSE" | grep -q '"response"'
   echo "PASS: $ID native interaction"
