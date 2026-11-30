@@ -59,11 +59,15 @@ def validate_grant(grant: CapabilityGrant, *, registry_approved: bool) -> None:
     if not grant.purpose.strip() or not grant.expires_at.strip():
         raise GateError("purpose and expiry are required")
     if grant.capability == Capability.EXTERNAL_DEVICE:
-        if not grant.constraints or any(not item.strip() for item in grant.constraints):
-            raise GateError("external device grants require explicit device and action constraints")
-        if any("unrestricted" in item.lower() or "all devices" in item.lower()
-               for item in grant.constraints):
+        normalized = tuple(item.strip().lower() for item in grant.constraints if item.strip())
+        if len(normalized) != len(grant.constraints):
+            raise GateError("external device constraints must be non-empty")
+        if any("unrestricted" in item or "all devices" in item for item in normalized):
             raise GateError("unrestricted device access is prohibited")
+        if not any(item.startswith("device:") and len(item) > len("device:") for item in normalized):
+            raise GateError("external device grants must identify a specific device")
+        if not any(item.startswith("action:") and len(item) > len("action:") for item in normalized):
+            raise GateError("external device grants must identify a specific action")
     if grant.capability == Capability.AUTONOMOUS_ACTIONS:
         if not grant.constraints:
             raise GateError("autonomous actions require a narrow action allow-list")
