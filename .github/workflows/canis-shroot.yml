@@ -33,8 +33,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
-      - name: Install NDK
-        run: sdkmanager "ndk;27.2.12479018"
+      - uses: android-actions/setup-ndk@v3
+        with:
+          ndk-version: 27.2.12479018
       - name: Configure Android
         run: >
           cmake -S . -B build-android -G Ninja
