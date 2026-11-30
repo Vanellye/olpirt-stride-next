@@ -26,9 +26,13 @@ jobs:
         run: ./build/canis/canis --self-check
       - name: Test
         run: ctest --test-dir build --output-on-failure
-      - name: Ɣơ DIG compiler tests
-        run: bash -n tools/termux_artiq_host.sh
-          python3 -m unittest discover -s tools -p 'test_*.py' -v
+      - name: DIG Python and shell contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n tools/termux_artiq_host.sh
+          bash -n tools/lab_doorway_preflight.sh
+          PYTHONPATH=. python3 -m unittest discover -s tools -p 'test_*.py' -v
 
   android-ndk:
     name: Android NDK arm64-v8a
