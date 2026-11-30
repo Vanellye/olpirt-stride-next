@@ -24,6 +24,13 @@ class ConversationProvider {
   virtual bool available() const = 0;
   virtual std::string respond(const CompanionProfile&, const std::vector<ChatMessage>&, const std::string&) = 0;
 };
+// Host applications implement storage; CANIS core never writes personal data to disk itself.
+class ConversationMemory {
+ public:
+  virtual ~ConversationMemory() {}
+  virtual bool append(const std::string& companion_id, const ChatMessage& message) = 0;
+  virtual bool erase(const std::string& companion_id) = 0;
+};
 struct AlphaConfig {
   bool allow_external_provider;
   bool memory_consent;
@@ -33,11 +40,16 @@ class AlphaEngine {
  public:
   explicit AlphaEngine(const AlphaConfig& config);
   void set_external_provider(ConversationProvider* provider);
+  void set_memory_store(ConversationMemory* memory);
+  void set_external_provider_consent(bool approved);
+  void set_memory_consent(bool approved);
+  bool delete_companion_memory(const std::string& companion_id);
   std::string converse(const CompanionProfile&, const std::string& user_text);
   void clear_session();
  private:
   AlphaConfig config_;
   ConversationProvider* provider_;
+  ConversationMemory* memory_;
   std::vector<ChatMessage> session_;
 };
 } }
