@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ɣơ bootstrap frontend: lexer, parser, typed IR, source diagnostics, C++ and LLVM IR."""
-import argparse, dataclasses, pathlib, re, sys
+import argparse, dataclasses, json, pathlib, re, sys
 
 @dataclasses.dataclass(frozen=True)
 class Token:
@@ -228,6 +228,16 @@ def emit_llvm(program):
         out.append("}")
     return "\n".join(out) + "\n"
 
+def emit_ir(program):
+    """Stable JSON serialization of the typed, backend-neutral Ɣơ AST/IR."""
+    def normalize(value):
+        if dataclasses.is_dataclass(value):
+            return {field.name: normalize(getattr(value, field.name)) for field in dataclasses.fields(value)}
+        if isinstance(value, list): return [normalize(item) for item in value]
+        if isinstance(value, tuple): return [normalize(item) for item in value]
+        return value
+    return json.dumps({"ir_version": 1, "language": "ɣơ", "functions": normalize(program.functions)}, sort_keys=True, indent=2) + "\\n"
+
 def diagnostics(error, filename):
     t = error.token
     if t: return f"{filename}:{t.line}:{t.column}: error: {error.message}"
@@ -240,7 +250,7 @@ def main(argv=None):
     args = ap.parse_args(argv); path = pathlib.Path(args.source)
     try:
         program = type_check(Parser(path.read_text(encoding="utf-8"), str(path)).parse())
-        emitted = {"ir":repr(program), "cpp":emit_cpp(program), "llvm":emit_llvm(program)}[args.emit]
+        emitted = {"ir":emit_ir(program), "cpp":emit_cpp(program), "llvm":emit_llvm(program)}[args.emit]
         if args.output: pathlib.Path(args.output).write_text(emitted, encoding="utf-8")
         else: sys.stdout.write(emitted)
         return 0
