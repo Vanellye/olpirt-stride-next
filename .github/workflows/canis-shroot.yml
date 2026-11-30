@@ -14,25 +14,28 @@ permissions:
 
 jobs:
   host-cmake-ctest:
-    name: Host CMake and CTest
+    name: Host CMake, CANIS CLI and CTest
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON -DCANIS_BUILD_EXECUTIVE=ON
       - name: Build
         run: cmake --build build --parallel 2
+      - name: CANIS executive self-check
+        run: ./build/canis/canis --self-check
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
   android-ndk:
-    name: Android NDK ABI build
+    name: Android NDK arm64-v8a
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install CMake and Ninja
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
-      - name: Configure Android arm64-v8a
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: sdkmanager "ndk;27.2.12479018"
+      - name: Configure Android
         run: >
           cmake -S . -B build-android -G Ninja
           -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
@@ -41,5 +44,24 @@ jobs:
           -DSTRIDE_BUILD_ANDROID_ADAPTER=ON
           -DSTRIDE_BUILD_TESTS=OFF
           -DCANIS_BUILD_TESTS=OFF
-      - name: Build Android JNI adapter and core libraries
+          -DCANIS_BUILD_EXECUTIVE=OFF
+      - name: Build Android JNI libraries
         run: cmake --build build-android --parallel 2
+
+  ios-simulator:
+    name: iOS Simulator arm64
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure iOS simulator
+        run: >
+          cmake -S . -B build-ios -G Xcode
+          -DCMAKE_SYSTEM_NAME=iOS
+          -DCMAKE_OSX_SYSROOT=iphonesimulator
+          -DCMAKE_OSX_ARCHITECTURES=arm64
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
+          -DCANIS_BUILD_EXECUTIVE=OFF
+          -DSTRIDE_BUILD_TESTS=OFF
+          -DCANIS_BUILD_TESTS=OFF
+      - name: Build iOS CANIS bridge
+        run: cmake --build build-ios --config Release
