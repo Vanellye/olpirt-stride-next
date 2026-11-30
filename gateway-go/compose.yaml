@@ -1,0 +1,18 @@
+services:
+  canis-gateway:
+    build:
+      context: ..
+      dockerfile: gateway-go/Dockerfile
+    image: canis-gateway:local
+    restart: unless-stopped
+    environment:
+      CANIS_GATEWAY_TOKEN: ${CANIS_GATEWAY_TOKEN:?Set CANIS_GATEWAY_TOKEN in the host environment}
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
