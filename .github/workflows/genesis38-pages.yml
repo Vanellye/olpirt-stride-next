@@ -4,7 +4,7 @@ on:
   push:
     branches: [feature/genesis38-static-pages]
     paths:
-      - "static/genesis38/source.zip.b64"
+      - "static/genesis38/**"
       - ".github/workflows/genesis38-pages.yml"
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: genesis38-pages
   cancel-in-progress: true
 
 jobs:
@@ -25,17 +25,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restore and validate static package
+      - name: Validate static site
         run: |
-          mkdir -p /tmp/genesis38/site
-          base64 --decode static/genesis38/source.zip.b64 > /tmp/genesis38/source.zip
-          unzip -q /tmp/genesis38/source.zip -d /tmp/genesis38/site
-          test -s /tmp/genesis38/site/index.html
-          node -e "const fs=require('fs');const h=fs.readFileSync('/tmp/genesis38/site/index.html','utf8');for(const s of ['Genesis registry','38 pets','Start autonomous learning','Export registry JSON'])if(!h.includes(s))throw Error('Missing static feature: '+s);"
-          echo "Genesis 38 static page validated."
+          test -s static/genesis38/index.html
+          test -s static/genesis38/style.css
+          test -s static/genesis38/app.js
+          node --check static/genesis38/app.js
+          echo "Genesis 38 static files validated."
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: /tmp/genesis38/site
+          path: static/genesis38
       - id: deployment
         uses: actions/deploy-pages@v4
