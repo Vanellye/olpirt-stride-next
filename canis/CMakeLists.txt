@@ -1,6 +1,7 @@
 add_library(canis_core STATIC
   src/canis_core.cpp
   src/canis_c_api.cpp
+  src/alpha.cpp
 )
 target_include_directories(canis_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(canis_core PUBLIC cxx_std_11)
@@ -15,4 +16,8 @@ if(BUILD_TESTING AND CANIS_BUILD_TESTS AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME
   add_executable(canis_core_tests tests/canis_core_tests.cpp)
   target_link_libraries(canis_core_tests PRIVATE canis_core)
   add_test(NAME canis_core_tests COMMAND canis_core_tests)
+
+  add_executable(canis_alpha_tests tests/alpha_tests.cpp)
+  target_link_libraries(canis_alpha_tests PRIVATE canis_core)
+  add_test(NAME canis_alpha_tests COMMAND canis_alpha_tests)
 endif()
