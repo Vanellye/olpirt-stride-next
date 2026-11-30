@@ -47,7 +47,7 @@ class IntegrationApiTests(unittest.TestCase):
 
     def test_invalid_token_rejected(self):
         with tempfile.TemporaryDirectory() as d:
-            result = request(create_app(data_dir=d), path="/v1/companions", token="x" * 40)
+            result = request(create_app(data_dir=d, bearer_token=TOKEN), path="/v1/companions", token="x" * 40)
             self.assertEqual(result["status"], "401 Unauthorized")
 
     def test_consent_event_record_and_idempotent_retry(self):
