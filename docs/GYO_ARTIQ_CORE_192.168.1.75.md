@@ -1,48 +1,36 @@
 # Ɣơ / ARTIQ Core Integration — 192.168.1.75
 
 Status: integration contract and discovery plan; no device session has been opened.
-Target host: 192.168.1.75
-ARTIQ device key: core
 
-## Known project configuration
+## Target profile
+- Host: 192.168.1.75
+- ARTIQ device key: core
 - Driver: artiq.coredevice.core.Core
-- ref_period: 1e-9 seconds
-- core_log controller: IPv6 loopback (::1), TCP 1380, targets core
-- Existing experiment shape: LED(EnvExperiment), dependencies core and led0; kernel calls core.reset() then led0.on().
-- Physical hardware model and led0 channel/mapping are not yet identified.
+- Reference period recorded in project notes: 1 ns
+- Core-device management utility: artiq_coremgmt
+- Management transport: TCP port 1380
+- First operation: log retrieval only
+- `led0` physical/RTIO mapping: unresolved
 
 ## Ɣơ integration boundary
-Ɣơ exposes a typed ARTIQ device profile through a narrow adapter. The language runtime must not embed credentials, assume hardware identity, or infer channel mapping.
-
-Profile fields: host, device_id=core, driver, ref_period_seconds, controller, controller_bind, controller_port, and declared resources. led0 remains unresolved pending verified mapping.
+Ɣơ exposes a typed ARTIQ device profile through a narrow adapter. The language runtime must not embed credentials, assume hardware identity, or infer channel mapping. The first bridge version invokes the genuine ARTIQ CLI on a compatible Linux host; it does not reimplement the ARTIQ wire protocol.
 
 ## Capability policy
-Allowed after discovery and operator authorization: scoped configuration reads, identity/capability inventory, mapping inspection, staging an execution request for human approval, and operation of an explicitly verified output under separately approved action.
-
-Denied: erase, firmware flashing, reboot, unreviewed configuration writes, guessed device identity, guessed LED channel, and automatic execution on discovery.
+Discovery is read-only. Configuration writes and execution require separately scoped operator approval. Erase, firmware flashing, reboot, unreviewed configuration writes, guessed device identity, guessed channel mapping, and automatic activation are denied.
 
 The historical core.reset() then led0.on() sequence is source context only, not an execution instruction. No activation is authorized by this contract.
 
-## Ɣơ API proposal
-- artiq.discover(endpoint) -> DeviceInventory
-- artiq.read_config(device, key) -> ConfigValue
-- artiq.inspect_mapping(device, resource) -> MappingEvidence
-- artiq.stage(device, operation) -> ApprovalRequest
-- artiq.execute(approval) -> ExecutionReceipt
+## Proposed Ɣơ API
+- `artiq.discover(endpoint) -> DeviceInventory`
+- `artiq.read_log(device) -> CoreLogEvidence`
+- `artiq.inspect_mapping(device, resource) -> MappingEvidence`
+- `artiq.stage(device, operation) -> ApprovalRequest`
+- `artiq.execute(approval) -> ExecutionReceipt`
 
-All operations require explicit scopes, device identity, provenance, operator authorization, and an append-only audit record. Discovery is read-only. Execution rejects expired, mismatched, or insufficiently scoped approvals.
+Every result carries source host, tool version, timestamp, command, exit status, and evidence digest. The v1 bridge exposes only discover/read-log. Other operations remain unavailable until their policy and approval paths are independently implemented and tested.
 
-## Waist-strap replacement direction
-Treat the strap as a modular, non-invasive accessory for this project and future compatible equipment. Mechanical attachment is a replaceable adapter, not an assumed ARTIQ mounting point. Electronics are isolated from ARTIQ control outputs. Optional sensors are read-only by default. Power and signal connectors are keyed and reverse-protected. No actuator, stimulation, or safety-critical control is included. Physical fit, material, load rating, and connector geometry require measurements of the actual target before fabrication.
+## Waist-strap direction
+Use a modular, non-invasive accessory with replaceable mechanical adapters, removable electronics, isolated read-only sensing, keyed low-voltage connectors, strain relief, and no actuator or stimulation. Do not modify the ARTIQ device. Physical fit, material, load rating, enclosure dimensions, and connector geometry require measurements and vendor evidence before fabrication.
 
-## DIG validation
-1. Validate endpoint syntax and profile schema without connecting.
-2. Unit-test denials for erase, firmware flash, reboot, and unreviewed writes.
-3. Mock inventory responses; unknown identity and unknown led0 mapping remain unresolved.
-4. Verify discovery remains read-only until separately authorized.
-5. Bind approval to exact device identity, operation, scope, expiry, and provenance.
-6. Test waist-strap accessory profile parsing independently from ARTIQ hardware.
-7. Only after review, perform an explicitly approved read-only discovery session.
-
-## Drive Slow release criteria
-No device access, writes, reset, LED activation, or fabrication is performed by this document. A successful DIG mock test is not physical hardware verification. Preserve CANIS companions, Ɣơ compiler bootstrap, and main.
+## Drive Slow gates
+No device access, writes, reset, LED activation, or fabrication is performed by this contract. A mock test is not physical hardware verification. Preserve existing CANIS companions, Ɣơ bootstrap, branch history, and `main`.
