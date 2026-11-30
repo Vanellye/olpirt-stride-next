@@ -7,10 +7,12 @@
     "driver": "artiq.coredevice.core.Core",
     "ref_period_seconds": 1e-9
   },
-  "controller": {
-    "name": "core_log",
-    "bind": "::1",
-    "port": 1380
+  "management": {
+    "utility": "artiq_coremgmt",
+    "transport": "TCP",
+    "port": 1380,
+    "operation": "log",
+    "access": "read_only"
   },
   "resources": [
     {
