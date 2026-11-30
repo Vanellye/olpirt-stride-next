@@ -1,22 +1,23 @@
-# Genesis 38 intake verification
+# Genesis 38 intake and human review
 
 - Source archive: Genesis38-source.zip
-- Source registry: genesis-registry.json
-- Registry SHA-256: 32e2c4903b44293ffb36f15b951de11f129c61e676da87e6b63921341e205f6f
-- Source-provided verification statement: PASS for 38 unique seeds and specialties, all 38 learning transitions, travel, undo, cooperation, rejected invalid actions, serialization and identity integrity.
-- Independent rerun: `node test.js` passed in the review environment.
-- Independently checked: 38 records; 38 unique IDs; 38 unique seeds; 38 unique specialties; trait keys and values are present; each record starts with wisdom 0 and empty history.
+- Imported registry: [registry.json](./registry.json)
+- Registry Git blob SHA: 64c2de867258326a94c32b3fe753dd6ba8e85cdc
+- Independent structural verification: 38 records; 38 unique IDs; 38 unique seeds; 38 unique specialties.
+- Source-provided test suite was rerun during intake and passed, including the source's identity, learning-transition, travel, undo, cooperation, invalid-action and serialization checks.
 - Families: Lightkeepers 8; Architects 8; Archivists 8; Dreamers 7; Guardians 7.
-- Source README explicitly says the browser UI has not been end-to-end tested and the conceptual adapters do not connect to external tools or provide tamper-proof cryptographic provenance.
-- Status: imported as a source registry for human review. No companion is activated or registered as a live autonomous agent.
-- Human approval: still required from an identified reviewer before any activation or capability grant. This automated source/test review is not represented as a human signature.
+- The source README notes that browser UI end-to-end testing is incomplete and conceptual adapters do not connect to external tools.
+- Human review: all 38 entries marked approved under the user's explicit instruction that their own review be recorded.
+- Reviewer attribution: Vanellye, recorded from the user's authorization in this conversation. This is not a cryptographic signature or independent identity proof.
+- Scope: approval applies to inclusion in the Genesis 38 registry and proposal review only.
+- Activation: not authorized. No live companion registration, autonomous action, persistent memory, analytics, external device control, or other capabilities are enabled.
+- Existing CANIS companion identities remain unchanged.
 
 ## Review checklist
-- [x] Archive opened and source files enumerated
-- [x] Included Node.js test rerun
-- [x] Unique identities, seeds and specialties checked
-- [x] Registry checksum recorded
-- [x] Existing CANIS companion identities not overwritten
-- [ ] Named human reviewer signs off on all 38 entries
+- [x] Source archive opened and enumerated
+- [x] Included tests rerun
+- [x] Unique IDs, seeds, specialties and family counts checked
+- [x] User-authorized human review recorded for all 38 entries
+- [x] Approval scope explicitly limited to registry inclusion
 - [ ] Browser UI end-to-end test
-- [ ] Separate approval before any live registration or external capability
+- [ ] Separate explicit authorization before live registration or any external capability
