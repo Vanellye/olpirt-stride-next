@@ -1,15 +1,11 @@
-# CANIS Executive Engineer
+# CANIS
 
-Build the portable command-line self-check with the normal root build:
+CANIS is a cross-platform, non-diagnostic companion foundation with a native core, platform bridges, and a provider-neutral conversational layer.
 
-```sh
-cmake -S . -B build -DCANIS_BUILD_EXECUTIVE=ON
-cmake --build build --parallel
-./build/canis/canis --self-check
-ctest --test-dir build --output-on-failure
-```
+## Alpha companion runtime
+See [ALPHA.md](ALPHA.md) for hybrid Alpha architecture, starter population, provider contract, privacy boundaries, and appearance model.
 
-The executable is an offline validation worker, not an autonomous repository
-writer. CI can compile and test it on host, Android NDK, and iOS simulator
-toolchains. It does not deploy to devices, collect personal/animal data, or
-change branches. Repository writes and merges remain explicit human actions.
+The starter population includes Yaro (existing profile), Moss, and Circuit (original companion profiles). External AI providers are opt-in and disabled by default. Persistent conversation memory and ChatGPT-native settings integration are not implemented by this core.
+
+## Build
+Use the repository root CMake configuration. Host validation builds the CANIS library, CLI self-check, and CTest suite. Android and iOS bridges expose native integration points; host applications remain responsible for permissions, provider secrets, consent, and visual rendering.
