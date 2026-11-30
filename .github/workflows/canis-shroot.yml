@@ -33,11 +33,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
-      - uses: android-actions/setup-ndk@v3
-        with:
-          ndk-version: 27.2.12479018
-      - name: Install Ninja
-        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Install Android NDK and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          sdkmanager --install "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - name: Configure Android
         run: |
           cmake -S . -B build-android -G Ninja \
@@ -53,11 +54,13 @@ jobs:
 
   ios-simulator:
     name: iOS Simulator arm64
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+      - name: Select available Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
       - name: Configure iOS simulator
         run: |
           cmake -S . -B build-ios -G Xcode \
