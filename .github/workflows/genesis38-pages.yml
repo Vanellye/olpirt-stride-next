@@ -33,6 +33,8 @@ jobs:
           node --check static/genesis38/app.js
           echo "Genesis 38 static files validated."
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: static/genesis38
