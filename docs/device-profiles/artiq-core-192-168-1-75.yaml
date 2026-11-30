@@ -5,10 +5,12 @@ endpoint:
   device_id: core
   driver: artiq.coredevice.core.Core
   ref_period_seconds: 0.000000001
-controller:
-  name: core_log
-  bind: "::1"
+management:
+  utility: artiq_coremgmt
+  transport: TCP
   port: 1380
+  operation: log
+  access: read_only
 resources:
   - name: led0
     mapping_status: unresolved
