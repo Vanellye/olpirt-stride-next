@@ -52,7 +52,8 @@ enum GateFailure {
   kGateCalibrationUnverified = 8,
   kGateInterlocksUnverified = 16,
   kGateOperatorApprovalMissing = 32,
-  kGateNotPhysical = 64
+  kGateNotPhysical = 64,
+  kGateUnknownTarget = 128
 };
 
 std::size_t hardware_target_count();
