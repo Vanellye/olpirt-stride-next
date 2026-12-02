@@ -51,10 +51,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
-          test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
-          NDK_REVISION="$(sed -n 's/^Pkg.Revision=//p' "$ANDROID_NDK_HOME/source.properties")"
+          echo "Android SDK root: $ANDROID_SDK_ROOT"
+          echo "Installed NDK directories:"
+          find "$ANDROID_SDK_ROOT/ndk" -mindepth 1 -maxdepth 2 -type d -print
+          NDK_ROOT="$ANDROID_NDK_HOME"
+          if [[ ! -f "$NDK_ROOT/build/cmake/android.toolchain.cmake" ]]; then
+            NDK_ROOT="$(find "$ANDROID_SDK_ROOT/ndk" -mindepth 2 -maxdepth 4 -type f -name android.toolchain.cmake -print -quit | sed 's#/build/cmake/android.toolchain.cmake$##')"
+          fi
+          test -n "$NDK_ROOT"
+          test -f "$NDK_ROOT/build/cmake/android.toolchain.cmake"
+          CLANG="$(find "$NDK_ROOT/toolchains/llvm/prebuilt" -mindepth 3 -maxdepth 3 -type f -name clang -print -quit)"
+          test -n "$CLANG"
+          test -x "$CLANG"
+          NDK_REVISION="$(sed -n 's/^Pkg.Revision=//p' "$NDK_ROOT/source.properties")"
           test "$NDK_REVISION" = "27.2.12479018"
+          echo "ANDROID_NDK_HOME=$NDK_ROOT" >> "$GITHUB_ENV"
           {
             echo "### IC Android integration contract"
             echo "- Source revision: $GITHUB_SHA"
@@ -62,6 +73,7 @@ jobs:
             echo "- Android ABI: arm64-v8a"
             echo "- Android API: 21"
             echo "- NDK revision: $NDK_REVISION"
+            echo "- NDK root: $NDK_ROOT"
             echo "- NDK CMake toolchain: present"
             echo "- NDK Clang: present"
           } >> "$GITHUB_STEP_SUMMARY"
