@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vanellye.github.io/olpirt-stride-next/schemas/research-record.schema.json",
+  "title": "ERIA DNA Research Record",
+  "type": "object",
+  "required": ["id", "kind", "title", "method", "evidence", "createdAt"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["sequence", "spectroscopy", "assay", "calibration", "literature"]},
+    "title": {"type": "string", "maxLength": 120},
+    "method": {"type": "string", "maxLength": 200},
+    "notes": {"type": "string", "maxLength": 2000},
+    "evidence": {"enum": ["measured", "published", "simulated", "hypothesis"]},
+    "createdAt": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": true
+}
