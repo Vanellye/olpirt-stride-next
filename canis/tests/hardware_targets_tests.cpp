@@ -9,6 +9,9 @@ int main() {
 
   assert(hardware_target_count() >= 20);
   assert(canis_hardware_target_count() == hardware_target_count());
+  assert(canis_hardware_target_execution_gate(
+      canis_hardware_target_count() + 1, 1, 1, 1, 1, 1, 1) ==
+      kGateUnknownTarget);
   assert(find_hardware_target("android-fold7") != 0);
   assert(find_hardware_target("ios-iphone17pro") != 0);
   assert(find_hardware_target("monster-bluetooth-speaker") != 0);
