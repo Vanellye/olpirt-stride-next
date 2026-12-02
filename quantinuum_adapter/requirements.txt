@@ -1,0 +1,2 @@
+# Current Quantinuum Nexus client; install in a protected server environment.
+qnexus>=0.50,<1.0
