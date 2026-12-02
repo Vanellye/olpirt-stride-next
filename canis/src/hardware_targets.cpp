@@ -15,7 +15,7 @@ const HardwareTarget kTargets[] = {
      false, false, false, false, false},
     {"monster-bluetooth-speaker", "Monster Bluetooth speaker",
      "Bluetooth audio peripheral", "Android / iOS audio routing",
-     kSensorPeripheral, true, false, false, true, false, false, false, true},
+     kAudioPeripheral, true, false, false, true, false, false, false, true},
     {"schumann-resonance-generator", "Schumann resonance generator",
      "ELF signal-generation instrument", "user-configured USB / serial / network",
      kRfInstrument, true, false, false, true, true, true, true, true},
