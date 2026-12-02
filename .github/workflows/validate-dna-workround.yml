@@ -1,0 +1,42 @@
+name: Validate ERIA DNA work-round
+on:
+  pull_request:
+    paths:
+      - 'research-console/**'
+      - 'schemas/**'
+      - 'tests/**'
+      - 'quantinuum/**'
+      - 'quantinuum_adapter/**'
+      - 'DNA_RESEARCH_WORKROUND.md'
+      - '.github/workflows/validate-dna-workround.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-console/**'
+      - 'schemas/**'
+      - 'tests/**'
+      - 'quantinuum/**'
+      - 'quantinuum_adapter/**'
+      - 'DNA_RESEARCH_WORKROUND.md'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JSON schemas
+        run: |
+          node -e "const fs=require('node:fs'); const p=require('node:path'); for (const f of fs.readdirSync('schemas').filter(x=>x.endsWith('.json'))) { JSON.parse(fs.readFileSync(p.join('schemas',f),'utf8')); console.log('valid:',f); }"
+      - name: Run JavaScript work-round safety tests
+        run: node --test tests/workround.test.mjs
+      - name: Run Python adapter tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Check static console assets
+        run: |
+          test -s research-console/index.html
+          test -s research-console/app.js
+          test -s research-console/styles.css
+          grep -qi 'Floot-independent' research-console/index.html
+          echo "Static console assets present."
