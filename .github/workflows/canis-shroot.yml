@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - fix/canis-android-sdk-ic-contract
   pull_request:
     branches:
       - main
@@ -32,13 +33,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: android-actions/setup-android@v3
-      - name: Install Android NDK and Ninja
+      # setup-android defaults to installing the retired "tools" SDK package.
+      # Override packages so only supported platform-tools are installed here.
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install pinned Android NDK and Ninja
+        shell: bash
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y ninja-build
           sdkmanager --install "ndk;27.2.12479018"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: IC Android toolchain preflight and evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
+          test -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          NDK_REVISION="$(sed -n 's/^Pkg.Revision=//p' "$ANDROID_NDK_HOME/source.properties")"
+          test "$NDK_REVISION" = "27.2.12479018"
+          {
+            echo "### IC Android integration contract"
+            echo "- Source revision: $GITHUB_SHA"
+            echo "- Runner: $RUNNER_OS / $RUNNER_ARCH"
+            echo "- Android ABI: arm64-v8a"
+            echo "- Android API: 21"
+            echo "- NDK revision: $NDK_REVISION"
+            echo "- NDK CMake toolchain: present"
+            echo "- NDK Clang: present"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Configure Android
         run: |
           cmake -S . -B build-android -G Ninja \
