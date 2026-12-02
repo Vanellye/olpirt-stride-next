@@ -16,4 +16,5 @@ android {
     }
 
     sourceSets["main"].jniLibs.srcDir("src/main/jniLibs")
+    sourceSets["main"].java.srcDir("../../android/src/main/java")
 }
