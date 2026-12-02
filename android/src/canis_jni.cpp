@@ -42,3 +42,17 @@ Java_org_olpirt_canis_NativeBridge_nativeHardwareTargetIsQuantumCapable(
   return index >= 0 && canis_hardware_target_is_quantum_capable(
       static_cast<size_t>(index)) ? JNI_TRUE : JNI_FALSE;
 }
+
+extern "C" JNIEXPORT jint JNICALL
+Java_org_olpirt_canis_NativeBridge_nativeHardwareExecutionGate(
+    JNIEnv*, jclass, jint index, jboolean enabled,
+    jboolean endpointConfigured, jboolean firmwareVerified,
+    jboolean calibrationVerified, jboolean interlocksVerified,
+    jboolean operatorApproved) {
+  if (index < 0) return static_cast<jint>(canis::hardware::kGateEndpointMissing);
+  return static_cast<jint>(canis_hardware_target_execution_gate(
+      static_cast<size_t>(index), enabled == JNI_TRUE,
+      endpointConfigured == JNI_TRUE, firmwareVerified == JNI_TRUE,
+      calibrationVerified == JNI_TRUE, interlocksVerified == JNI_TRUE,
+      operatorApproved == JNI_TRUE));
+}
