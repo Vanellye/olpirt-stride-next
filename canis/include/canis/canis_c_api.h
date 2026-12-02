@@ -11,6 +11,10 @@ const char* canis_hardware_target_id(size_t index);
 const char* canis_hardware_target_name(size_t index);
 int canis_hardware_target_is_physical(size_t index);
 int canis_hardware_target_is_quantum_capable(size_t index);
+unsigned int canis_hardware_target_execution_gate(
+    size_t index, int enabled, int endpoint_configured,
+    int firmware_verified, int calibration_verified,
+    int interlocks_verified, int operator_approved);
 #ifdef __cplusplus
 }
 #endif
