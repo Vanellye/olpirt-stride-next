@@ -8,6 +8,8 @@ int main() {
   assert(hardware_target_count() >= 18);
   assert(find_hardware_target("android-fold7") != 0);
   assert(find_hardware_target("ios-iphone17pro") != 0);
+  assert(find_hardware_target("monster-bluetooth-speaker") != 0);
+  assert(find_hardware_target("schumann-resonance-generator") != 0);
   assert(find_hardware_target("qick-zcu216") != 0);
   assert(find_hardware_target("ibm-quantum") != 0);
   assert(find_hardware_target("unregistered-device") == 0);
