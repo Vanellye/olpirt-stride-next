@@ -57,7 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p native-libs
-          find build-android -type f -name '*.so' -exec cp {} native-libs/ \\\;
+          while IFS= read -r lib; do cp "$lib" native-libs/; done < <(find build-android -type f -name '*.so')
           test -s native-libs/libcanis_android.so
           test -s native-libs/libstride_android.so
       - name: Upload Android NDK libraries
@@ -65,6 +65,42 @@ jobs:
         with:
           name: canis-android-ndk-arm64-v8a
           path: native-libs/*.so
+          if-no-files-found: error
+          retention-days: 14
+
+  android-apk:
+    name: Package CANIS bridge debug APK
+    runs-on: ubuntu-latest
+    needs: android-ndk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: canis-android-ndk-arm64-v8a
+          path: android-app/app/src/main/jniLibs/arm64-v8a
+      - name: Verify native libraries
+        run: |
+          test -s android-app/app/src/main/jniLibs/arm64-v8a/libcanis_android.so
+          test -s android-app/app/src/main/jniLibs/arm64-v8a/libstride_android.so
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: android-app
+        run: gradle --no-daemon assembleDebug
+      - name: Upload CANIS bridge APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: canis-bridge-debug-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
