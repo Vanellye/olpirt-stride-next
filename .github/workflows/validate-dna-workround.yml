@@ -6,6 +6,7 @@ on:
       - 'schemas/**'
       - 'tests/**'
       - 'quantinuum/**'
+      - 'quantinuum_adapter/**'
       - 'DNA_RESEARCH_WORKROUND.md'
       - '.github/workflows/validate-dna-workround.yml'
   push:
@@ -15,6 +16,7 @@ on:
       - 'schemas/**'
       - 'tests/**'
       - 'quantinuum/**'
+      - 'quantinuum_adapter/**'
       - 'DNA_RESEARCH_WORKROUND.md'
 jobs:
   validate:
@@ -27,8 +29,10 @@ jobs:
       - name: Validate JSON schemas
         run: |
           node -e "const fs=require('node:fs'); const p=require('node:path'); for (const f of fs.readdirSync('schemas').filter(x=>x.endsWith('.json'))) { JSON.parse(fs.readFileSync(p.join('schemas',f),'utf8')); console.log('valid:',f); }"
-      - name: Run work-round safety tests
-        run: node --test tests/*.test.mjs
+      - name: Run JavaScript work-round safety tests
+        run: node --test tests/workround.test.mjs
+      - name: Run Python adapter tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Check static console assets
         run: |
           test -s research-console/index.html
