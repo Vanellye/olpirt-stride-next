@@ -14,6 +14,7 @@ enum TargetKind {
   kFpga,
   kRfInstrument,
   kSensorPeripheral,
+  kAudioPeripheral,
   kSimulator,
   kCustomHardware
 };
