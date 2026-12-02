@@ -1,0 +1,18 @@
+const KEY="eria.dna.research.records.v1";
+const $=id=>document.getElementById(id);
+let records=load();
+let currentManifest=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){$("recordCount").textContent=records.length+" records";$("recordsList").innerHTML=records.length?records.slice().reverse().map(r=>'<article class="record"><div class="tag">'+esc(r.kind)+' · '+esc(r.evidence)+'</div><strong>'+esc(r.title)+'</strong><p>'+esc(r.notes||"No notes supplied")+'</p><small>'+esc(r.method)+' · '+esc(r.createdAt)+'</small></article>').join(""):'<p class="muted">No records yet. Add a record or import a backup.</p>'}
+function notice(s){$("notice").textContent=s}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".module").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab))}));
+$("recordForm").addEventListener("submit",e=>{e.preventDefault();records.push({id:crypto.randomUUID(),kind:$("kind").value,title:$("title").value.trim(),method:$("method").value.trim(),notes:$("notes").value.trim(),evidence:$("evidence").value,createdAt:new Date().toISOString()});save();e.target.reset();notice("Record saved in this browser only.")});
+function download(name,data,type){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$("exportData").onclick=()=>download("eria-dna-records.json",JSON.stringify({schemaVersion:1,exportedAt:new Date().toISOString(),records},null,2),"application/json");
+$("exportCsv").onclick=()=>{const rows=[["id","kind","title","method","notes","evidence","createdAt"],...records.map(r=>[r.id,r.kind,r.title,r.method,r.notes,r.evidence,r.createdAt])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");download("eria-dna-register.csv",csv,"text/csv")};
+$("importData").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());const incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming))throw Error("No records array");if(!confirm("Import "+incoming.length+" records? Existing records will be retained."))return;records.push(...incoming.filter(x=>x&&typeof x.title==="string"&&typeof x.kind==="string"));save();notice("Import complete. Review imported provenance before relying on records.")}catch(err){notice("Import failed: "+err.message)}e.target.value=""};
+$("makeManifest").onclick=()=>{currentManifest={schemaVersion:1,manifestId:crypto.randomUUID(),createdAt:new Date().toISOString(),study:$("study").value,model:$("model").value,provider:"unconfigured",backend:$("backend").value,execution:"not_submitted",approvalRequired:$("backend").value.includes("QPU"),evidenceClass:"computational_request_only",safety:{biologicalExposure:false,dnaModification:false,interventionControl:false},note:"Manifest only. No provider connection, job submission, result, or biological validation is implied."};$("manifest").textContent=JSON.stringify(currentManifest,null,2);$("downloadManifest").disabled=false};
+$("downloadManifest").onclick=()=>currentManifest&&download("eria-quantum-job-manifest.json",JSON.stringify(currentManifest,null,2),"application/json");
+render();
