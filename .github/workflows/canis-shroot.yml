@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - feature/github-plugincreator-workplay
   pull_request:
     branches:
       - main
