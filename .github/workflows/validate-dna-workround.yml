@@ -1,0 +1,35 @@
+name: Validate ERIA DNA work-round
+on:
+  pull_request:
+    paths:
+      - 'research-console/**'
+      - 'schemas/**'
+      - 'DNA_RESEARCH_WORKROUND.md'
+      - '.github/workflows/validate-dna-workround.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-console/**'
+      - 'schemas/**'
+      - 'DNA_RESEARCH_WORKROUND.md'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON schemas and manifests
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in Path("schemas").rglob("*.json"):
+              json.loads(path.read_text())
+              print("valid:", path)
+          PY
+      - name: Check static console assets
+        run: |
+          test -s research-console/index.html
+          test -s research-console/app.js
+          test -s research-console/styles.css
+          grep -q 'Floot-independent' research-console/index.html
+          echo "Static console assets present."
