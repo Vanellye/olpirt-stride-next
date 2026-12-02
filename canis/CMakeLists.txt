@@ -3,6 +3,7 @@ add_library(canis_core STATIC
   src/canis_c_api.cpp
   src/alpha.cpp
   src/sett_gateway.cpp
+  src/quantum_inspired.cpp
 )
 target_include_directories(canis_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(canis_core PUBLIC cxx_std_11)
@@ -25,4 +26,8 @@ if(BUILD_TESTING AND CANIS_BUILD_TESTS AND NOT ANDROID AND NOT CMAKE_SYSTEM_NAME
   add_executable(canis_sett_gateway_tests tests/sett_gateway_tests.cpp)
   target_link_libraries(canis_sett_gateway_tests PRIVATE canis_core)
   add_test(NAME canis_sett_gateway_tests COMMAND canis_sett_gateway_tests)
+
+  add_executable(canis_quantum_inspired_tests tests/quantum_inspired_tests.cpp)
+  target_link_libraries(canis_quantum_inspired_tests PRIVATE canis_core)
+  add_test(NAME canis_quantum_inspired_tests COMMAND canis_quantum_inspired_tests)
 endif()
