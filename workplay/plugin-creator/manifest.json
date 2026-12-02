@@ -1,0 +1,24 @@
+{
+  "name": "github-plugincreator-workplay",
+  "version": "0.1.0",
+  "purpose": "Coordinate repository validation and Plugin Creator operations without TinyFish.",
+  "automation": {
+    "uses_tinyfish": false,
+    "uses_github_connector": true,
+    "uses_plugin_creator_connector": true
+  },
+  "safety": {
+    "never_commit_credentials": true,
+    "no_unapproved_publication": true,
+    "preserve_main": true,
+    "require_exact_plugin_id": true,
+    "require_expected_release_id": true,
+    "no_payment_or_legal_attestation": true
+  },
+  "execution_model": "GitHub Actions validates repository assets; ChatGPT directly invokes GitHub and Plugin Creator connectors for connector-side operations.",
+  "non_claims": [
+    "No account signup",
+    "No public plugin publication",
+    "No automatic Plugin Creator API invocation from GitHub Actions"
+  ]
+}

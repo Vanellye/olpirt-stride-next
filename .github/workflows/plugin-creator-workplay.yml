@@ -1,0 +1,89 @@
+name: GitHub + Plugin Creator Workplay
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Run scope: validate, prepare, or release-check"
+        required: true
+        type: choice
+        options:
+          - validate
+          - prepare
+          - release-check
+      plugin_id:
+        description: "Exact Plugin Creator plugin ID (optional for repository-only validation)"
+        required: false
+        type: string
+      expected_release_id:
+        description: "Expected current release ID for guarded plugin updates (optional)"
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - ".github/workflows/plugin-creator-workplay.yml"
+      - "workplay/plugin-creator/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-creator-workplay-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate local workplay package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check package documentation and safety boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s workplay/plugin-creator/README.md
+          test -s workplay/plugin-creator/OPERATIONS.md
+          test -s workplay/plugin-creator/manifest.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("workplay/plugin-creator/manifest.json")
+          data = json.loads(p.read_text())
+          assert data["name"] == "github-plugincreator-workplay"
+          assert data["automation"]["uses_tinyfish"] is False
+          assert data["safety"]["never_commit_credentials"] is True
+          assert data["safety"]["no_unapproved_publication"] is True
+          assert data["safety"]["preserve_main"] is True
+          print("Workplay manifest validated.")
+          PY
+      - name: Ensure no credential-shaped literals are committed
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -RniE '(gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|Bearer[[:space:]]+[A-Za-z0-9._~-]{20,})' workplay/plugin-creator; then
+            echo "Potential credential material detected."
+            exit 1
+          fi
+          echo "No credential-shaped literals detected in workplay assets."
+
+  plan:
+    name: Emit safe execution plan
+    needs: validate
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print selected plan
+        env:
+          TASK: ${{ inputs.task }}
+          PLUGIN_ID: ${{ inputs.plugin_id }}
+          EXPECTED_RELEASE_ID: ${{ inputs.expected_release_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Task: $TASK"
+          echo "Plugin ID supplied: ${PLUGIN_ID:+yes}"
+          echo "Expected release ID supplied: ${EXPECTED_RELEASE_ID:+yes}"
+          echo "This workflow validates and prepares instructions only."
+          echo "It does not hold ChatGPT, GitHub, or Plugin Creator credentials."
+          echo "No plugin update, share, public listing, submission, or publication is performed."
