@@ -7,6 +7,9 @@ Objective-C++, desktop, and embedded hosts use the same target identifiers.
 
 - Existing controllers/edge hosts: Samsung Galaxy Z Fold7 (Android/Termux/JNI)
   and Apple iPhone 17 Pro (iOS/Swift/Objective-C++).
+- Existing peripherals: Monster Bluetooth speaker (audio output) and a
+  Schumann resonance generator (ELF signal instrument; model/interface must be
+  configured and safety-checked before use).
 - Generic Android/iOS devices plus Linux and macOS workstations.
 - Primary physical quantum-control target: AMD ZCU216 running QICK/tProc v2.
   QICK is a quantum-instrumentation controller, not itself a quantum processor.
