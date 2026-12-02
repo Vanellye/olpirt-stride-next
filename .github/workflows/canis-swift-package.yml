@@ -1,0 +1,29 @@
+name: CANIS Swift package validation
+on:
+  push:
+    branches: [feature/ios-testflight-admin-canis]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/canis-swift-package.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/canis-swift-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  swift-package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Validate CANIS Swift package
+        run: swift package --package-path ios dump-package
+      - name: Build CANIS bridge
+        run: swift build --package-path ios
+      - name: Record toolchain
+        if: always()
+        run: swift --version
