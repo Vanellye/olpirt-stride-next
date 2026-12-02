@@ -25,4 +25,15 @@
 + (BOOL)hardwareTargetIsQuantumCapableAtIndex:(NSUInteger)index {
   return canis_hardware_target_is_quantum_capable((size_t)index) == 1;
 }
++ (NSUInteger)hardwareExecutionGateForTargetAtIndex:(NSUInteger)index
+                                           enabled:(BOOL)enabled
+                                endpointConfigured:(BOOL)endpointConfigured
+                                   firmwareVerified:(BOOL)firmwareVerified
+                                calibrationVerified:(BOOL)calibrationVerified
+                                interlocksVerified:(BOOL)interlocksVerified
+                                  operatorApproved:(BOOL)operatorApproved {
+  return (NSUInteger)canis_hardware_target_execution_gate(
+      (size_t)index, enabled, endpointConfigured, firmwareVerified,
+      calibrationVerified, interlocksVerified, operatorApproved);
+}
 @end
