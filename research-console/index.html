@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Local-first, evidence-governed ERIA DNA research console">
+<title>ERIA DNA Research Console</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><p class="eyebrow">ERIA · RESEARCH OPERATIONS</p><h1>DNA Research Console</h1><p>Portable · Local-first · Evidence-governed</p><div class="status"><span id="storageState">Local workspace ready</span><span>Floot-independent work-round</span></div></header>
+<main>
+<section class="panel"><h2>Research boundary</h2><p>Records and computational study planning only. No biological exposure, stimulation, DNA modification or intervention controls. Simulations are never labelled as experimental validation.</p></section>
+<nav aria-label="Research modules"><button class="tab active" data-tab="records">Evidence records</button><button class="tab" data-tab="quantum">Quantum job desk</button><button class="tab" data-tab="review">AVS review</button></nav>
+<section id="records" class="module">
+<div class="panel"><h2>Register a research record</h2><form id="recordForm">
+<label>Record type<select id="kind"><option value="sequence">Sequence metadata</option><option value="spectroscopy">Spectroscopy observation</option><option value="assay">Assay result</option><option value="calibration">Instrument calibration</option><option value="literature">Literature reference</option></select></label>
+<label>Title<input id="title" required maxlength="120" placeholder="e.g. hydrated DNA THz spectrum"></label>
+<label>Method / source<input id="method" required maxlength="200" placeholder="Instrument, protocol, DOI or source"></label>
+<label>Observation / notes<textarea id="notes" rows="3" maxlength="2000" placeholder="Include units, conditions, controls and uncertainty"></textarea></label>
+<label>Evidence class<select id="evidence"><option>measured</option><option>published</option><option>simulated</option><option>hypothesis</option></select></label>
+<button type="submit">Save locally</button></form></div>
+<div class="panel"><div class="section-head"><h2>Evidence register</h2><span id="recordCount">0 records</span></div><div id="recordsList" class="records"><p class="muted">No records yet. Add a record or import a backup.</p></div></div>
+</section>
+<section id="quantum" class="module hidden">
+<div class="panel"><h2>Quantum chemistry job manifest</h2><p>Prepare a provider-neutral molecular calculation request. This does not submit a job or connect to Quantinuum.</p>
+<label>Study label<input id="study" value="ERIA molecular structure benchmark"></label>
+<label>Model / method<input id="model" value="H2 reference molecule · VQE benchmark"></label>
+<label>Backend<select id="backend"><option>local-simulator</option><option>Quantinuum-emulator (requires separate authorized adapter)</option><option>Quantinuum-QPU (approval and credentials required)</option></select></label>
+<button id="makeManifest">Create exportable manifest</button><pre id="manifest" class="code">No manifest prepared.</pre><button id="downloadManifest" class="secondary" disabled>Download manifest JSON</button></div>
+</section>
+<section id="review" class="module hidden">
+<div class="panel"><h2>AVS evidence review</h2><ul><li>Is the source traceable and dated?</li><li>Are instrument calibration and units recorded?</li><li>Are controls and uncertainty documented?</li><li>Is the claim proportional to the evidence?</li><li>Are simulation and measurement clearly separated?</li></ul><p><strong>11.11 Hz guardrail:</strong> an arithmetic frequency ladder is a hypothesis generator, not evidence of DNA resonance or biological coupling.</p></div>
+</section>
+<section class="panel"><h2>Data portability</h2><p>All records stay in this browser until you export or otherwise share them.</p><div class="actions"><button id="exportData">Export all records (JSON)</button><label class="fileButton">Import backup<input id="importData" type="file" accept="application/json"></label><button id="exportCsv" class="secondary">Export register (CSV)</button></div><p id="notice" role="status" aria-live="polite"></p></section>
+</main><footer>ERIA DNA Research · Local-first prototype · No clinical or intervention function</footer>
+<script src="app.js"></script></body></html>
