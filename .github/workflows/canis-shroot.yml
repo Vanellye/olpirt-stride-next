@@ -53,6 +53,20 @@ jobs:
             -DCANIS_BUILD_EXECUTIVE=OFF
       - name: Build Android JNI libraries
         run: cmake --build build-android --parallel 2
+      - name: Stage Android native libraries
+        run: |
+          set -euo pipefail
+          mkdir -p native-libs
+          find build-android -type f -name '*.so' -exec cp {} native-libs/ \\\;
+          test -s native-libs/libcanis_android.so
+          test -s native-libs/libstride_android.so
+      - name: Upload Android NDK libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: canis-android-ndk-arm64-v8a
+          path: native-libs/*.so
+          if-no-files-found: error
+          retention-days: 14
 
   ios-simulator:
     name: iOS Simulator arm64
