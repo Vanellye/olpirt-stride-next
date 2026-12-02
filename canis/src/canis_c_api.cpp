@@ -32,3 +32,21 @@ int canis_hardware_target_is_quantum_capable(size_t index) {
       canis::hardware::hardware_target_at(index);
   return target && target->quantum_capable ? 1 : 0;
 }
+
+unsigned int canis_hardware_target_execution_gate(
+    size_t index, int enabled, int endpoint_configured,
+    int firmware_verified, int calibration_verified,
+    int interlocks_verified, int operator_approved) {
+  const canis::hardware::HardwareTarget* target =
+      canis::hardware::hardware_target_at(index);
+  if (target == 0) return canis::hardware::kGateEndpointMissing;
+  const canis::hardware::RuntimeGate gate = {
+    enabled != 0,
+    endpoint_configured != 0,
+    firmware_verified != 0,
+    calibration_verified != 0,
+    interlocks_verified != 0,
+    operator_approved != 0
+  };
+  return canis::hardware::hardware_execution_gate(*target, gate);
+}
