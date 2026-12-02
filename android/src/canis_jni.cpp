@@ -1,5 +1,6 @@
 #include <jni.h>
 #include "canis/canis_c_api.h"
+#include "canis/hardware_targets.h"
 extern "C" JNIEXPORT jboolean JNICALL
 Java_org_olpirt_canis_NativeBridge_nativeValidateObservation(
     JNIEnv*, jclass, jboolean valid, jlong timestamp_ms) {
