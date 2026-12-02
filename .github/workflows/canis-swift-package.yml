@@ -1,0 +1,43 @@
+name: CANIS iOS bridge validation
+on:
+  push:
+    branches: [feature/ios-testflight-admin-canis]
+    paths:
+      - 'ios/**'
+      - 'canis/**'
+      - 'native/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/canis-swift-package.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'canis/**'
+      - 'native/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/canis-swift-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canis-ios:
+    runs-on: macos-15
+    env:
+      BUILD_TYPE: Release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Cache CMake build outputs
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: ${{ runner.os }}-canis-cmake-${{ env.BUILD_TYPE }}-${{ hashFiles('CMakeLists.txt', 'native/**', 'canis/**', 'ios/**') }}
+          restore-keys: |
+            ${{ runner.os }}-canis-cmake-${{ env.BUILD_TYPE }}-
+      - name: Configure optimized native and iOS bridge targets
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${BUILD_TYPE} -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON -DCANIS_BUILD_EXECUTIVE=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Build CANIS and Objective-C++ bridge
+        run: cmake --build build --config ${BUILD_TYPE} --parallel 4
+      - name: Run portable native tests
+        run: ctest --test-dir build --build-config ${BUILD_TYPE} --output-on-failure

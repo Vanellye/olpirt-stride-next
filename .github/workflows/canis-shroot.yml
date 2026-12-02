@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - feature/ios-testflight-admin-canis
   pull_request:
     branches:
       - main
@@ -33,6 +34,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Install Android NDK and Ninja
         run: |
           sudo apt-get update
