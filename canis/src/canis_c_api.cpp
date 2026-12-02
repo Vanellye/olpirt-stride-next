@@ -39,7 +39,7 @@ unsigned int canis_hardware_target_execution_gate(
     int interlocks_verified, int operator_approved) {
   const canis::hardware::HardwareTarget* target =
       canis::hardware::hardware_target_at(index);
-  if (target == 0) return canis::hardware::kGateEndpointMissing;
+  if (target == 0) return canis::hardware::kGateUnknownTarget;
   const canis::hardware::RuntimeGate gate = {
     enabled != 0,
     endpoint_configured != 0,
