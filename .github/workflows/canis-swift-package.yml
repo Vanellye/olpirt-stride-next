@@ -1,29 +1,34 @@
-name: CANIS Swift package validation
+name: CANIS iOS bridge validation
 on:
   push:
     branches: [feature/ios-testflight-admin-canis]
     paths:
       - 'ios/**'
+      - 'canis/**'
+      - 'native/**'
+      - 'CMakeLists.txt'
       - '.github/workflows/canis-swift-package.yml'
   pull_request:
     branches: [main]
     paths:
       - 'ios/**'
+      - 'canis/**'
+      - 'native/**'
+      - 'CMakeLists.txt'
       - '.github/workflows/canis-swift-package.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  swift-package:
+  canis-ios:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - name: Validate CANIS Swift package
-        run: swift package --package-path ios dump-package
-      - name: Build CANIS bridge
-        run: swift build --package-path ios
-      - name: Record toolchain
-        if: always()
-        run: swift --version
+      - name: Configure native and iOS bridge targets
+        run: cmake -S . -B build -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON -DCANIS_BUILD_EXECUTIVE=OFF
+      - name: Build CANIS and Objective-C++ bridge
+        run: cmake --build build --parallel
+      - name: Run portable native tests
+        run: ctest --test-dir build --output-on-failure
