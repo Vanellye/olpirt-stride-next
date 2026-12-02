@@ -8,7 +8,7 @@ let package = Package(
     targets: [
         .target(
             name: "CANISBridge",
-            path: "ios",
+            path: ".",
             sources: ["src"],
             publicHeadersPath: "include",
             cxxSettings: [.headerSearchPath("include"), .define("CANIS_SWIFT_PACKAGE")],
