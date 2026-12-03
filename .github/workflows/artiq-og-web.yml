@@ -1,0 +1,21 @@
+name: ARTIQ Ɣơ Live Web Validation
+on:
+  push:
+    branches: [feature/artiq-live-og-web]
+    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','.github/workflows/artiq-og-web.yml']
+  pull_request:
+    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','.github/workflows/artiq-og-web.yml']
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node --check artiq/studio.js
+      - run: node --check artiq/dimensions.js
+      - run: node --check artiq/og-runtime.js
+      - run: node tools/og-build.js --check
+      - run: node tools/test_artiq_og.js
+      - run: node tools/test_artiq_studio.js
