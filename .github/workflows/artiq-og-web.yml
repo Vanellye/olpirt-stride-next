@@ -1,4 +1,4 @@
-name: ARTIQ Ɣơ Live Web Validation # deterministic source and browser contract
+name: ARTIQ Ɣơ Live Web Validation # deterministic source and browser contract · prompt sculpt
 on:
   push:
     branches: [feature/artiq-live-og-web, feature/artiq-3d-music-creator, feature/interdimensional-ink-sculpt-prompt-design]
