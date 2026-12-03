@@ -7,7 +7,7 @@ function validate(p){
  if(!p||typeof p.createdAt!=='string'||!Number.isFinite(Date.parse(p.createdAt)))errors.push('A valid createdAt timestamp is required');
  if(!p||!p.studios||typeof p.studios!=='object'||Array.isArray(p.studios))errors.push('Missing studios object');
  else{Object.keys(p.studios).forEach(k=>{if(!STUDIOS.includes(k))errors.push('Unknown studio '+k);});STUDIOS.forEach(k=>{if(!(k in p.studios))errors.push('Missing independent studio slot '+k);else if(p.studios[k]!==null&&(typeof p.studios[k]!=='object'||Array.isArray(p.studios[k])))errors.push(k+' payload must be an object or null');});if(p.studios.topology4D){const v=root.ARTIQ4D&&root.ARTIQ4D.validate(p.studios.topology4D);if(!v||!v.valid)errors.push('Invalid 4D topology payload: '+(v&&v.errors?v.errors.join('; '):'topology engine unavailable'));}}
- if(p&&p.metadata!==undefined&&(typeof p.metadata!=='object'||p.metadata===null||Array.isArray(p.metadata)))errors.push('metadata must be an object');
+ if(!p||!p.metadata||typeof p.metadata!=='object'||Array.isArray(p.metadata))errors.push('metadata must be an object');
  if(p&&sizeOf(p)>LIMIT)errors.push('Package exceeds 12 MB');return {valid:!errors.length,errors,bytes:p?sizeOf(p):0,limit:LIMIT};
 }
 function create(studios,metadata){studios=studios||{};const p={schema:SCHEMA,createdAt:new Date().toISOString(),metadata:metadata||{},studios:{infiniteAtelier:studios.infiniteAtelier??null,dimensionalInk:studios.dimensionalInk??null,topology4D:studios.topology4D??null}};const v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));return p;}
