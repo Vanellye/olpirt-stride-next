@@ -1,0 +1,66 @@
+name: ARTIQ GitHub Pages Hosting
+
+on:
+  push:
+    branches:
+      - feature/artiq-3d-music-creator
+    paths:
+      - 'artiq/**'
+      - 'tools/test_artiq_pages.js'
+      - '.github/workflows/artiq-github-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate static studio payload
+        run: node tools/test_artiq_pages.js
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble site while preserving /artiq/ URLs
+        run: |
+          rm -rf _site
+          mkdir -p _site/artiq
+          cp -R artiq/. _site/artiq/
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta http-equiv="refresh" content="0; url=artiq/studios.html">
+            <title>ARTIQ Studio Nexus</title>
+          </head>
+          <body>
+            <p><a href="artiq/studios.html">Open ARTIQ Studio Nexus</a></p>
+          </body>
+          </html>
+          HTML
+          cp _site/index.html _site/404.html
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
