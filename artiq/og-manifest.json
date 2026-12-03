@@ -79,6 +79,7 @@
   "build": [
     {
       "action": "build",
+      "path": "artiq/index.html",
       "target": "browser",
       "mode": "static-web"
     }
@@ -86,6 +87,7 @@
   "emits": [
     {
       "action": "emit",
+      "path": "artiq/og-manifest.json",
       "format": "json",
       "deterministic": "true"
     }
@@ -93,6 +95,7 @@
   "runtime": [
     {
       "action": "runtime",
+      "path": "artiq/og-runtime.js",
       "policy": "manifest-verified"
     }
   ],
