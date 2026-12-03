@@ -1,7 +1,7 @@
 name: ARTIQ Ɣơ Live Web Validation # deterministic source and browser contract
 on:
   push:
-    branches: [feature/artiq-live-og-web]
+    branches: [feature/artiq-live-og-web, feature/artiq-3d-music-creator]
     paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
   pull_request:
     paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','.github/workflows/artiq-og-web.yml']
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --check artiq/studio.js
+      - run: node --check artiq/creator.js\n      - run: node --check artiq/studio.js
       - run: node --check artiq/dimensions.js
       - run: node --check artiq/og-runtime.js
       - run: node tools/check_inline_scripts.js
