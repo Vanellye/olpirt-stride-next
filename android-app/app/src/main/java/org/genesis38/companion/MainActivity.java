@@ -1,0 +1,165 @@
+package org.genesis38.companion;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public final class MainActivity extends Activity {
+    private static final int FILE_CHOOSER_REQUEST = 38;
+    private WebView webView;
+    private ValueCallback<Uri[]> fileChooserCallback;
+    private final ExecutorService network = Executors.newSingleThreadExecutor();
+
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        setContentView(webView);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowContentAccess(true);
+        webView.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String scheme = request.getUrl().getScheme();
+                return !("file".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
+            }
+        });
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileChooserCallback != null) fileChooserCallback.onReceiveValue(null);
+                fileChooserCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"text/plain", "text/markdown", "text/csv", "application/json"});
+                try { startActivityForResult(intent, FILE_CHOOSER_REQUEST); }
+                catch (Exception error) { fileChooserCallback = null; callback.onReceiveValue(null); return false; }
+                return true;
+            }
+        });
+        webView.addJavascriptInterface(new NativeBridge(), "AndroidBridge");
+        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
+        else webView.loadUrl("file:///android_asset/genesis38/index.html");
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != FILE_CHOOSER_REQUEST || fileChooserCallback == null) return;
+        Uri[] results = null;
+        if (resultCode == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                int count = data.getClipData().getItemCount();
+                results = new Uri[count];
+                for (int i = 0; i < count; i++) results[i] = data.getClipData().getItemAt(i).getUri();
+            } else if (data.getData() != null) results = new Uri[]{data.getData()};
+        }
+        fileChooserCallback.onReceiveValue(results);
+        fileChooserCallback = null;
+    }
+
+    private static String readAll(InputStream input) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int n;
+        while ((n = input.read(buffer)) != -1) out.write(buffer, 0, n);
+        return out.toString("UTF-8");
+    }
+
+    private final class NativeBridge {
+        @JavascriptInterface public void chat(String endpoint, String model, String messagesJson, String callbackId) {
+            network.execute(() -> {
+                String answer = null;
+                String failure = null;
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL(endpoint);
+                    String protocol = url.getProtocol();
+                    String host = url.getHost();
+                    if (!"http".equalsIgnoreCase(protocol) && !"https".equalsIgnoreCase(protocol))
+                        throw new IllegalArgumentException("Endpoint must use HTTP or HTTPS.");
+                    boolean loopback = "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host) || "::1".equals(host);
+                    if ("http".equalsIgnoreCase(protocol) && !loopback)
+                        throw new IllegalArgumentException("HTTP is allowed only for localhost. Use HTTPS for a LAN model endpoint.");
+                    JSONObject body = new JSONObject();
+                    body.put("model", model);
+                    body.put("stream", false);
+                    body.put("messages", new JSONArray(messagesJson));
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("POST");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(90000);
+                    connection.setDoOutput(true);
+                    connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                    byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
+                    try (OutputStream output = connection.getOutputStream()) { output.write(payload); }
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
+                    String raw = readAll(stream);
+                    if (status < 200 || status >= 300) throw new IllegalStateException("Local model HTTP " + status + ": " + raw);
+                    JSONObject response = new JSONObject(raw);
+                    JSONArray choices = response.optJSONArray("choices");
+                    if (choices != null && choices.length() > 0)
+                        answer = choices.getJSONObject(0).optJSONObject("message").optString("content", "");
+                    if (answer == null || answer.trim().isEmpty())
+                        answer = response.optJSONObject("message") != null ? response.getJSONObject("message").optString("content", "") : "";
+                    if (answer.trim().isEmpty()) throw new IllegalStateException("The local model returned an empty response.");
+                } catch (Exception error) {
+                    failure = error.getMessage() == null ? "Local model request failed." : error.getMessage();
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+                final String result = answer;
+                final String error = failure;
+                webView.post(() -> webView.evaluateJavascript(
+                    "window.onNativeAiResponse(" + JSONObject.quote(callbackId) + "," +
+                    (result == null ? "null" : JSONObject.quote(result)) + "," +
+                    (error == null ? "null" : JSONObject.quote(error)) + ")", null));
+            });
+        }
+
+        @JavascriptInterface public void openAtelier(String rawUrl) {
+            try {
+                URL url = new URL(rawUrl);
+                if (!"https".equalsIgnoreCase(url.getProtocol())) return;
+                webView.post(() -> webView.loadUrl(url.toString()));
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface public String version() { return "0.2.0"; }
+    }
+
+    @Override public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        if (webView != null) webView.saveState(outState);
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override protected void onDestroy() {
+        network.shutdownNow();
+        if (webView != null) { webView.removeJavascriptInterface("AndroidBridge"); webView.destroy(); }
+        super.onDestroy();
+    }
+}

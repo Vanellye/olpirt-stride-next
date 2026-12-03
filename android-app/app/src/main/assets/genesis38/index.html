@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111923"><title>Genesis38 Companion Atelier</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div><p class="eyebrow">GENESIS / 38 · LOCAL COMPANION ATELIER</p><h1>Wisdom Gardens</h1><p>38 companions · private local memory · optional hosted intelligence</p></div><div class="status" id="summary">Loading registry…</div></header>
+<main>
+<section class="panel">
+ <div class="toolbar"><h2>Companion registry</h2><input id="search" type="search" placeholder="Find a companion…"></div>
+ <div class="filters"><select id="family"><option value="">All families</option></select><select id="world"><option value="">All habitats</option></select></div>
+ <div id="registry" class="registry"></div>
+</section>
+<section class="panel detail"><div id="profile"><p>Select a companion.</p></div><div id="status" role="status"></div><button id="reflection">Save local reflection</button></section>
+<section class="panel studio">
+ <div class="studioHead"><div><p class="eyebrow">PRIVATE WORKPLAY</p><h2>Talk with your companion</h2></div><span class="pill" id="aiState">ON-DEVICE</span></div>
+ <div class="settings">
+  <label>Local model endpoint<input id="endpoint" value="http://127.0.0.1:11434/v1/chat/completions"></label>
+  <label>Model<input id="model" value="llama3.2"></label>
+  <label>Local file inbox<input id="files" type="file" accept=".txt,.md,.csv,.json,.log,text/*" multiple></label>
+ </div>
+ <div id="fileList" class="fileList">No local files indexed.</div>
+ <div id="chat" class="chat" aria-live="polite"></div>
+ <div class="composer"><textarea id="prompt" rows="2" placeholder="Message your selected companion…"></textarea><button id="send">Send locally</button></div>
+ <details class="hosted"><summary>Connect hosted Atelier (optional cloud tools)</summary>
+  <p>Enter the HTTPS URL you receive after publishing the hosted Atelier. Cloud chat, web search and code tools run there; the hosted app requires sign-in and its own explicit consent gate.</p>
+  <input id="atelierUrl" type="url" placeholder="https://your-published-atelier.example">
+  <button id="openAtelier">Open hosted Atelier</button>
+ </details>
+ <p class="privacy">Local chat and indexed text files remain on this device. No content is sent to cloud from this screen. HTTP model endpoints are restricted to localhost; use HTTPS for a LAN endpoint.</p>
+</section>
+</main>
+<div id="floatingPet" class="floating" role="button" aria-label="Draggable selected companion"><span id="floatIcon">🦊</span><small id="floatName">Lûmi</small></div>
+<footer>Drive Slow · Companion profiles are expressive software personas, not claims of sentience. External services remain opt-in.</footer>
+<script src="./app.js" defer></script>
+</body></html>

@@ -1,0 +1,42 @@
+name: Genesis38 Android APK
+
+on:
+  push:
+    branches: [feature/genesis38-local-cloud-ai]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/genesis38-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Validate 38-pet registry
+        run: |
+          node -e "const fs=require('fs');const r=JSON.parse(fs.readFileSync('android-app/app/src/main/assets/genesis38/genesis-registry.json','utf8'));if(r.version!==1||r.pets.length!==38||new Set(r.pets.map(p=>p.id)).size!==38||new Set(r.pets.map(p=>p.seed)).size!==38)process.exit(1);console.log('PASS: 38 unique companion identities and seeds');"
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Verify APK and checksum
+        run: |
+          test -s android-app/app/build/outputs/apk/debug/app-debug.apk
+          sha256sum android-app/app/build/outputs/apk/debug/app-debug.apk | tee android-app/app/build/outputs/apk/debug/app-debug.apk.sha256
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: genesis38-companion-debug-apk
+          path: |
+            android-app/app/build/outputs/apk/debug/app-debug.apk
+            android-app/app/build/outputs/apk/debug/app-debug.apk.sha256
+          retention-days: 30
