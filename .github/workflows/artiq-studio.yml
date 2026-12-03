@@ -1,0 +1,27 @@
+name: ARTIQ Studio Validation
+on:
+  push:
+    branches:
+      - feature/artiq-ecosystem-workspaces
+    paths:
+      - 'artiq/**'
+      - 'canis/pets/pet_capabilities.json'
+      - 'tools/test_artiq_studio.js'
+      - '.github/workflows/artiq-studio.yml'
+  pull_request:
+    paths:
+      - 'artiq/**'
+      - 'canis/pets/pet_capabilities.json'
+      - 'tools/test_artiq_studio.js'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax check
+        run: node --check artiq/studio.js
+      - name: ARTIQ contract tests
+        run: node tools/test_artiq_studio.js
