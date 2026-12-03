@@ -1,0 +1,7 @@
+"use strict";
+const fs=require("fs"),path=require("path"),assert=require("assert"),root=path.resolve(__dirname,"..");
+const html=fs.readFileSync(path.join(root,"artiq/index.html"),"utf8"),js=fs.readFileSync(path.join(root,"artiq/studio.js"),"utf8"),css=fs.readFileSync(path.join(root,"artiq/studio.css"),"utf8"),reg=JSON.parse(fs.readFileSync(path.join(root,"canis/pets/pet_capabilities.json"),"utf8"));
+for(const id of ["garden","atelier","forge"])assert(html.includes('id="'+id+'"'),"missing workspace "+id);
+for(const f of ["pointerdown","pointermove","exportPng","exportSvg","exportBrief","localStorage"])assert(js.includes(f),"missing "+f);
+assert(css.includes("@media(max-width:760px)"),"missing phone layout");assert.strictEqual(reg.pets.length,41);assert.strictEqual(new Set(reg.pets.map(p=>p.id)).size,41);assert(reg.pets.every(p=>p.execution.mode==="prompt_scoped"&&p.execution.background_between_prompts===false));assert(html.includes("not quantum computation"),"quantum disclaimer missing");assert(html.includes("No machine connection"),"fabrication boundary missing");
+console.log("PASS: ARTIQ spaces, phone layout, painting, exports, local save, 41 PET identities and safety boundaries");
