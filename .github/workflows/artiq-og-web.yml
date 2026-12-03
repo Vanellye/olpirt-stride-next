@@ -1,4 +1,4 @@
-name: ARTIQ Ɣơ Live Web Validation
+name: ARTIQ Ɣơ Live Web Validation # deterministic source and browser contract
 on:
   push:
     branches: [feature/artiq-live-og-web]
