@@ -12,6 +12,11 @@ const legacy=B.upgrade({schema:'artiq.project/v1',createdAt:new Date().toISOStri
 assert.equal(legacy.schema,'artiq.project/v2');
 assert.equal(B.validate(legacy).valid,true);
 assert.deepEqual(legacy.studios.infiniteAtelier,atelier);
+const legacyTopology={schema:'artiq.topology4/v1',dimension:4,kind:'legacy',vertices:topology.vertices,simplices:topology.simplices};
+const legacyWithTopology=B.upgrade({schema:'artiq.project/v1',createdAt:new Date().toISOString(),studios:{topology4D:legacyTopology}});
+assert.equal(legacyWithTopology.studios.topology4D.schema,'artiq.topology4/v2');
+assert.equal(B.validate(legacyWithTopology).valid,true);
+
 assert.equal(B.validate(a).valid,true);
 assert.equal(B.validate(i).valid,true);
 const merged=B.merge([a,i],{suite:'ARTIQ Studio Nexus'});
