@@ -2,9 +2,9 @@ name: ARTIQ Ɣơ Live Web Validation # deterministic source and browser contract
 on:
   push:
     branches: [feature/artiq-live-og-web, feature/artiq-3d-music-creator]
-    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/test_artiq_ink.js','tools/test_artiq_topology.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
+    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/test_artiq_ink.js','tools/test_artiq_topology.js','tools/test_artiq_project_bridge.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
   pull_request:
-    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/test_artiq_topology.js','.github/workflows/artiq-og-web.yml']
+    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/test_artiq_topology.js','tools/test_artiq_project_bridge.js','.github/workflows/artiq-og-web.yml']
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -24,4 +24,6 @@ jobs:
       - run: node tools/test_artiq_studio.js
       - run: node tools/test_artiq_ink.js
       - run: node --check artiq/topology-4d.js
+      - run: node --check artiq/project-bridge.js
       - run: node tools/test_artiq_topology.js
+      - run: node tools/test_artiq_project_bridge.js
