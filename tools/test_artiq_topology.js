@@ -1,0 +1,4 @@
+'use strict';const assert=require('node:assert/strict'),T=require('../artiq/topology-4d.js');
+const h=T.createHypercube(),s=T.createSimplex4();assert.equal(h.vertices.length,16);assert.equal(h.simplices.length,24);assert.equal(T.validate(h).valid,true);assert.equal(s.vertices.length,5);assert.equal(T.validate(s).valid,true);
+for(const a of [{},{xw:.7,yw:-.3,zw:1.1,xy:.4}]){const q=T.slice(h,.5,a);assert.ok(q.points.length>0);assert.ok(q.cells.length>0);q.points.forEach(p=>assert.equal(p.length,3));}
+const bad=JSON.parse(JSON.stringify(h));bad.simplices[0].vertices.pop();assert.equal(T.validate(bad).valid,false);console.log('ARTIQ topology tests passed: tesseract triangulation, 4-simplex, exact boundary cancellation, rotated slices, malformed input.');
