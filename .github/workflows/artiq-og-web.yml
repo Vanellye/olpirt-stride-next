@@ -13,7 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --check artiq/creator.js\n      - run: node --check artiq/studio.js
+      - run: node --check artiq/creator.js
+      - run: node --check artiq/studio.js
       - run: node --check artiq/dimensions.js
       - run: node --check artiq/og-runtime.js
       - run: node tools/check_inline_scripts.js
