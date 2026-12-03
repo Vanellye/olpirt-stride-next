@@ -1,46 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://artiq.local/schemas/project-v1.json",
+  "$id": "https://artiq.local/schemas/project-v2.json",
   "title": "ARTIQ Unified Creative Project",
   "type": "object",
-  "required": [
-    "schema",
-    "createdAt",
-    "studios"
-  ],
+  "required": ["schema", "createdAt", "metadata", "studios"],
   "properties": {
-    "schema": {
-      "const": "artiq.project/v1"
-    },
-    "createdAt": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "metadata": {
-      "type": "object",
-      "additionalProperties": true
-    },
+    "schema": {"const": "artiq.project/v2"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "metadata": {"type": "object", "additionalProperties": true},
     "studios": {
       "type": "object",
+      "required": ["infiniteAtelier", "dimensionalInk", "topology4D"],
       "properties": {
-        "infiniteAtelier": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "dimensionalInk": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "topology4D": {
-          "type": [
-            "object",
-            "null"
-          ]
-        }
+        "infiniteAtelier": {"type": ["object", "null"]},
+        "dimensionalInk": {"type": ["object", "null"]},
+        "topology4D": {"type": ["object", "null"]}
       },
       "additionalProperties": false
     }
