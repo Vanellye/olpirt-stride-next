@@ -14,8 +14,11 @@ if(!js.includes("gl.createShader")||!js.includes("getContext(\"webgl2\""))throw 
 if(!js.includes("function pick(clientX,clientY)")||!js.includes("det=dot(e1,h)"))throw Error("Triangle-level ray picking contract missing");
 if(!js.includes("gl.disable(gl.CULL_FACE)"))throw Error("Double-sided surface rendering required for reliable touch painting");
 if(!js.includes("back=[sy*cx,-sx*cy,cy*cx]")||!js.includes("right=[cy,0,-sy]"))throw Error("Camera and surface-picking basis must match");
-if(!js.includes("gesture={distance:pinchDistance,mid}")||!js.includes("panX-=dx*dist"))throw Error("Two-finger pinch and pan controls missing");
-if(!js.includes("canvas.setPointerCapture(e.pointerId)")||!js.includes("e.preventDefault()"))throw Error("Touch pointer capture/prevention missing");\nif(!js.includes("function sculptAt(hit,direction,pressure)")||!js.includes("snapMesh()"))throw Error("Direct 3D surface sculpting and geometry undo missing");\nif(!js.includes("rebuildNormals()")||!js.includes("updateMeshBuffers()"))throw Error("Sculpted mesh normals/buffers are not refreshed");\nif(!js.includes("angle-gesture.angle"))throw Error("Two-finger twist rotation missing");
+if(!js.includes("gesture={distance:pinchDistance,mid,angle:")||!js.includes("panX-=dx*dist"))throw Error("Two-finger pinch and pan controls missing");
+if(!js.includes("canvas.setPointerCapture(e.pointerId)")||!js.includes("e.preventDefault()"))throw Error("Touch pointer capture/prevention missing");
+if(!js.includes("function sculptAt(hit,direction,pressure)")||!js.includes("snapMesh()"))throw Error("Direct 3D surface sculpting and geometry undo missing");
+if(!js.includes("rebuildNormals()")||!js.includes("updateMeshBuffers()"))throw Error("Sculpted mesh normals/buffers are not refreshed");
+if(!js.includes("angle-gesture.angle"))throw Error("Two-finger twist rotation missing");
 if(!js.includes("uRoomScale")||!js.includes("gl.blendFunc"))throw Error("Nested room shell rendering contract missing");
 if(!js.includes("uDimension>3.5")||!js.includes("uFold"))throw Error("4D fold animation contract missing");
 if(!html.includes('<script src="ink-studio.js"></script>'))throw Error("Ink studio engine script not connected");
