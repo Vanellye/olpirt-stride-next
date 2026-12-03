@@ -9,7 +9,7 @@ assert.equal(T.validate(h).valid,true);
 assert.equal(T.validate(h).eulerCharacteristic,1);
 assert.equal(T.validate(s).valid,true);
 assert.equal(T.validate(s).eulerCharacteristic,1);
-assert.deepEqual(T.fVector(h),[16,65,110,80,24]);
+assert.deepEqual(T.fVector(h),[16,65,110,84,24]);
 assert.equal(T.chainCheck(h).length,0);
 const angles={xy:.2,xz:-.3,xw:.7,yz:.4,yw:-.3,zw:1.1};
 for(const a of [{},angles]){
