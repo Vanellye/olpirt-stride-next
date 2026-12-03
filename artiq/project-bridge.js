@@ -1,6 +1,19 @@
-(function(root){'use strict';const LIMIT=12*1024*1024,SCHEMA='artiq.project/v1';
-function validate(p){const e=[];if(!p||p.schema!==SCHEMA)e.push('Unsupported package schema');if(!p||!p.studios||typeof p.studios!=='object')e.push('Missing studios');else{Object.keys(p.studios).forEach(k=>{if(!['infiniteAtelier','dimensionalInk','topology4D'].includes(k))e.push('Unknown studio '+k);});if(p.studios.topology4D){const v=root.ARTIQ4D&&root.ARTIQ4D.validate(p.studios.topology4D);if(!v||!v.valid)e.push('Invalid 4D topology payload');}}return {valid:!e.length,errors:e};}
-function create(studios,metadata){const p={schema:SCHEMA,createdAt:new Date().toISOString(),metadata:metadata||{},studios:{infiniteAtelier:studios.infiniteAtelier||null,dimensionalInk:studios.dimensionalInk||null,topology4D:studios.topology4D||null}};const v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));if(new Blob([JSON.stringify(p)]).size>LIMIT)throw Error('Package exceeds 12 MB');return p;}
-function download(p,name){const v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});if(b.size>LIMIT)throw Error('Package exceeds 12 MB');const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name||'artiq-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-async function read(f){if(!f||f.size>LIMIT)throw Error('Choose a project under 12 MB');const p=JSON.parse(await f.text()),v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));return p;}
-root.ARTIQProjectBridge={schema:SCHEMA,limit:LIMIT,validate,create,download,read};})(typeof globalThis!=='undefined'?globalThis:this);
+(function(root){'use strict';
+const LIMIT=12*1024*1024,SCHEMA='artiq.project/v2',STUDIOS=['infiniteAtelier','dimensionalInk','topology4D'];
+const byteLength=s=>typeof TextEncoder!=='undefined'?new TextEncoder().encode(s).length:s.length*2;
+function sizeOf(p){return byteLength(JSON.stringify(p));}
+function validate(p){
+ const errors=[];if(!p||p.schema!==SCHEMA)errors.push('Unsupported package schema; expected '+SCHEMA);
+ if(!p||typeof p.createdAt!=='string'||!Number.isFinite(Date.parse(p.createdAt)))errors.push('A valid createdAt timestamp is required');
+ if(!p||!p.studios||typeof p.studios!=='object'||Array.isArray(p.studios))errors.push('Missing studios object');
+ else{Object.keys(p.studios).forEach(k=>{if(!STUDIOS.includes(k))errors.push('Unknown studio '+k);});STUDIOS.forEach(k=>{if(!(k in p.studios))errors.push('Missing independent studio slot '+k);else if(p.studios[k]!==null&&(typeof p.studios[k]!=='object'||Array.isArray(p.studios[k])))errors.push(k+' payload must be an object or null');});if(p.studios.topology4D){const v=root.ARTIQ4D&&root.ARTIQ4D.validate(p.studios.topology4D);if(!v||!v.valid)errors.push('Invalid 4D topology payload: '+(v&&v.errors?v.errors.join('; '):'topology engine unavailable'));}}
+ if(p&&p.metadata!==undefined&&(typeof p.metadata!=='object'||p.metadata===null||Array.isArray(p.metadata)))errors.push('metadata must be an object');
+ if(p&&sizeOf(p)>LIMIT)errors.push('Package exceeds 12 MB');return {valid:!errors.length,errors,bytes:p?sizeOf(p):0,limit:LIMIT};
+}
+function create(studios,metadata){studios=studios||{};const p={schema:SCHEMA,createdAt:new Date().toISOString(),metadata:metadata||{},studios:{infiniteAtelier:studios.infiniteAtelier??null,dimensionalInk:studios.dimensionalInk??null,topology4D:studios.topology4D??null}};const v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));return p;}
+function collect(studios,metadata){return create(studios,metadata);}
+function merge(packages,metadata){if(!Array.isArray(packages)||!packages.length)throw Error('Provide at least one valid project package');const merged={infiniteAtelier:null,dimensionalInk:null,topology4D:null},seen=new Set();packages.forEach(p=>{const v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));STUDIOS.forEach(k=>{const value=p.studios[k];if(value===null)return;if(seen.has(k))throw Error('Conflicting '+k+' payloads; choose one source before merging');merged[k]=value;seen.add(k);});});return create(merged,Object.assign({},...packages.map(p=>p.metadata||{}),metadata||{},{mergedPackages:packages.length}));}
+function download(p,name){const v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name||'artiq-unified-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+async function read(file){if(!file||file.size>LIMIT)throw Error('Choose a project under 12 MB');const p=JSON.parse(await file.text()),v=validate(p);if(!v.valid)throw Error(v.errors.join('; '));return p;}
+root.ARTIQProjectBridge={schema:SCHEMA,limit:LIMIT,studios:STUDIOS,validate,create,collect,merge,download,read};
+})(typeof globalThis!=='undefined'?globalThis:this);
