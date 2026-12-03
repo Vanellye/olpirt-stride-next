@@ -12,6 +12,10 @@ for(const id of ["inkCanvas","sculptMode","paintMode","dimension","form","brushe
 for(const brush of ["round","soft","chisel","spray","ribbon","star","grain","erase"])if(!js.includes('"'+brush+'"'))throw Error("Missing brush implementation: "+brush);
 if(!js.includes("gl.createShader")||!js.includes("getContext(\"webgl2\""))throw Error("WebGL renderer contract missing");
 if(!js.includes("function pick(clientX,clientY)")||!js.includes("det=dot(e1,h)"))throw Error("Triangle-level ray picking contract missing");
+if(!js.includes("gl.disable(gl.CULL_FACE)"))throw Error("Double-sided surface rendering required for reliable touch painting");
+if(!js.includes("back=[sy*cx,-sx*cy,cy*cx]")||!js.includes("right=[cy,0,-sy]"))throw Error("Camera and surface-picking basis must match");
+if(!js.includes("gesture={distance:pinchDistance,mid}")||!js.includes("panX-=dx*dist"))throw Error("Two-finger pinch and pan controls missing");
+if(!js.includes("canvas.setPointerCapture(e.pointerId)")||!js.includes("e.preventDefault()"))throw Error("Touch pointer capture/prevention missing");
 if(!js.includes("uRoomScale")||!js.includes("gl.blendFunc"))throw Error("Nested room shell rendering contract missing");
 if(!js.includes("uDimension>3.5")||!js.includes("uFold"))throw Error("4D fold animation contract missing");
 if(!html.includes('<script src="ink-studio.js"></script>'))throw Error("Ink studio engine script not connected");
@@ -20,4 +24,4 @@ if(!hub.includes('id="studioFrame"')||!hub.includes("frame.src=path"))throw Erro
 const inline=[...hub.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 if(!inline.length)throw Error("Studio Nexus has no preview navigation script");
 inline.forEach((source,i)=>new vm.Script(source,{filename:"artiq/studios.html#inline-"+i}));
-console.log("PASS ARTIQ ink contract: WebGL, 8 brushes, 4 ink dimensions, triangle picking, nested rooms, project import/export and Studio Nexus navigation.");
+console.log("PASS ARTIQ ink contract: WebGL, 8 brushes, 4 ink dimensions, matched camera/picking, touch painting, pinch/pan gestures, nested rooms, project import/export and Studio Nexus navigation.");
