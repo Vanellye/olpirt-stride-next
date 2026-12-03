@@ -1,0 +1,22 @@
+§ studio "ARTIQ" version "0.3.0" language "ɣơ" source "artiq/studio.og"
+
+& space "garden" title "PET Garden" module "pet-registry" capability "search" capability "family-filter" capability "prompt-scoped-profiles"
+& space "atelier" title "Atelier" module "painting" capability "touch-canvas" capability "raster-layers" capability "png-export"
+& space "forge" title "FORGE" module "concept-geometry" capability "parametric-preview" capability "svg-export" capability "design-brief"
+& space "motion" title "Motion" module "animation" capability "keyframes" capability "motion-preview" capability "json-export"
+& space "sound" title "Sound" module "audio" capability "local-oscillator" capability "explicit-play" capability "recipe-export"
+& space "light" title "Light" module "color-field" capability "gradient-editor" capability "css-palette" capability "token-copy"
+& space "spatial" title "Spatial" module "2d-composition" capability "svg-primitives" capability "layer-list" capability "scene-export"
+
+→ build "artiq/index.html" target "browser" mode "static-web"
+→ emit "artiq/og-manifest.json" format "json" deterministic "true"
+→ runtime "artiq/og-runtime.js" policy "manifest-verified"
+
+∴ require "seven-unique-workspaces"
+∴ require "each-workspace-has-browser-section"
+∴ require "each-workspace-has-navigation-entry"
+∴ require "no-eval-or-dynamic-code-execution"
+∴ require "local-audio-requires-user-gesture"
+∴ require "physical-hardware-disabled"
+∴ require "quantum-hardware-not-claimed"
+∴ require "source-manifest-build-is-reproducible"

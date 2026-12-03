@@ -1,0 +1,12 @@
+"use strict";
+const fs=require("fs"),path=require("path"),assert=require("assert"),vm=require("vm"),root=path.resolve(__dirname,"..");
+const source=fs.readFileSync(path.join(root,"artiq/studio.og"),"utf8"),build=require("./og-build-lib");
+const ast=build.parse(source),manifest=build.manifest(ast),stored=JSON.parse(fs.readFileSync(path.join(root,"artiq/og-manifest.json"),"utf8"));
+assert.strictEqual(ast.language,"ɣơ");assert.strictEqual(ast.spaces.length,7);assert.deepStrictEqual(manifest,stored);assert.strictEqual(new Set(ast.spaces.map(s=>s.id)).size,7);
+for(const op of ["§","&","→","∴"])assert(source.includes(op),"missing canonical operator "+op);
+for(const id of ast.spaces.map(s=>s.id))assert(fs.readFileSync(path.join(root,"artiq/index.html"),"utf8").includes('id="'+id+'"'),"missing HTML section "+id);
+const runtime=fs.readFileSync(path.join(root,"artiq/og-runtime.js"),"utf8");assert(runtime.includes("og-manifest.json"));assert(runtime.includes("window.ARTIQ_OG"));assert(!/\beval\s*\(|new Function\s*\(/.test(runtime));
+assert(ast.invariants.includes("no-eval-or-dynamic-code-execution"));assert(ast.invariants.includes("local-audio-requires-user-gesture"));
+assert.throws(()=>build.parse(source.replace('& space "garden"','& space "atelier"')),/Duplicate workspace id/);
+assert.throws(()=>build.parse(source.replace(/& space .*\n/g,"")),/exactly seven spaces/);
+console.log("PASS: Ɣơ .og parser, seven spaces, manifest parity, browser mapping, invariants and fail-closed checks");
