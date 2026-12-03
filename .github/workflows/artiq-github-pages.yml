@@ -8,6 +8,13 @@ on:
       - 'artiq/**'
       - 'tools/test_artiq_pages.js'
       - '.github/workflows/artiq-github-pages.yml'
+  pull_request:
+    branches:
+      - feature/artiq-live-og-web
+    paths:
+      - 'artiq/**'
+      - 'tools/test_artiq_pages.js'
+      - '.github/workflows/artiq-github-pages.yml'
   workflow_dispatch:
 
 permissions:
