@@ -1,0 +1,109 @@
+{
+  "schema": "artiq.og-manifest/v1",
+  "language": "ɣơ",
+  "studio": "ARTIQ",
+  "version": "0.3.0",
+  "source": "artiq/studio.og",
+  "spaces": [
+    {
+      "id": "garden",
+      "title": "PET Garden",
+      "module": "pet-registry",
+      "capabilities": [
+        "search",
+        "family-filter",
+        "prompt-scoped-profiles"
+      ]
+    },
+    {
+      "id": "atelier",
+      "title": "Atelier",
+      "module": "painting",
+      "capabilities": [
+        "touch-canvas",
+        "raster-layers",
+        "png-export"
+      ]
+    },
+    {
+      "id": "forge",
+      "title": "FORGE",
+      "module": "concept-geometry",
+      "capabilities": [
+        "parametric-preview",
+        "svg-export",
+        "design-brief"
+      ]
+    },
+    {
+      "id": "motion",
+      "title": "Motion",
+      "module": "animation",
+      "capabilities": [
+        "keyframes",
+        "motion-preview",
+        "json-export"
+      ]
+    },
+    {
+      "id": "sound",
+      "title": "Sound",
+      "module": "audio",
+      "capabilities": [
+        "local-oscillator",
+        "explicit-play",
+        "recipe-export"
+      ]
+    },
+    {
+      "id": "light",
+      "title": "Light",
+      "module": "color-field",
+      "capabilities": [
+        "gradient-editor",
+        "css-palette",
+        "token-copy"
+      ]
+    },
+    {
+      "id": "spatial",
+      "title": "Spatial",
+      "module": "2d-composition",
+      "capabilities": [
+        "svg-primitives",
+        "layer-list",
+        "scene-export"
+      ]
+    }
+  ],
+  "build": [
+    {
+      "action": "build",
+      "target": "browser",
+      "mode": "static-web"
+    }
+  ],
+  "emits": [
+    {
+      "action": "emit",
+      "format": "json",
+      "deterministic": "true"
+    }
+  ],
+  "runtime": [
+    {
+      "action": "runtime",
+      "policy": "manifest-verified"
+    }
+  ],
+  "invariants": [
+    "seven-unique-workspaces",
+    "each-workspace-has-browser-section",
+    "each-workspace-has-navigation-entry",
+    "no-eval-or-dynamic-code-execution",
+    "local-audio-requires-user-gesture",
+    "physical-hardware-disabled",
+    "quantum-hardware-not-claimed",
+    "source-manifest-build-is-reproducible"
+  ]
+}
