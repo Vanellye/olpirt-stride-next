@@ -1,4 +1,5 @@
 "use strict";
+// Validates the GitHub Pages artifact layout and retained ARTIQ route structure.
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
