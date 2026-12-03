@@ -29,7 +29,7 @@ const stale=JSON.parse(JSON.stringify(h));stale.cells[1].pop();
 assert.equal(T.validate(stale).valid,false);
 assert.deepEqual(T.rotate4([1,2,3,4],{}),[1,2,3,4]);
 const lab=fs.readFileSync('artiq/4d-topology-lab.html','utf8');
-const inline=[...lab.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(m=>m[1]);
+const inline=[...lab.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,1);
 inline.forEach((source,i)=>new vm.Script(source,{filename:'artiq/4d-topology-lab.html#inline-'+i}));
 for(const plane of ['xy','xz','xw','yz','yw','zw'])assert.ok(lab.includes('id=\''+plane+'\''));
