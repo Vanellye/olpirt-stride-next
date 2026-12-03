@@ -7,7 +7,7 @@ const file=path.join(root,"artiq/live-studio.html");
 if(!fs.existsSync(file))throw new Error("Live Studio page missing");
 const html=fs.readFileSync(file,"utf8");
 for(const token of [
-  "ARTIQ Live Studio","id=\"play\"","id=\"stop\"","id=\"render\"",
+  "Live Music + Artwork Studio","id=\"play\"","id=\"stop\"","id=\"render\"",
   "id=\"tracks\"","data-view=\"live\"","data-view=\"atelier\"",
   "data-view=\"ink\"","data-view=\"topology\"",
   "editor-atelier","editor-ink","editor-topology",
