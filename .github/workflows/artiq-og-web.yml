@@ -28,4 +28,5 @@ jobs:
       - run: node tools/test_artiq_topology.js
       - run: node tools/test_artiq_project_bridge.js
       - run: node tools/test_artiq_performance.js
-      - run: node tools/test_artiq_pages.js\n      - run: node tools/test_artiq_live_studio.js
+      - run: node tools/test_artiq_pages.js
+      - run: node tools/test_artiq_live_studio.js
