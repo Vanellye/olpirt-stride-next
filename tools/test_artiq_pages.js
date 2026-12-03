@@ -11,6 +11,7 @@ const required = [
   "artiq/4d-topology-lab.html",
   "artiq/creator.js",
   "artiq/ink-studio.js",
+  "artiq/ink-prompt-tools.js",
   "artiq/project-bridge.js",
   "artiq/topology-4d.js"
 ];
