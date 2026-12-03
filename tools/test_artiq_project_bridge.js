@@ -8,6 +8,10 @@ const ink={schema:'artiq.dimensional-ink/v1',form:'sphere',dimension:4,texture:'
 const topology=T.createHypercube();
 const a=B.collect({infiniteAtelier:atelier,dimensionalInk:null,topology4D:null},{origin:'atelier'});
 const i=B.collect({infiniteAtelier:null,dimensionalInk:ink,topology4D:null},{origin:'ink'});
+const legacy=B.upgrade({schema:'artiq.project/v1',createdAt:new Date().toISOString(),studios:{infiniteAtelier:atelier}});
+assert.equal(legacy.schema,'artiq.project/v2');
+assert.equal(B.validate(legacy).valid,true);
+assert.deepEqual(legacy.studios.infiniteAtelier,atelier);
 assert.equal(B.validate(a).valid,true);
 assert.equal(B.validate(i).valid,true);
 const merged=B.merge([a,i],{suite:'ARTIQ Studio Nexus'});
