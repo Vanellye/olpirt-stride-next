@@ -8,6 +8,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import org.json.JSONArray;
@@ -37,9 +38,23 @@ public final class MainActivity extends Activity {
         webView.getSettings().setAllowContentAccess(true);
         webView.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if ("appassets.androidplatform.net".equals(uri.getHost()) && uri.getPath() != null && uri.getPath().startsWith("/assets/")) {
+                    String assetPath = uri.getPath().substring("/assets/".length());
+                    try {
+                        String mime = assetPath.endsWith(".html") ? "text/html"
+                            : assetPath.endsWith(".css") ? "text/css"
+                            : assetPath.endsWith(".js") ? "application/javascript"
+                            : assetPath.endsWith(".json") ? "application/json" : "text/plain";
+                        return new WebResourceResponse(mime, "UTF-8", getAssets().open(assetPath));
+                    } catch (Exception ignored) { return new WebResourceResponse("text/plain", "UTF-8", null); }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String scheme = request.getUrl().getScheme();
-                return !("file".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
+                return !("https".equalsIgnoreCase(scheme));
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -58,7 +73,7 @@ public final class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new NativeBridge(), "AndroidBridge");
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else webView.loadUrl("file:///android_asset/genesis38/index.html");
+        else webView.loadUrl("https://appassets.androidplatform.net/assets/genesis38/index.html");
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -77,6 +92,7 @@ public final class MainActivity extends Activity {
     }
 
     private static String readAll(InputStream input) throws Exception {
+        if (input == null) return "";
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int n;
@@ -117,11 +133,15 @@ public final class MainActivity extends Activity {
                     if (status < 200 || status >= 300) throw new IllegalStateException("Local model HTTP " + status + ": " + raw);
                     JSONObject response = new JSONObject(raw);
                     JSONArray choices = response.optJSONArray("choices");
-                    if (choices != null && choices.length() > 0)
-                        answer = choices.getJSONObject(0).optJSONObject("message").optString("content", "");
-                    if (answer == null || answer.trim().isEmpty())
-                        answer = response.optJSONObject("message") != null ? response.getJSONObject("message").optString("content", "") : "";
-                    if (answer.trim().isEmpty()) throw new IllegalStateException("The local model returned an empty response.");
+                    if (choices != null && choices.length() > 0) {
+                        JSONObject message = choices.getJSONObject(0).optJSONObject("message");
+                        if (message != null) answer = message.optString("content", "");
+                    }
+                    if (answer == null || answer.trim().isEmpty()) {
+                        JSONObject message = response.optJSONObject("message");
+                        if (message != null) answer = message.optString("content", "");
+                    }
+                    if (answer == null || answer.trim().isEmpty()) throw new IllegalStateException("The local model returned an empty response.");
                 } catch (Exception error) {
                     failure = error.getMessage() == null ? "Local model request failed." : error.getMessage();
                 } finally {
