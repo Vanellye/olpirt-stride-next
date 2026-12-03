@@ -8,7 +8,7 @@ function setBrush(name){if(!brushes.includes(name))return;const b=document.query
 function applyRecipe(r){
  if(!r||r.schema!=="artiq.ink-recipe/v1")throw Error("Recipe must use artiq.ink-recipe/v1");
  if(!forms.includes(r.form)||!tools.includes(r.tool)||!brushes.includes(r.brush))throw Error("Recipe contains an unsupported form, sculpt tool, or brush");
- $("form").value=r.form;$("form").dispatchEvent(new Event("change"));
+ const formChanged=$("form").value!==r.form;if(formChanged){say("Recipe shape is "+r.form+". Choose it manually if you want a fresh base; existing geometry was preserved.");}
  $("dimension").value=String(clamp(r.dimension,1,4));$("dimension").dispatchEvent(new Event("change"));
  $("sculptTool").value=r.tool;
  $("sculptProfile").value=["sharp","linear"].includes(r.profile)?r.profile:"smooth";
@@ -20,7 +20,7 @@ function applyRecipe(r){
  $("direction").value=String(clamp(r.direction,1,4));
  if(/^#[0-9a-f]{6}$/i.test(r.color||""))$("inkColor").value=r.color;
  setBrush(r.brush);
- say("Design recipe loaded · "+r.form+" · "+r.tool+" · "+r.dimension+"D ink. Shape the primary silhouette first.");
+ say("Design recipe loaded · "+(formChanged?"current mesh preserved; base form "+r.form+" available":"base form "+r.form)+" · "+r.tool+" · "+r.dimension+"D ink. Shape the primary silhouette first.");
 }
 function infer(prompt){
  const p=prompt.toLowerCase();
