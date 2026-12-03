@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const required = [
-  "artiq/studios.html",
+  "artiq/studios.html",\n  "artiq/live-studio.html",
   "artiq/creator.html",
   "artiq/ink-studio.html",
   "artiq/4d-topology-lab.html",
@@ -19,7 +19,7 @@ for (const file of required) {
   }
 }
 const hub = fs.readFileSync(path.join(root, "artiq/studios.html"), "utf8");
-for (const entry of ["creator.html", "ink-studio.html", "4d-topology-lab.html"]) {
+for (const entry of ["live-studio.html", "creator.html", "ink-studio.html", "4d-topology-lab.html"]) {
   if (!hub.includes(entry)) throw new Error("Studio hub does not link to " + entry);
 }
 console.log("GitHub Pages payload validated; relative /artiq/ studio routes are preserved.");
