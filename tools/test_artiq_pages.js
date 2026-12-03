@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const required = [
-  "artiq/studios.html",\n  "artiq/live-studio.html",
+  "artiq/studios.html",
+  "artiq/live-studio.html",
   "artiq/creator.html",
   "artiq/ink-studio.html",
   "artiq/4d-topology-lab.html",
