@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: '20'
       - run: node --check artiq/creator.js
+      - run: node --check artiq/ink-studio.js
       - run: node --check artiq/studio.js
       - run: node --check artiq/dimensions.js
       - run: node --check artiq/og-runtime.js
