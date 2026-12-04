@@ -14,7 +14,7 @@ if(!meshTools.includes("function glb(snapshot)")||!meshTools.includes("model/glt
 if(!hub.includes("id=\"studioPrompt\"")||!hub.includes("id=\"createFromPrompt\"")||!hub.includes("Enter Studio"))throw Error("Studio entry prompt card is missing");
 if(!prompt.includes("#artiq-recipe=")||!fs.readFileSync(path.join(root,"artiq/design-prompt-tools.js"),"utf8").includes("#artiq-prompt="))throw Error("Prompt-to-studio handoff is missing");
 if(!core.includes("window.ARTIQ_INK_MESH")||!core.includes("indices:Array.from(mesh.ix)")||!core.includes("positions:Array.from(mesh.p)"))throw Error("Editable mesh bridge or project geometry persistence is missing");
-if(!core.includes("data.mesh.positions.every(Number.isFinite)")||!core.includes("rebuildNormals();updateMeshBuffers()"))throw Error("Imported editable vertex geometry is not validated and restored");
+if(!core.includes("installMeshData(data.mesh)")||!core.includes("data.positions.every(Number.isFinite)")||!core.includes("rebuildNormals();deleteBuffers(buff);buff=createBuffers(mesh)"))throw Error("Imported editable vertex geometry is not validated and restored");
 if(!html.includes("ink-prompt-tools.js")||!prompt.includes("artiq.ink-recipe/v1")||!prompt.includes("navigator.clipboard"))throw Error("Prompt design workflow is incomplete");
 new Function(core);new Function(prompt);
 console.log("Dimensional Ink sculpt controls, adjacency smoothing, Interdimensional Ink and prompt recipes validated.");
