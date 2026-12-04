@@ -14,3 +14,13 @@ The native callback router now keeps a separate promise callback per request so 
 
 
 Build version: 0.4.1 — includes independent floating local-chat panels.
+
+## Creature care and local AI diagnostics
+
+The 0.4.4 care update adds per-creature affection, fullness, petting, limited treats, meal records, and a local care-event history. These are virtual companion mechanics. Species labels are identity metadata, not real-animal dietary instructions.
+
+The chat view accepts dropped text/Markdown/CSV/JSON/log files in browsers and retains the Android document picker for APK users. Files are indexed in the selected creature's local knowledge inbox; supported text files are capped at 200 KB each and 50 KB of extracted text per file.
+
+### Local inference connection troubleshooting
+
+The default endpoint is `http://127.0.0.1:11434/v1/chat/completions`. In Android, loopback refers to the phone itself. A connection-refused error means no compatible inference server is listening there. Start a local OpenAI-compatible inference server on the phone, or change the endpoint to a reachable trusted HTTPS endpoint. The native bridge permits HTTP only for loopback and requires HTTPS for non-loopback hosts. The APK does not bundle model weights or launch an inference server.
