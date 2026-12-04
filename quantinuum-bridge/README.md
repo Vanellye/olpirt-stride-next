@@ -1,40 +1,66 @@
-# Genesis38 Quantinuum Nexus bridge
+# Genesis38 live Quantinuum exercise broker
 
-## Integration boundary
+This is the local, loopback-only Nexus broker used by the Quantum Lab. It uses the official `qnexus` client and `pytket`; it does not use legacy QAPI endpoints.
 
-The app includes a Quantum Lab client. It does **not** call Quantinuum's retired QAPI endpoints and does not embed or persist Quantinuum credentials. It talks to a private broker owned and operated by the user. The broker must use Quantinuum Nexus and the supported `qnexus` client for authentication, compilation, emulator execution, hardware submission, job status and result retrieval.
+## 1. Install and authenticate
 
-Official entry points:
-- Nexus Console: https://docs.quantinuum.com/nexus/
-- qnexus authentication: https://docs.quantinuum.com/nexus/nexus_api/auth.html
-- Nexus jobs API: https://docs.quantinuum.com/nexus/nexus_api/jobs.html
-- Nexus getting started: https://docs.quantinuum.com/nexus/trainings/getting_started.html
+Use a Python environment on a trusted computer with network access:
 
-Nexus login is performed by the broker using the supported browser authentication flow. Do not put a Nexus username/password, API token, or private credential in the APK, JavaScript, Git repository, or chat. The broker should keep auth material in its protected local user environment and expose only an authenticated loopback or HTTPS endpoint.
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r quantinuum-bridge/requirements.txt
+python quantinuum-bridge/broker.py --login
+```
 
-## App-side broker contract
+The login command opens the official Nexus browser authentication flow. Do not paste credentials or tokens into Genesis38 or GitHub. Confirm your Nexus organization, project access and hardware entitlement in the Nexus portal.
 
-The Genesis38 client sends these requests to the configured broker URL:
+## 2. Start the broker
 
-- `GET /health` → JSON with `provider: "quantinuum-nexus"`, `authenticated: boolean`, and optional `targets: string[]`.
-- `POST /v1/quantum/jobs` → `{target, language, program, shots, client, hardware_approved}`; returns `{job_id, status, target}`.
-- `GET /v1/quantum/jobs/{job_id}` → status and, when completed, result metadata/data.
+```sh
+python quantinuum-bridge/broker.py
+```
 
-Supported app target labels are `helios-emulator`, `h2-emulator`, `helios`, and `h2`. Supported language labels are `guppy` and `pytket`. These are **Genesis38's broker contract**, not Quantinuum REST API paths or a claim that the app knows the internal Nexus submission schema. The broker must map them to the currently supported qnexus APIs and check the user's Nexus project, permissions and quotas before compiling or submitting.
+The broker binds only to `127.0.0.1:8787`. Keep it local. Do not expose this development server to the internet. For remote use, place it behind a separately authenticated HTTPS reverse proxy with an origin allowlist and rate limits.
 
-## Safety and execution policy
+Configuration:
+- `GENESIS38_NEXUS_PROJECT` project name (default `Genesis38 Live Exercise`)
+- `GENESIS38_MAX_SHOTS` shot ceiling (default 1,000)
+- `GENESIS38_MAX_COST_HQC` maximum hardware cost cap passed to Nexus (default 1.0 HQC)
+- Device labels can be overridden with `GENESIS38_H2_HARDWARE`, `GENESIS38_H2_EMULATOR`, `GENESIS38_HELIOS_HARDWARE`, and `GENESIS38_HELIOS_EMULATOR`.
 
-1. Start with a syntax/compile check and emulator run. The app defaults to emulator targets.
-2. Hardware targets require an explicit in-app approval flag. The broker must independently re-check permissions, quota, cost and a fresh approval policy; never trust the client flag alone.
-3. Use bounded shots, job timeouts, rate limits, idempotency, structured audit records and cancellation where supported.
-4. Keep program and result data scoped to the user's Nexus project. Avoid logging secrets or sensitive payloads.
-5. Accept only HTTPS for remote brokers. HTTP is allowed only on loopback for local development.
-6. A reachable broker is not proof of a connected Quantinuum account; the health response must distinguish connectivity from authentication.
+## 3. Circuit format
 
-## Current implementation status
+This first live exercise path intentionally supports a small validated pytket JSON circuit format, not arbitrary Python or Guppy source. Example Bell-state circuit:
 
-- App UI and broker client are present in the Android asset bundle and standalone web atelier.
-- Android uses a native HTTP bridge so local loopback brokers do not depend on WebView CORS.
-- Emulator-first target selection and a hardware confirmation gate are present.
-- CI fixtures test URL policy, health routing, emulator submission and the hardware approval gate.
-- A working Nexus account, authenticated broker process and actual Quantinuum job run are still required for live provider verification. No live quantum hardware result is claimed by the app-side integration alone.
+```json
+{
+  "qubits": 2,
+  "operations": [
+    {"gate":"H","qubit":0},
+    {"gate":"CX","control":0,"target":1},
+    {"gate":"MeasureAll"}
+  ]
+}
+```
+
+Allowed gates: H, X, Y, Z, CX, MeasureAll. Up to 20 qubits, 100 operations, and the configured shot ceiling. Guppy is visible as a future app option but is rejected by this broker until a dedicated Guppy-to-Nexus flow is added.
+
+## 4. Hardware exercise sequence
+
+1. Select H2 or Helios emulator and submit the Bell-state circuit.
+2. Refresh the job until Nexus reports a terminal status and inspect counts.
+3. Verify the project, backend, shot count and cost estimate in Nexus.
+4. Select a hardware target only when your Nexus account has access and the hardware cost cap is acceptable.
+5. Tick the in-app hardware approval and submit one bounded test job. The broker independently enforces its shot and HQC cap.
+6. Record the Nexus job and result in your experiment notes.
+
+The client-side approval checkbox is not a substitute for provider permissions or account quotas. Hardware availability, actual charges, and result quality are determined by Nexus and the selected system. This code has not been authenticated against your account or used to submit a live hardware job.
+
+## API contract
+
+- `GET /health`
+- `POST /v1/quantum/jobs`
+- `GET /v1/quantum/jobs/{job_id}`
+
+Job references are held in broker memory for this first exercise build; restarting the broker clears the app's local job lookup. Nexus retains its own project/job records.
