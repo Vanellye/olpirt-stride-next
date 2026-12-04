@@ -27,6 +27,11 @@ jobs:
         run: ./build/canis/canis --self-check
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Test CANIS Sett HTTP routes
+        working-directory: gateway-go
+        run: |
+          go version
+          go test ./...
 
   android-ndk:
     name: Android NDK arm64-v8a
