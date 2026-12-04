@@ -25,6 +25,7 @@ function glb(snapshot){
  dv.setUint32(0,0x46546c67,true);dv.setUint32(4,2,true);dv.setUint32(8,totalLength,true);dv.setUint32(12,jp,true);dv.setUint32(16,0x4e4f534a,true);out.fill(0x20,20,20+jp);out.set(j,20);const bhead=20+jp;dv.setUint32(bhead,bp,true);dv.setUint32(bhead+4,0x004e4942,true);out.set(binary,bhead+8);return out;
 }
 $("addSceneObject")?.addEventListener("click",()=>{try{const api=window.ARTIQ_INK_MESH;if(!api)throw Error("3D mesh is still initializing");const o=api.addObject($("form").value);refresh();say("Added independent "+o.form+" mesh object · "+o.count+" objects in scene.")}catch(e){say("Add object failed: "+e.message)}});
+$("removeSceneObject")?.addEventListener("click",()=>{try{const n=window.ARTIQ_INK_MESH.removeObject();refresh();say("Selected object removed · "+n+" objects remain.")}catch(e){say(e.message)}});
 $("clearSceneObjects")?.addEventListener("click",()=>{window.ARTIQ_INK_MESH?.clearObjects();refresh();say("Extra scene objects cleared. Primary mesh retained.")});
 $("subdivideMesh")?.addEventListener("click",()=>{try{const r=window.ARTIQ_INK_MESH.subdivide();refresh();say("Primary mesh subdivided · "+r.vertices.toLocaleString()+" vertices · "+r.faces.toLocaleString()+" faces.")}catch(e){say("Subdivision stopped safely: "+e.message)}});
 ["materialTint","metallic","roughness"].forEach(id=>$(id)?.addEventListener("input",()=>{const m=window.ARTIQ_INK_MESH?.setMaterial();if(!m)return;$("metallicOut").textContent=Math.round(m.metallic*100)+"%";$("roughnessOut").textContent=Math.round(m.roughness*100)+"%";refresh()}));
