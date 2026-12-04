@@ -155,7 +155,7 @@ public final class MainActivity extends Activity {
                     }
                     if (answer == null || answer.trim().isEmpty()) throw new IllegalStateException("The local model returned an empty response.");
                 } catch (Exception error) {
-                    failure = error.getMessage() == null ? "Local model request failed." : error.getMessage();
+                    failure = error instanceof java.net.ConnectException ? "Cannot connect to the local model at " + endpoint + ". Check that llama-server is already listening in Termux. Do not start a second server if port 11434 is occupied. Verify with: curl http://127.0.0.1:11434/v1/models" : (error.getMessage() == null ? "Local model request failed." : error.getMessage());
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
