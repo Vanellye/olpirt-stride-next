@@ -12,6 +12,7 @@ const required = [
   "artiq/creator.js",\n  "artiq/design-prompt-tools.js",
   "artiq/ink-studio.js",
   "artiq/ink-prompt-tools.js",
+  "artiq/mesh-studio-tools.js",
   "artiq/project-bridge.js",
   "artiq/topology-4d.js"
 ];
