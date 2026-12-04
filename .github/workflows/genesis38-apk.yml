@@ -7,6 +7,9 @@ on:
     branches: [main]
     paths: ["android-app/**", ".github/workflows/genesis38-apk.yml"]
   workflow_dispatch:
+concurrency:
+  group: genesis38-apk-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
