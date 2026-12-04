@@ -11,3 +11,6 @@ Each of the 38 identities now has a distinct animal species and emoji identity, 
 On Android, tap **Float animal tag** from a creature's profile. The first use opens Android's **Display over other apps** permission page; allow it to show the tag above other apps. The tag is draggable. Tapping it opens a compact native chat panel above the current app, so you can message that creature without switching apps. The panel uses the creature's own system prompt and separately persisted local conversation history. The foreground service keeps tags available when the main app is in the background. Remove the app's overlay permission or force-stop the app to end overlay display.
 
 The native callback router now keeps a separate promise callback per request so concurrent specialist replies do not overwrite one another. Unified requests still use the configured local inference endpoint; a compatible local server and model must be running on the device. No model weights or hosted API key are bundled.
+
+
+Build version: 0.4.1 — includes independent floating local-chat panels.
