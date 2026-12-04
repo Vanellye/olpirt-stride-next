@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
 	"log"
 	"net/http"
 	"os"
@@ -130,9 +129,6 @@ func (g *Gateway) interact(w http.ResponseWriter, r *http.Request) {
 	response, err := native.Interact(id, request.Message)
 	if err != nil {
 		status := http.StatusInternalServerError
-		if errors.Is(err, errors.New("companion not found")) {
-			status = http.StatusNotFound
-		}
 		if err.Error() == "companion not found" {
 			status = http.StatusNotFound
 		}
@@ -147,15 +143,8 @@ func (g *Gateway) interact(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func main() {
-	token := os.Getenv("CANIS_GATEWAY_TOKEN")
-	if token == "" {
-		log.Fatal("CANIS_GATEWAY_TOKEN must be configured")
-	}
-
-	g := &Gateway{token: token}
+func (g *Gateway) routes() http.Handler {
 	mux := http.NewServeMux()
-
 	mux.HandleFunc("/health", g.health)
 	mux.HandleFunc("/v1/companions", g.authorize(g.companions))
 	mux.HandleFunc("/v1/companions/", g.authorize(func(w http.ResponseWriter, r *http.Request) {
@@ -165,10 +154,19 @@ func main() {
 		}
 		g.companion(w, r)
 	}))
+	return mux
+}
 
+func main() {
+	token := os.Getenv("CANIS_GATEWAY_TOKEN")
+	if token == "" {
+		log.Fatal("CANIS_GATEWAY_TOKEN must be configured")
+	}
+
+	g := &Gateway{token: token}
 	server := &http.Server{
 		Addr:              ":8080",
-		Handler:           mux,
+		Handler:           g.routes(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
