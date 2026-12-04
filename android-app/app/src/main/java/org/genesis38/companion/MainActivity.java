@@ -3,6 +3,8 @@ package org.genesis38.companion;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.Settings;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -23,7 +25,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class MainActivity extends Activity {
+    public static final String EXTRA_PET_ID = "genesis38.pet_id";
     private static final int FILE_CHOOSER_REQUEST = 38;
+    private static final int OVERLAY_PERMISSION_REQUEST = 39;
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
     private final ExecutorService network = Executors.newSingleThreadExecutor();
@@ -52,6 +56,7 @@ public final class MainActivity extends Activity {
                 }
                 return super.shouldInterceptRequest(view, request);
             }
+            @Override public void onPageFinished(WebView view, String url) { super.onPageFinished(view,url); selectPendingPet(); }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String scheme = request.getUrl().getScheme();
                 return !("https".equalsIgnoreCase(scheme));
@@ -76,8 +81,13 @@ public final class MainActivity extends Activity {
         else webView.loadUrl("https://appassets.androidplatform.net/assets/genesis38/index.html");
     }
 
+    private void selectPendingPet(){String pet=getIntent().getStringExtra(EXTRA_PET_ID);if(pet!=null&&webView!=null)webView.evaluateJavascript("if(window.GenesisSelectPet)window.GenesisSelectPet("+JSONObject.quote(pet)+")",null);}
+
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);selectPendingPet();}
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if(requestCode==OVERLAY_PERMISSION_REQUEST){if(Build.VERSION.SDK_INT<23||Settings.canDrawOverlays(this)){android.content.SharedPreferences p=getSharedPreferences("genesis38-floating",MODE_PRIVATE);startFloatingService(p.getString("petId","001"),p.getString("petName","Lûmi"),p.getString("petIcon","🦊"));}return;}
         if (requestCode != FILE_CHOOSER_REQUEST || fileChooserCallback == null) return;
         Uri[] results = null;
         if (resultCode == RESULT_OK && data != null) {
@@ -90,6 +100,8 @@ public final class MainActivity extends Activity {
         fileChooserCallback.onReceiveValue(results);
         fileChooserCallback = null;
     }
+
+    private void startFloatingService(String id,String name,String icon){Intent service=new Intent(this,FloatingAgentService.class);service.putExtra("petId",id);service.putExtra("petName",name);service.putExtra("petIcon",icon);if(Build.VERSION.SDK_INT>=26)startForegroundService(service);else startService(service);}
 
     private static String readAll(InputStream input) throws Exception {
         if (input == null) return "";
@@ -155,6 +167,8 @@ public final class MainActivity extends Activity {
                     (error == null ? "null" : JSONObject.quote(error)) + ")", null));
             });
         }
+
+        @JavascriptInterface public void floatAgent(String id,String name,String icon,String systemPrompt,String endpoint,String model){android.content.SharedPreferences prefs=getSharedPreferences("genesis38-floating",MODE_PRIVATE);prefs.edit().putString("petId",id).putString("petName",name).putString("petIcon",icon).putString("systemPrompt",systemPrompt).putString("endpoint",endpoint).putString("model",model).apply();runOnUiThread(()->{if(Build.VERSION.SDK_INT>=23&&!Settings.canDrawOverlays(MainActivity.this)){Intent permission=new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()));startActivityForResult(permission,OVERLAY_PERMISSION_REQUEST);}else startFloatingService(id,name,icon);});}
 
         @JavascriptInterface public void openAtelier(String rawUrl) {
             try {
