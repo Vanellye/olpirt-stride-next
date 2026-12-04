@@ -9,7 +9,7 @@ const required = [
   "artiq/creator.html",
   "artiq/ink-studio.html",
   "artiq/4d-topology-lab.html",
-  "artiq/creator.js",
+  "artiq/creator.js",\n  "artiq/design-prompt-tools.js",
   "artiq/ink-studio.js",
   "artiq/ink-prompt-tools.js",
   "artiq/project-bridge.js",
