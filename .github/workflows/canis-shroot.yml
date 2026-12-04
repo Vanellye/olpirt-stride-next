@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - feature/genesis38-independent-agents
   pull_request:
     branches:
       - main
