@@ -1,0 +1,25 @@
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const prompt=$("artDesignPrompt"),status=$("artDesignStatus");
+if(!prompt||!status)return;
+const say=s=>status.textContent=s;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function infer(raw){
+ const p=raw.toLowerCase();
+ const geometry=/mobius|möbius|ribbon|infinite loop/.test(p)?"mobius":/helix|dna|double spiral/.test(p)?"helix":/flower|bloom|petal|botanical/.test(p)?"flower":/wave|ocean|ripple/.test(p)?"wave":/crystal|prism|geode|shard/.test(p)?"crystal":/torus|ring|portal|orbit/.test(p)?"torus":/sphere|orb|planet|moon/.test(p)?"sphere":/octahedron|octahedral/.test(p)?"octa":"icosa";
+ const colorA=(p.match(/#[0-9a-f]{6}\b/i)||[])[0]||(/ice|blue|ocean|glacier/.test(p)?"#70c9f4":/gold|amber|sun|brass/.test(p)?"#e9b85e":/green|moss|forest|leaf/.test(p)?"#79d7ad":/red|ember|fire|coral/.test(p)?"#ff765e":/pink|rose|magenta/.test(p)?"#ff6fb5":"#b99aff");
+ const colorB=/silver|chrome|steel/.test(p)?"#d7e1f5":/gold|amber/.test(p)?"#f4c66d":/blue|ice|ocean/.test(p)?"#9b8cff":/green|moss|forest/.test(p)?"#d0b77a":"#62c6bd";
+ const palette=/nebula|rainbow|prismatic|spectrum/.test(p)?"spectrum":/ember|fire|solar/.test(p)?"ember":/ocean|ice|glacier/.test(p)?"ocean":/monochrome|black and white/.test(p)?"mono":"duo";
+ const surface=/ribbon|stream|flowing/.test(p)?"ribbons":/solid|matte|sculpted/.test(p)?"solid":/wire|technical|lattice/.test(p)?"wire":"both";
+ const layers=/many|dense|intricate|layered/.test(p)?6:/minimal|simple|single/.test(p)?2:4;
+ const symmetry=/asymmetr|organic|wild|irregular/.test(p)?1:/hexagon/.test(p)?6:/octagonal/.test(p)?8:/triad/.test(p)?3:/bilateral|symmetr/.test(p)?2:4;
+ const twist=/twist|spiral|warped|fold/.test(p)?72:/smooth|calm|still/.test(p)?12:38;
+ const mood=/pulse|energetic|drum/.test(p)?"pulse":/spark|bright|crystal/.test(p)?"spark":/ritual|ancient|ceremonial/.test(p)?"ritual":/drift|calm|quiet/.test(p)?"drift":"ambient";
+ const meshForm=/portal|ring|orbit|torus/.test(p)?"torus":/cube|block|monolith|chamber/.test(p)?"cube":/crystal|prism|geode|shard/.test(p)?"crystal":"sphere";
+ const sculptTool=/sharp|blade|ridge|facet|edge/.test(p)?"crease":/polish|smooth|soft/.test(p)?"smooth":/hollow|dent|indent/.test(p)?"pinch":/puffy|inflate|bulbous/.test(p)?"inflate":"raise";
+ return {atelier:{geometry,colorA,colorB,palette,surface,layers,symmetry:String(symmetry),twist,complexity:/intricate|detailed|dense/.test(p)?8:6,particles:/minimal|clean|sparse/.test(p)?28:110,background:/nebula|cosmic|space/.test(p)?"nebula":/grid|technical|blueprint/.test(p)?"grid":/dawn|aurora/.test(p)?"dawn":"void",mood},mesh:{schema:"artiq.ink-recipe/v1",form:meshForm,dimension:/4d|interdimensional|fold|portal|nested/.test(p)?4:/room|chamber|layered/.test(p)?3:/metallic|shimmer|iridescent/.test(p)?2:1,tool:sculptTool,profile:/crisp|sharp|hard edge/.test(p)?"sharp":"smooth",brush:/nebula|dust|starfield/.test(p)?"spray":/ribbon|flow|stream/.test(p)?"ribbon":/crystal|facet|engrave/.test(p)?"chisel":/soft|glow|ethereal/.test(p)?"soft":"round",brushSize:/fine|delicate|tiny/.test(p)?6:14,flow:46,symmetry:/asymmetr|organic|wild/.test(p)?"off":"radial",fold:/fold|interdimensional|portal/.test(p)?68:42,roomDepth:/deep|many|nested|layered/.test(p)?6:4,direction:/orbit|radial/.test(p)?4:/diagonal/.test(p)?3:1,color:colorA}};
+}
+function applyDesign(d){const a=d.atelier;Object.entries({geometry:a.geometry,colorA:a.colorA,colorB:a.colorB,palette:a.palette,surface:a.surface,layers:a.layers,symmetry:a.symmetry,twist:a.twist,complexity:a.complexity,particles:a.particles,background:a.background,mood:a.mood}).forEach(([id,v])=>{const el=$(id);if(el)el.value=String(v)});["geometry","colorA","colorB","palette","surface","layers","symmetry","twist","complexity","particles","background","mood"].forEach(id=>$(id).dispatchEvent(new Event("input")));window.__ARTIQ_LAST_DESIGN__=d;say("Live design generated · "+a.geometry+" · "+a.palette+" palette · "+a.layers+" geometry layers. Export or continue refining in the viewport.");}
+$("generateArtDesign").addEventListener("click",()=>{const raw=prompt.value.trim();if(!raw){say("Describe the design first.");return}try{applyDesign(infer(raw))}catch(e){say("Design generation failed: "+e.message)}});
+$("sendDesignToMesh").addEventListener("click",()=>{const raw=prompt.value.trim();if(!raw){say("Describe the design first.");return}try{const d=window.__ARTIQ_LAST_DESIGN__||infer(raw);applyDesign(d);const url="ink-studio.html#artiq-recipe="+encodeURIComponent(JSON.stringify(d.mesh));const w=window.open(url,"_blank","noopener");if(!w){say("Popup blocked. Allow this studio to open the 3D mesh editor, then try again.");return}say("Design recipe sent · Dimensional Ink is building an editable "+d.mesh.form+" mesh.");}catch(e){say("Mesh handoff failed: "+e.message)}});
+})();
