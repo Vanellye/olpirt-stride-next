@@ -28,6 +28,8 @@ $("addSceneObject")?.addEventListener("click",()=>{try{const api=window.ARTIQ_IN
 $("clearSceneObjects")?.addEventListener("click",()=>{window.ARTIQ_INK_MESH?.clearObjects();refresh();say("Extra scene objects cleared. Primary mesh retained.")});
 $("subdivideMesh")?.addEventListener("click",()=>{try{const r=window.ARTIQ_INK_MESH.subdivide();refresh();say("Primary mesh subdivided · "+r.vertices.toLocaleString()+" vertices · "+r.faces.toLocaleString()+" faces.")}catch(e){say("Subdivision stopped safely: "+e.message)}});
 ["materialTint","metallic","roughness"].forEach(id=>$(id)?.addEventListener("input",()=>{const m=window.ARTIQ_INK_MESH?.setMaterial();if(!m)return;$("metallicOut").textContent=Math.round(m.metallic*100)+"%";$("roughnessOut").textContent=Math.round(m.roughness*100)+"%";refresh()}));
+$("sceneObjectSelect")?.addEventListener("change",refresh);
+["objectX","objectY","objectZ"].forEach(id=>$(id)?.addEventListener("input",()=>{window.ARTIQ_INK_MESH?.setTransform();refresh()}));
 $("exportOBJ")?.addEventListener("click",()=>{try{download("artiq-scene-editable.obj",window.ARTIQ_INK_MESH.toOBJ(),"text/plain");say("OBJ scene exported · separate objects and triangle faces included.")}catch(e){say("OBJ export failed: "+e.message)}});
 $("exportGLB")?.addEventListener("click",()=>{try{const bytes=glb(window.ARTIQ_INK_MESH.snapshot());download("artiq-scene.glb",bytes,"model/gltf-binary");say("GLB exported · "+window.ARTIQ_INK_MESH.stats().objects+" scene objects with editable geometry and PBR materials.")}catch(e){say("GLB export failed: "+e.message)}});
 if(status&&"MutationObserver"in window)new MutationObserver(refresh).observe(status,{childList:true,subtree:true,characterData:true});
