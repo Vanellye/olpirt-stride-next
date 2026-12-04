@@ -71,13 +71,14 @@ public final class FloatingAgentService extends Service {
         tag.setTextColor(Color.WHITE);
         tag.setContentDescription("Open local chat with "+name);
         tag.setOnClickListener(v->toggleChat(id,name,icon));
-        final int[] start={0,0,0,0};
+        final int[] start={0,0,0,0,0};
         tag.setOnTouchListener((v,e)->{
-            WindowManager.LayoutParams lp=layouts.get(id);
-            if(lp==null)return false;
-            if(e.getAction()==MotionEvent.ACTION_DOWN){start[0]=(int)e.getRawX();start[1]=(int)e.getRawY();start[2]=lp.x;start[3]=lp.y;return false;}
-            if(e.getAction()==MotionEvent.ACTION_MOVE){lp.x=start[2]+start[0]-(int)e.getRawX();lp.y=start[3]+(int)e.getRawY()-start[1];try{windows.updateViewLayout(tag,lp);}catch(Exception ignored){}return true;}
-            return false;
+            WindowManager.LayoutParams current=layouts.get(id);
+            if(current==null)return false;
+            if(e.getAction()==MotionEvent.ACTION_DOWN){start[0]=(int)e.getRawX();start[1]=(int)e.getRawY();start[2]=current.x;start[3]=current.y;start[4]=0;return true;}
+            if(e.getAction()==MotionEvent.ACTION_MOVE){int dx=(int)e.getRawX()-start[0],dy=(int)e.getRawY()-start[1];if(Math.abs(dx)+Math.abs(dy)>10)start[4]=1;current.x=start[2]-dx;current.y=start[3]+dy;try{windows.updateViewLayout(tag,current);}catch(Exception ignored){}return true;}
+            if(e.getAction()==MotionEvent.ACTION_UP){if(start[4]==0)tag.performClick();return true;}
+            return true;
         });
         int index=tags.size();
         WindowManager.LayoutParams lp=new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
