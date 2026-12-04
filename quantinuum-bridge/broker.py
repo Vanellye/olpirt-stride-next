@@ -106,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
             project=qnx.projects.get_or_create(name=PROJECT)
             circuit_ref=qnx.circuits.upload(circuit=circuit,project=project,name="Genesis38-"+uuid.uuid4().hex[:10])
             config=qnx.QuantinuumConfig(device_name=TARGETS[target])
-            ref=qnx.start_execute_job(programs=circuit_ref,n_shots=shots,backend_config=config,name="Genesis38 live exercise",project=project,max_cost=MAX_COST if hardware else None)
+            kwargs={"max_cost":MAX_COST} if hardware else {}\n            ref=qnx.start_execute_job(programs=circuit_ref,n_shots=shots,backend_config=config,name="Genesis38 live exercise",project=project,**kwargs)
             jid=str(uuid.uuid4())
             with LOCK: JOBS[jid]={"ref":ref,"target":target}
             self.reply(202,{"job_id":jid,"status":"SUBMITTED","target":target,"provider":"quantinuum-nexus","device":TARGETS[target],"shots":shots,"hardware":hardware,"max_cost_hqc":MAX_COST if hardware else None})
