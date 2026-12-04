@@ -168,6 +168,45 @@ public final class MainActivity extends Activity {
             });
         }
 
+
+        @JavascriptInterface public void quantumRequest(String endpoint,String method,String body,String callbackId) {
+            network.execute(() -> {
+                String raw = null, failure = null;
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL(endpoint);
+                    String protocol = url.getProtocol(), host = url.getHost();
+                    if (!"https".equalsIgnoreCase(protocol) &&
+                        !("http".equalsIgnoreCase(protocol) && ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host) || "::1".equals(host))))
+                        throw new IllegalArgumentException("Quantum broker must use HTTPS, or HTTP on localhost only.");
+                    String verb = method == null ? "GET" : method.toUpperCase(java.util.Locale.ROOT);
+                    if (!"GET".equals(verb) && !"POST".equals(verb)) throw new IllegalArgumentException("Unsupported broker method.");
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod(verb);
+                    connection.setConnectTimeout(12000);
+                    connection.setReadTimeout(90000);
+                    connection.setRequestProperty("Accept", "application/json");
+                    if ("POST".equals(verb)) {
+                        if (body == null || body.length() > 60000) throw new IllegalArgumentException("Quantum request body is empty or too large.");
+                        connection.setDoOutput(true);
+                        connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                        try (OutputStream output = connection.getOutputStream()) { output.write(body.getBytes(StandardCharsets.UTF_8)); }
+                    }
+                    int status = connection.getResponseCode();
+                    InputStream stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
+                    raw = readAll(stream);
+                    if (status < 200 || status >= 300) throw new IllegalStateException("Quantum broker HTTP " + status + ": " + raw);
+                } catch (Exception error) {
+                    failure = error.getMessage() == null ? "Quantum broker request failed." : error.getMessage();
+                } finally { if (connection != null) connection.disconnect(); }
+                final String result = raw, error = failure;
+                webView.post(() -> webView.evaluateJavascript(
+                    "window.onNativeQuantumResponse(" + JSONObject.quote(callbackId) + "," +
+                    (result == null ? "null" : JSONObject.quote(result)) + "," +
+                    (error == null ? "null" : JSONObject.quote(error)) + ")", null));
+            });
+        }
+
         @JavascriptInterface public void floatAgent(String id,String name,String icon,String systemPrompt,String endpoint,String model){android.content.SharedPreferences prefs=getSharedPreferences("genesis38-floating",MODE_PRIVATE);prefs.edit().putString("petId",id).putString("petName",name).putString("petIcon",icon).putString("systemPrompt_"+id,systemPrompt).putString("endpoint",endpoint).putString("model",model).apply();runOnUiThread(()->{if(Build.VERSION.SDK_INT>=23&&!Settings.canDrawOverlays(MainActivity.this)){Intent permission=new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()));startActivityForResult(permission,OVERLAY_PERMISSION_REQUEST);}else startFloatingService(id,name,icon);});}
 
         @JavascriptInterface public void openAtelier(String rawUrl) {
@@ -178,7 +217,7 @@ public final class MainActivity extends Activity {
             } catch (Exception ignored) { }
         }
 
-        @JavascriptInterface public String version() { return "1.5.1"; }
+        @JavascriptInterface public String version() { return "1.5.3"; }
     }
 
     @Override public void onBackPressed() {
