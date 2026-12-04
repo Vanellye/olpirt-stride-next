@@ -7,3 +7,5 @@
 @keyframes creature-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(3deg)}}
 @keyframes creature-glow{0%,100%{filter:drop-shadow(0 6px 10px #0007)}50%{filter:drop-shadow(0 8px 18px #b99cff66)}}
 @media(prefers-reduced-motion:reduce){.animated-creature,.emoji,.creature .emoji,.agent>span:first-child{animation:none!important}}
+
+.carestats,.careactions{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}.carestats span{background:#222f43;border-radius:10px;padding:8px 10px;font-size:.78rem;color:var(--muted)}.carestats b{display:block;color:#fff;font-size:1rem}.careactions button{flex:1;min-width:90px}.carelog{font-size:.72rem;color:var(--muted);max-height:100px;overflow:auto}.carelog>div{padding:5px 0;border-top:1px solid var(--line)}.dropzone{border:1px dashed #8c79b6;border-radius:12px;padding:12px;margin-top:9px;text-align:center;color:var(--muted);font-size:.76rem}.dropzone.dragover{background:#45365f;border-color:#d8c4ff;color:#fff}
