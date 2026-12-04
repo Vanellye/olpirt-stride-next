@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),status=$("inkStatus"),stats=$("meshStats");
 function say(s){if(status)status.textContent=s}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-function refresh(){const api=window.ARTIQ_INK_MESH;if(!api)return;const s=api.refresh?api.refresh():api.stats();if(stats)stats.textContent=s.vertices.toLocaleString()+" editable vertices · "+s.faces.toLocaleString()+" triangles · "+s.objects+" separate scene objects"}
+function refresh(){const api=window.ARTIQ_INK_MESH;if(!api)return;const s=api.refresh?api.refresh():api.stats(),m=api.materialState?api.materialState():null;if(stats)stats.textContent=s.vertices.toLocaleString()+" editable vertices · "+s.faces.toLocaleString()+" triangles · "+s.objects+" separate scene objects";if(m){const hex="#"+m.tint.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,"0")).join("");if($("materialTint"))$("materialTint").value=hex;if($("metallic"))$("metallic").value=Math.round(m.metallic*100);if($("roughness"))$("roughness").value=Math.round(m.roughness*100);if($("metallicOut"))$("metallicOut").textContent=Math.round(m.metallic*100)+"%";if($("roughnessOut"))$("roughnessOut").textContent=Math.round(m.roughness*100)+"%"}}
 function glb(snapshot){
  const objects=[{form:snapshot.form,positions:snapshot.positions,normals:snapshot.normals,indices:snapshot.indices,offset:[0,0,0],material:snapshot.material||{tint:[1,1,1],metallic:.25,roughness:.42}},...(snapshot.objects||[])];
  const chunks=[],views=[],accessors=[],meshes=[],nodes=[],materials=[],total=[];
