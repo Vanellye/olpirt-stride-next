@@ -106,7 +106,15 @@ class Handler(BaseHTTPRequestHandler):
             project=qnx.projects.get_or_create(name=PROJECT)
             circuit_ref=qnx.circuits.upload(circuit=circuit,project=project,name="Genesis38-"+uuid.uuid4().hex[:10])
             config=qnx.QuantinuumConfig(device_name=TARGETS[target])
-            kwargs={"max_cost":MAX_COST} if hardware else {}\n            ref=qnx.start_execute_job(programs=circuit_ref,n_shots=shots,backend_config=config,name="Genesis38 live exercise",project=project,**kwargs)
+            executable=circuit_ref
+            if target.startswith("h2"):
+                compile_ref=qnx.start_compile_job(programs=[circuit_ref],name="Genesis38 H2 compile",optimisation_level=1,backend_config=config,project=project)
+                qnx.jobs.wait_for(compile_ref,timeout=900)
+                compile_results=qnx.jobs.results(compile_ref)
+                executable=[item.get_output() for item in compile_results]
+                if not executable: raise RuntimeError("Nexus H2 compilation returned no executable circuit.")
+            kwargs={"max_cost":MAX_COST} if hardware else {}
+            ref=qnx.start_execute_job(programs=executable,n_shots=shots,backend_config=config,name="Genesis38 live exercise",project=project,**kwargs)
             jid=str(uuid.uuid4())
             with LOCK: JOBS[jid]={"ref":ref,"target":target}
             self.reply(202,{"job_id":jid,"status":"SUBMITTED","target":target,"provider":"quantinuum-nexus","device":TARGETS[target],"shots":shots,"hardware":hardware,"max_cost_hqc":MAX_COST if hardware else None})
