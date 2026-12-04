@@ -6,7 +6,7 @@ for(const id of ["sculptTool","sculptProfile","sculptSymmetry","activateInterdim
 if((html.match(/id="dimension"/g)||[]).length!==1)throw Error("Ink dimension control must have exactly one ID");
 for(const tool of ["raise","inflate","smooth","flatten","pinch","crease"])if(!html.includes('value="'+tool+'"')||(tool!=="raise"&&!core.includes('tool==="'+tool+'"')))throw Error("Sculpt tool not wired: "+tool);
 if(!core.includes("adjacency=links.map")||!core.includes("sculptSymmetry"))throw Error("Mesh-neighbor smoothing or mirror symmetry is missing");
-if(!html.includes("design-prompt-tools.js")||!html.includes("PROMPT → DESIGN → MESH"))throw Error("Prompt Design Studio is not mounted");
+if(!creator.includes("design-prompt-tools.js")||!creator.includes("PROMPT → DESIGN → MESH"))throw Error("Prompt Design Studio is not mounted");
 if(!html.includes("mesh-studio-tools.js")||!html.includes("id=\"exportOBJ\"")||!html.includes("id=\"meshStats\""))throw Error("Genuine mesh studio export controls are missing");
 if(!core.includes("window.ARTIQ_INK_MESH")||!core.includes("indices:Array.from(mesh.ix)")||!core.includes("positions:Array.from(mesh.p)"))throw Error("Editable mesh bridge or project geometry persistence is missing");
 if(!core.includes("data.mesh.positions.every(Number.isFinite)")||!core.includes("rebuildNormals();updateMeshBuffers()"))throw Error("Imported editable vertex geometry is not validated and restored");
