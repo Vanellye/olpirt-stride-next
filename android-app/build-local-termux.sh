@@ -21,5 +21,5 @@ APK="app/build/outputs/apk/debug/app-debug.apk"
 test -s "$APK"
 mkdir -p dist
 cp "$APK" dist/Genesis38-Creature-Atelier-1.5.3-debug.apk
-sha256sum dist/Genesis38-Creature-Atelier-1.5.1-debug.apk | tee dist/Genesis38-Creature-Atelier-1.5.1-debug.apk.sha256
-echo "Local build complete: $ROOT/dist/Genesis38-Creature-Atelier-1.5.1-debug.apk"
+sha256sum dist/Genesis38-Creature-Atelier-1.5.3-debug.apk | tee dist/Genesis38-Creature-Atelier-1.5.3-debug.apk.sha256
+echo "Local build complete: $ROOT/dist/Genesis38-Creature-Atelier-1.5.3-debug.apk"
