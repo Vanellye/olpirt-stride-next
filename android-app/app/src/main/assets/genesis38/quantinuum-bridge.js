@@ -1,0 +1,13 @@
+(()=>{'use strict';
+/* Genesis38 -> user-controlled broker -> Quantinuum Nexus.
+   This is an app-side broker client, not a direct Quantinuum API or credential store. */
+const safeBase=value=>{const u=new URL(String(value||''));const local=['localhost','127.0.0.1','::1'].includes(u.hostname);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&local))throw Error('Use HTTPS, or HTTP on localhost only.');u.hash='';u.search='';return u.toString().replace(/\/$/,'')};
+const parse=async r=>{const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(_){throw Error('Broker returned invalid JSON.')}if(!r.ok)throw Error(data.error||data.message||('Broker HTTP '+r.status));return data};
+function request(base,path,method='GET',body){const root=safeBase(base),url=root+path;return new Promise((resolve,reject)=>{if(window.AndroidBridge&&AndroidBridge.quantumRequest){const id='qnx-'+Date.now()+'-'+Math.random().toString(36).slice(2);pending[id]={resolve,reject};AndroidBridge.quantumRequest(url,method,body?JSON.stringify(body):'',id);return}fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}).then(parse).then(resolve,reject)})}
+const pending={};window.onNativeQuantumResponse=(id,raw,error)=>{const p=pending[id];if(!p)return;delete pending[id];if(error){p.reject(Error(error));return}try{p.resolve(JSON.parse(raw||'{}'))}catch(_){p.reject(Error('Broker returned invalid JSON.'))}};
+const targets=['helios-emulator','h2-emulator','helios','h2'];
+async function health(base){return request(base,'/health')}
+async function submit(base,job){if(!job||!targets.includes(job.target))throw Error('Unsupported Quantinuum target.');if(!['guppy','pytket'].includes(job.language))throw Error('Language must be Guppy or pytket.');if(typeof job.program!=='string'||!job.program.trim()||job.program.length>50000)throw Error('Program is empty or exceeds 50 KB.');if(!Number.isInteger(job.shots)||job.shots<1||job.shots>10000)throw Error('Shots must be an integer from 1 to 10000.');if(['helios','h2'].includes(job.target)&&job.hardwareApproved!==true)throw Error('Hardware submission requires explicit in-app confirmation.');return request(base,'/v1/quantum/jobs','POST',{target:job.target,language:job.language,program:job.program,shots:job.shots,client:'genesis38',hardware_approved:!!job.hardwareApproved})}
+async function status(base,id){if(!/^[A-Za-z0-9._:-]{1,160}$/.test(String(id)))throw Error('Invalid job identifier.');return request(base,'/v1/quantum/jobs/'+encodeURIComponent(id))}
+window.G38Quantinuum={health,submit,status,targets,version:'0.1.0-broker-client',mode:'broker-required'};
+})();
