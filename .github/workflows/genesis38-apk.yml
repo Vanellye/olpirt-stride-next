@@ -30,13 +30,13 @@ jobs:
           node --check android-app/app/src/main/assets/genesis38/ethicus.js
           node -e "const r=require('./android-app/app/src/main/assets/genesis38/genesis-registry.json');if(r.version!==1||r.pets.length!==38||new Set(r.pets.map(p=>p.id)).size!==38||new Set(r.pets.map(p=>p.seed)).size!==38||new Set(r.pets.map(p=>p.icon)).size!==38||r.pets.some(p=>!p.species))process.exit(1);console.log('PASS: 38 unique IDs, seeds, species and animal icons');"
       - name: Build debug APK
-        run: gradle -p android-app --no-daemon :app:assembleDebug
+        run: bash android-app/build-local-termux.sh
       - name: Verify APK and checksum
         run: |
-          test -s android-app/app/build/outputs/apk/debug/app-debug.apk
-          sha256sum android-app/app/build/outputs/apk/debug/app-debug.apk | tee android-app/app/build/outputs/apk/debug/app-debug.apk.sha256
+          test -s android-app/dist/Genesis38-Creature-Atelier-1.5.1-debug.apk
+          sha256sum android-app/app/build/outputs/apk/debug/app-debug.apk | tee android-app/dist/Genesis38-Creature-Atelier-1.5.1-debug.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: genesis38-creature-atelier-debug-apk
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk*
+          path: android-app/dist/Genesis38-Creature-Atelier-1.5.1-debug.apk*
           retention-days: 30
