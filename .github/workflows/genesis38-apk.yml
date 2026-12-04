@@ -2,7 +2,7 @@ name: Genesis38 Creature Atelier APK
 on:
   push:
     branches: [feature/genesis38-independent-agents]
-    paths: ["android-app/**", ".github/workflows/genesis38-apk.yml"]
+    paths: ["android-app/**", "quantinuum-bridge/**", "creature-atelier/**", ".github/workflows/genesis38-apk.yml"]
   pull_request:
     branches: [main]
     paths: ["android-app/**", ".github/workflows/genesis38-apk.yml"]
