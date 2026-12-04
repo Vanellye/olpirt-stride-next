@@ -168,7 +168,7 @@ public final class MainActivity extends Activity {
             });
         }
 
-        @JavascriptInterface public void floatAgent(String id,String name,String icon,String systemPrompt,String endpoint,String model){android.content.SharedPreferences prefs=getSharedPreferences("genesis38-floating",MODE_PRIVATE);prefs.edit().putString("petId",id).putString("petName",name).putString("petIcon",icon).putString("systemPrompt",systemPrompt).putString("endpoint",endpoint).putString("model",model).apply();runOnUiThread(()->{if(Build.VERSION.SDK_INT>=23&&!Settings.canDrawOverlays(MainActivity.this)){Intent permission=new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()));startActivityForResult(permission,OVERLAY_PERMISSION_REQUEST);}else startFloatingService(id,name,icon);});}
+        @JavascriptInterface public void floatAgent(String id,String name,String icon,String systemPrompt,String endpoint,String model){android.content.SharedPreferences prefs=getSharedPreferences("genesis38-floating",MODE_PRIVATE);prefs.edit().putString("petId",id).putString("petName",name).putString("petIcon",icon).putString("systemPrompt_"+id,systemPrompt).putString("endpoint",endpoint).putString("model",model).apply();runOnUiThread(()->{if(Build.VERSION.SDK_INT>=23&&!Settings.canDrawOverlays(MainActivity.this)){Intent permission=new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()));startActivityForResult(permission,OVERLAY_PERMISSION_REQUEST);}else startFloatingService(id,name,icon);});}
 
         @JavascriptInterface public void openAtelier(String rawUrl) {
             try {
