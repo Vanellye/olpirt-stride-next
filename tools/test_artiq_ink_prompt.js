@@ -1,10 +1,10 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,".."),html=fs.readFileSync(path.join(root,"artiq/ink-studio.html"),"utf8"),core=fs.readFileSync(path.join(root,"artiq/ink-studio.js"),"utf8"),prompt=fs.readFileSync(path.join(root,"artiq/ink-prompt-tools.js"),"utf8");
-for(const id of ["sculptTool","sculptProfile","sculptSymmetry","activateInterdimensional","inkPrompt","applyInkPrompt","copyInkPrompt","dimension"])if(!html.includes('id="'+id+'"'))throw Error("Missing sculpting control: "+id);
+for(const id of ["artDesignPrompt","generateArtDesign","sendDesignToMesh","sculptTool","sculptProfile","sculptSymmetry","activateInterdimensional","inkPrompt","applyInkPrompt","copyInkPrompt","dimension"])if(!html.includes('id="'+id+'"'))throw Error("Missing sculpting control: "+id);
 if((html.match(/id="dimension"/g)||[]).length!==1)throw Error("Ink dimension control must have exactly one ID");
 for(const tool of ["raise","inflate","smooth","flatten","pinch","crease"])if(!html.includes('value="'+tool+'"')||(tool!=="raise"&&!core.includes('tool==="'+tool+'"')))throw Error("Sculpt tool not wired: "+tool);
 if(!core.includes("adjacency=links.map")||!core.includes("sculptSymmetry"))throw Error("Mesh-neighbor smoothing or mirror symmetry is missing");
-if(!html.includes("ink-prompt-tools.js")||!prompt.includes("artiq.ink-recipe/v1")||!prompt.includes("navigator.clipboard"))throw Error("Prompt design workflow is incomplete");
+if(!html.includes("design-prompt-tools.js")||!html.includes("PROMPT → DESIGN → MESH"))throw Error("Prompt Design Studio is not mounted");\nif(!html.includes("ink-prompt-tools.js")||!prompt.includes("artiq.ink-recipe/v1")||!prompt.includes("navigator.clipboard"))throw Error("Prompt design workflow is incomplete");
 new Function(core);new Function(prompt);
 console.log("Dimensional Ink sculpt controls, adjacency smoothing, Interdimensional Ink and prompt recipes validated.");
