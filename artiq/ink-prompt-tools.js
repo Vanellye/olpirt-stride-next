@@ -8,7 +8,7 @@ function setBrush(name){if(!brushes.includes(name))return;const b=document.query
 function applyRecipe(r){
  if(!r||r.schema!=="artiq.ink-recipe/v1")throw Error("Recipe must use artiq.ink-recipe/v1");
  if(!forms.includes(r.form)||!tools.includes(r.tool)||!brushes.includes(r.brush))throw Error("Recipe contains an unsupported form, sculpt tool, or brush");
- const formChanged=$("form").value!==r.form;if(formChanged){say("Recipe shape is "+r.form+". Choose it manually if you want a fresh base; existing geometry was preserved.");}
+ const formChanged=$("form").value!==r.form;if(formChanged){$("form").value=r.form;$("form").dispatchEvent(new Event("change"));}
  $("dimension").value=String(clamp(r.dimension,1,4));$("dimension").dispatchEvent(new Event("change"));
  $("sculptTool").value=r.tool;
  $("sculptProfile").value=["sharp","linear"].includes(r.profile)?r.profile:"smooth";
@@ -40,4 +40,6 @@ $("copyInkPrompt").addEventListener("click",async()=>{
  const brief="Create an ARTIQ Dimensional Ink sculpting plan for this idea: "+prompt+"\nReturn a staged sculpt workflow and a valid JSON recipe using schema artiq.ink-recipe/v1. Do not claim to apply it automatically.";
  try{await navigator.clipboard.writeText(brief);say("Design brief copied. Paste it into the ARTIQ Ink Prompt Designer plugin in ChatGPT.")}catch(_){const t=document.createElement("textarea");t.value=brief;document.body.appendChild(t);t.select();try{document.execCommand("copy");say("Design brief copied. Paste it into the ARTIQ Ink Prompt Designer plugin in ChatGPT.")}catch(e){say("Copy unavailable in this browser; select and copy your design text manually.")}t.remove()}
 });
+const hash=window.location.hash;
+if(hash.startsWith("#artiq-recipe=")){try{const encoded=hash.slice("#artiq-recipe=".length);const recipe=JSON.parse(decodeURIComponent(encoded));applyRecipe(recipe);history.replaceState(null,"",window.location.pathname+window.location.search)}catch(e){say("Incoming design was not applied: "+e.message)}}
 })();
