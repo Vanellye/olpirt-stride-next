@@ -1,10 +1,10 @@
-name: ARTIQ Ɣơ Live Web Validation # deterministic source and browser contract
+name: ARTIQ Ɣơ Live Web Validation # deterministic source and browser contract · prompt sculpt
 on:
   push:
-    branches: [feature/artiq-live-og-web]
-    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
+    branches: [feature/artiq-live-og-web, feature/artiq-3d-music-creator, feature/interdimensional-ink-sculpt-prompt-design]
+    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/test_artiq_ink.js','tools/test_artiq_topology.js','tools/test_artiq_project_bridge.js','tools/test_artiq_performance.js','tools/test_artiq_pages.js','tools/test_artiq_live_studio.js','tools/test_artiq_media_bridge.js','tools/test_artiq_ink_prompt.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
   pull_request:
-    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','.github/workflows/artiq-og-web.yml']
+    paths: ['artiq/**','tools/og-build*','tools/test_artiq_og.js','tools/test_artiq_topology.js','tools/test_artiq_project_bridge.js','tools/test_artiq_performance.js','tools/test_artiq_pages.js','tools/test_artiq_live_studio.js','tools/test_artiq_media_bridge.js','tools/test_artiq_ink_prompt.js','.github/workflows/artiq-og-web.yml']
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - run: node --check artiq/creator.js
+      - run: node --check artiq/ink-studio.js
       - run: node --check artiq/studio.js
       - run: node --check artiq/dimensions.js
       - run: node --check artiq/og-runtime.js
@@ -20,3 +22,17 @@ jobs:
       - run: node tools/og-build.js --check
       - run: node tools/test_artiq_og.js
       - run: node tools/test_artiq_studio.js
+      - run: node tools/test_artiq_ink.js
+      - run: node --check artiq/topology-4d.js
+      - run: node --check artiq/project-bridge.js
+      - run: node tools/test_artiq_topology.js
+      - run: node tools/test_artiq_project_bridge.js
+      - run: node tools/test_artiq_performance.js
+      - run: node tools/test_artiq_pages.js
+      - run: node tools/test_artiq_live_studio.js
+      - run: node --check artiq/ink-prompt-tools.js
+      - run: node --check artiq/design-prompt-tools.js
+      - run: node --check artiq/mesh-studio-tools.js
+      - run: node --check artiq/media-bridge.js
+      - run: node tools/test_artiq_media_bridge.js
+      - run: node tools/test_artiq_ink_prompt.js
