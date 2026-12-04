@@ -8,11 +8,13 @@ Open `creator.html` from the ARTIQ studio or serve the repository root over HTTP
 - Live controls for primary/accent colors, palette collision, surface treatment, speed, scale, complexity, layer count, symmetry, twist/deformation, particle field, background, orbit and camera depth.
 - Four authored presets plus randomized Surprise Me; editable parameter values update the scene immediately.
 - Export the current artwork as PNG or SVG; save and import a versioned project JSON including camera and full parameter state.
+- `Send artwork + music to Media` saves the current PNG and rendered stereo WAV into the shared local Media Convergence library; open `media.html` to preview and bundle them.
 
 ## Music engine
 - Original procedural Web Audio soundscapes: ambient, pulse, drift, sparks and ritual.
 - Adjustable tempo, root note and loop length.
 - Render a stereo 44.1 kHz WAV offline in-browser; playback and rendering require browser Web Audio support and a user gesture.
+- Live Studio WAV renders are also added to the same local Media Convergence library.
 
 ## Attribution and boundaries
 - PET selection records creative attribution only. It does not call a companion service or execute a PET in the background.
