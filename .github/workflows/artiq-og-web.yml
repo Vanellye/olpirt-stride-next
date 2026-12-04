@@ -31,4 +31,5 @@ jobs:
       - run: node tools/test_artiq_pages.js
       - run: node tools/test_artiq_live_studio.js
       - run: node --check artiq/ink-prompt-tools.js
+      - run: node --check artiq/mesh-studio-tools.js
       - run: node tools/test_artiq_ink_prompt.js
