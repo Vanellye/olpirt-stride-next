@@ -178,7 +178,7 @@ public final class MainActivity extends Activity {
             } catch (Exception ignored) { }
         }
 
-        @JavascriptInterface public String version() { return "0.5.1"; }
+        @JavascriptInterface public String version() { return "1.5.1"; }
     }
 
     @Override public void onBackPressed() {
