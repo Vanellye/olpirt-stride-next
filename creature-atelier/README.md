@@ -23,3 +23,8 @@ Supported text files are indexed locally in browser/app storage. Conversations a
 `gradle -p android-app --no-daemon :app:assembleDebug`
 
 The debug APK CI workflow validates JavaScript and the 38 unique registry IDs/seeds before assembling the APK.
+
+
+## Fast agent orchestration (1.5.3)
+
+Each creature receives its own fast first response. When unified collaboration is enabled, up to three selected specialist agents run in parallel; the selected specialists rotate between turns so the full roster gets a turn over time. The classical quantum-inspired orchestrator compares candidate outputs by relevance and evidence cues. It does not perform quantum computation or claim quantum speedup. Model response speed depends on the device, model, context length, and available memory.
