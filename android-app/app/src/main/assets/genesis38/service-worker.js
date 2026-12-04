@@ -1,4 +1,4 @@
-const CACHE="genesis38-creature-atelier-v1";
+const CACHE="genesis38-creature-atelier-v2";
 const FILES=["./","./index.html","./style.css","./app.js","./care-atelier.js","./ethicus.js","./care-atelier.js","./ethicus.js","./genesis-registry.json","./manifest.webmanifest"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
