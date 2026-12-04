@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const source=fs.readFileSync('android-app/app/src/main/assets/genesis38/quantinuum-bridge.js','utf8');
 const calls=[];
-const sandbox={window:{},URL,fetch:async(url,opts)=>{calls.push({url,opts});return{ok:true,status:200,text:async()=>JSON.stringify({ok:true,provider:'quantinuum-nexus',job_id:'job-test',status:'QUEUED'})}}};
+const sandbox={window:{},URL,document:{readyState:'complete',getElementById:()=>null},localStorage:{getItem:()=>null},fetch:async(url,opts)=>{calls.push({url,opts});return{ok:true,status:200,text:async()=>JSON.stringify({ok:true,provider:'quantinuum-nexus',job_id:'job-test',status:'QUEUED'})}}};
 vm.runInNewContext(source,sandbox);
 (async()=>{
  const q=sandbox.window.G38Quantinuum;
