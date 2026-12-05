@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - feature/genesis38-independent-agents
   pull_request:
     branches:
       - main
@@ -26,6 +27,11 @@ jobs:
         run: ./build/canis/canis --self-check
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Test CANIS Sett HTTP routes
+        working-directory: gateway-go
+        run: |
+          go version
+          go test ./...
 
   android-ndk:
     name: Android NDK arm64-v8a
@@ -33,6 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
       - name: Install Android NDK and Ninja
         run: |
           sudo apt-get update
