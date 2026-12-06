@@ -1,4 +1,4 @@
-const CACHE="genesis38-creature-atelier-v3";
+const CACHE="genesis38-creature-atelier-v4";
 const FILES=["./","./index.html","./style.css","./app.js","./quantum-orchestrator.js","./quantinuum-bridge.js","./genesis-registry.json","./manifest.webmanifest"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
