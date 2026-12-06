@@ -1,7 +1,7 @@
 name: Genesis38 Creature Atelier APK
 on:
   push:
-    branches: [feature/genesis38-independent-agents]
+    branches: [feature/genesis38-independent-agents, feature/genesis38-1.5.4-atelier-quantum-acceleration]
     paths: ["android-app/**", "quantinuum-bridge/**", "creature-atelier/**", ".github/workflows/genesis38-apk.yml"]
   pull_request:
     branches: [main]
@@ -30,6 +30,7 @@ jobs:
           node --check android-app/app/src/main/assets/genesis38/ethicus.js
           node --check android-app/app/src/main/assets/genesis38/quantum-orchestrator.js
           node --check android-app/app/src/main/assets/genesis38/quantinuum-bridge.js
+          node android-app/tools/test-quantum-orchestrator.js
           node android-app/tools/test-quantinuum-bridge.js
           python3 -m py_compile quantinuum-bridge/broker.py
           node -e "const r=require('./android-app/app/src/main/assets/genesis38/genesis-registry.json');if(r.version!==1||r.pets.length!==38||new Set(r.pets.map(p=>p.id)).size!==38||new Set(r.pets.map(p=>p.seed)).size!==38||new Set(r.pets.map(p=>p.icon)).size!==38||r.pets.some(p=>!p.species))process.exit(1);console.log('PASS: 38 unique IDs, seeds, species and animal icons');"
@@ -37,12 +38,12 @@ jobs:
         run: bash android-app/build-local-termux.sh
       - name: Verify APK and checksum
         run: |
-          test -s android-app/dist/Genesis38-Creature-Atelier-1.5.3-debug.apk
-          (cd android-app && sha256sum -c dist/Genesis38-Creature-Atelier-1.5.3-debug.apk.sha256)
+          test -s android-app/dist/Genesis38-Creature-Atelier-1.5.4-debug.apk
+          (cd android-app && sha256sum -c dist/Genesis38-Creature-Atelier-1.5.4-debug.apk.sha256)
           test -s android-app/app/build/outputs/apk/debug/app-debug.apk
           echo "APK SHA-256 verified from build-local-termux.sh"
       - uses: actions/upload-artifact@v4
         with:
           name: genesis38-creature-atelier-debug-apk
-          path: android-app/dist/Genesis38-Creature-Atelier-1.5.3-debug.apk*
+          path: android-app/dist/Genesis38-Creature-Atelier-1.5.4-debug.apk*
           retention-days: 30
