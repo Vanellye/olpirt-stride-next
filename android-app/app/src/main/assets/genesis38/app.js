@@ -33,6 +33,10 @@ async function ingestDropped(list){let added=0;for(const f of Array.from(list||[
 $('petAction').onclick=()=>careAction('Petting',5,0,'Gentle attention');$('treatAction').onclick=()=>{const recent=careState().events.filter(x=>x.kind==='Treat'&&Date.now()-x.at<3600000).length;if(recent>=2){$('careInfo').textContent='Treats are limited to two per hour in this care simulation.';return}careAction('Treat',8,10,'Small occasional reward')};$('feedAction').onclick=()=>careAction('Meal',2,35,'Meal recorded; use species-appropriate food guidance');
 const drop=$('dropZone');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('dragover')}));['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('dragover')}));drop.addEventListener('drop',e=>ingestDropped(e.dataTransfer.files));
 
+/* 38-agent concurrency control */
+const agentConcurrency=$('agentConcurrency'),agentConcurrencyValue=$('agentConcurrencyValue');
+if(agentConcurrency&&window.G38Council){const saved=Number(localStorage.getItem('genesis38.agentConcurrency')||6);agentConcurrency.value=String(Math.max(1,Math.min(38,saved)));window.G38Council.configure({concurrency:Number(agentConcurrency.value)});agentConcurrencyValue.textContent=agentConcurrency.value;agentConcurrency.addEventListener('input',()=>{const n=Math.max(1,Math.min(38,Number(agentConcurrency.value)||6));window.G38Council.configure({concurrency:n});agentConcurrencyValue.textContent=String(n);try{localStorage.setItem('genesis38.agentConcurrency',String(n))}catch(e){}})}
+
 /* Quantinuum Nexus live exercise controls */
 let qCurrentJob='';
 function qMessage(message,status){$('qDiagnostic').textContent=message;if(status)$('qStatus').textContent=status}
