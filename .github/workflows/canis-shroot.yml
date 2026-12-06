@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
-      - feature/genesis38-independent-agents
+      - feature/genesis38-independent-agents\n      - feature/genesis38-38-agent-council-dig-canis-20261206
   pull_request:
     branches:
       - main
