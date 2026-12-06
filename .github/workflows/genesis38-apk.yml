@@ -29,7 +29,9 @@ jobs:
           node --check android-app/app/src/main/assets/genesis38/app.js
           node --check android-app/app/src/main/assets/genesis38/ethicus.js
           node --check android-app/app/src/main/assets/genesis38/quantum-orchestrator.js
-          node --check android-app/app/src/main/assets/genesis38/quantinuum-bridge.js\n          node --check android-app/app/src/main/assets/genesis38/agent-council.js\n          node android-app/tools/test-agent-council.mjs
+          node --check android-app/app/src/main/assets/genesis38/quantinuum-bridge.js
+          node --check android-app/app/src/main/assets/genesis38/agent-council.js
+          node android-app/tools/test-agent-council.mjs
           node android-app/tools/test-quantinuum-bridge.js
           python3 -m py_compile quantinuum-bridge/broker.py
           node -e "const r=require('./android-app/app/src/main/assets/genesis38/genesis-registry.json');if(r.version!==1||r.pets.length!==38||new Set(r.pets.map(p=>p.id)).size!==38||new Set(r.pets.map(p=>p.seed)).size!==38||new Set(r.pets.map(p=>p.icon)).size!==38||r.pets.some(p=>!p.species))process.exit(1);console.log('PASS: 38 unique IDs, seeds, species and animal icons');"
