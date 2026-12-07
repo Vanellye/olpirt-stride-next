@@ -24,6 +24,9 @@ if [ -z "$(printenv CANIS_GATEWAY_TOKEN || true)" ]; then
 fi
 if ! grep -q '^GENESIS38_CANIS_TOKEN=' "$CONFIG"; then
   printf 'GENESIS38_CANIS_TOKEN=%s\n' "$CANIS_GATEWAY_TOKEN" >> "$CONFIG"
+elif [ "$GENESIS38_CANIS_TOKEN" != "$CANIS_GATEWAY_TOKEN" ]; then
+  echo "CANIS token entries do not match in $CONFIG; reconcile them locally before starting."
+  exit 1
 fi
 if ! grep -q '^GENESIS38_CANIS_URL=' "$CONFIG"; then
   printf 'GENESIS38_CANIS_URL=http://127.0.0.1:8766\n' >> "$CONFIG"
