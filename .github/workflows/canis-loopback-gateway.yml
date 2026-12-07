@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.23"
+      - name: Validate Termux launcher
+        run: bash -n gateway-go/termux-start.sh
       - name: Build and test native CANIS gateway
         working-directory: gateway-go
         env:
