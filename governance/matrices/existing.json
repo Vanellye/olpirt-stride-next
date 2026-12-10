@@ -6,18 +6,37 @@
     {
       "id": "EX-ERIA",
       "name": "ERIA Core",
-      "status": "inventory_required",
+      "status": "partial",
       "repositories": [
         "Vanellye/olpirt-stride-next",
         "Vanellye/CodEXgen"
+      ],
+      "branch_refs": [
+        "Vanellye/CodEXgen@anchor/eria-unified-b549dea"
+      ],
+      "observed_paths": [
+        "ERIA_CORE.md",
+        "app/src/main/java/com/vanellye/eria/contracts/DataEnvelope.kt",
+        "app/src/main/java/com/vanellye/eria/pantheon/PantheonRuntimeGate.kt",
+        "app/src/main/java/com/vanellye/eria/RepositoryDashboardScreen.kt"
       ]
     },
     {
       "id": "EX-PANTHEON",
       "name": "PANTHEON",
-      "status": "inventory_required",
+      "status": "partial",
       "repositories": [
         "Vanellye/CodEXgen"
+      ],
+      "branch_refs": [
+        "Vanellye/CodEXgen@eria/pantheon-cpp-runtime-copy"
+      ],
+      "observed_paths": [
+        "pantheon/cpp-runtime/include/pantheon/runtime.hpp",
+        "pantheon/cpp-runtime/include/pantheon/stride_adapter.hpp",
+        "pantheon/cpp-runtime/include/pantheon/faculty_engine.hpp",
+        "pantheon/cpp-runtime/src/faculty_engine.cpp",
+        "pantheon/NEW/tests/test_NEW.c"
       ]
     },
     {
@@ -26,6 +45,16 @@
       "status": "partial",
       "repositories": [
         "Vanellye/olpirt-stride-next"
+      ],
+      "branch_refs": [
+        "Vanellye/olpirt-stride-next@feature/cmake-canis-foundation",
+        "Vanellye/CodEXgen@anchor/eria-unified-b549dea"
+      ],
+      "observed_paths": [
+        "CMakeLists.txt",
+        "native/CMakeLists.txt",
+        "gateway-go/main.go",
+        "gateway-go/dig.sh"
       ]
     },
     {
@@ -40,7 +69,11 @@
         "canis/INTEGRATION_API.md",
         "canis/consent.py",
         "canis/pets/capability_gates.py",
-        "gateway-go/main.go"
+        "gateway-go/main.go",
+        "android/src/main/java/org/olpirt/canis/NativeBridge.kt"
+      ],
+      "branch_refs": [
+        "Vanellye/olpirt-stride-next@feature/ucds-001-matrix-foundation"
       ]
     },
     {
@@ -53,9 +86,14 @@
       ],
       "observed_paths": [
         "gateway-go/dig.sh",
-        "integrations/dig-mcp/server.mjs"
+        "integrations/dig-mcp/server.mjs",
+        "integrations/dig-mcp/legacy/dig.sh"
       ],
-      "notes": "Go verification workflow and transient dry-run MCP staging gateway."
+      "notes": "Go verification workflow and transient dry-run MCP staging gateway.",
+      "branch_refs": [
+        "Vanellye/olpirt-stride-next@feature/cmake-canis-foundation",
+        "Vanellye/CodEXgen@feature/dig-mcp-compat-recovery"
+      ]
     },
     {
       "id": "EX-GENESIS38",
@@ -67,7 +105,12 @@
       "observed_paths": [
         "creature-atelier/index.html",
         "creature-atelier/app.js",
+        "creature-atelier/quantum-lab.js",
+        "creature-atelier/server-hub.js",
         "android-companion/"
+      ],
+      "branch_refs": [
+        "Vanellye/Genesis38@feature/genesis38-cmake-canis-dig-gateway"
       ]
     },
     {
@@ -80,9 +123,14 @@
       "observed_paths": [
         "QUANTUM_LAB.md",
         "creature-atelier/quantum-simulator.js",
-        "creature-atelier/quantum_bridge.py"
+        "creature-atelier/quantum_bridge.py",
+        "test_quantum_bridge.py",
+        "test_quantum_simulator.cjs"
       ],
-      "notes": "Simulation and provider bridge are distinct evidence classes."
+      "notes": "Simulation and provider bridge are distinct evidence classes.",
+      "branch_refs": [
+        "Vanellye/Genesis38@feature/genesis38-cmake-canis-dig-gateway"
+      ]
     },
     {
       "id": "EX-HARDWARE",
@@ -93,23 +141,50 @@
       ],
       "observed_paths": [
         "tools/artiq_readonly_probe.py",
-        "docs/ARTIQ_HARDWARE_DISCOVERY_RUNBOOK.md"
+        "tools/artiq_profile.py",
+        "docs/ARTIQ_HARDWARE_DISCOVERY_RUNBOOK.md",
+        "docs/hardware/LAB_DOORWAY.md"
+      ],
+      "branch_refs": [
+        "Vanellye/olpirt-stride-next@feature/cmake-canis-foundation"
       ]
     },
     {
       "id": "EX-ASH",
       "name": "ASH Financial Intelligence",
-      "status": "inventory_required",
+      "status": "partial",
       "repositories": [
         "Vanellye/CodEXgen"
-      ]
+      ],
+      "branch_refs": [
+        "Vanellye/CodEXgen@feature/eria-financial-tunnel"
+      ],
+      "observed_paths": [
+        "financial/README.md",
+        "financial/adapters/simulator-provider.ts",
+        "financial/contracts/financial-provider.schema.json",
+        "financial/registry/provider-registry.ts",
+        "financial-tunnel/index.ts",
+        "financial-tunnel/sandbox/simulator.mjs"
+      ],
+      "notes": "Financial provider schema, simulator adapter, registry and tunnel artifacts found; no live transaction execution is claimed."
     },
     {
       "id": "EX-RESEARCH",
       "name": "Scientific Research",
-      "status": "inventory_required",
+      "status": "partial",
       "repositories": [
         "Vanellye/CodEXgen"
+      ],
+      "branch_refs": [
+        "Vanellye/CodEXgen@eria/multiomics-format-adapters"
+      ],
+      "observed_paths": [
+        "elixir/lib/eria/multiomics/adapters/fastq.ex",
+        "elixir/lib/eria/multiomics/adapters/instrument.ex",
+        "elixir/lib/eria/multiomics/adapters/sam.ex",
+        "elixir/lib/eria/multiomics/adapters/vcf.ex",
+        "elixir/test/eria_multiomics_adapters_test.exs"
       ]
     }
   ]
