@@ -19,9 +19,9 @@
 
 ## G3 retry details
 
-The previous workflow attempt and its retry both failed before executing any job steps. GitHub's job response exposed no steps and no downloadable logs. This is not a passing test and does not establish a code failure. A local clone attempt was also unavailable because this execution environment could not resolve `github.com`.
+The previous workflow attempts and a further retry on `ubuntu-22.04` all failed before executing any job steps. The latest run is [48548891862](https://github.com/Vanellye/olpirt-stride-next/actions/runs/48548891862); GitHub returned an empty step list and no downloadable job logs. The exact platform-side cause is unavailable. This is not a passing test and does not establish a code failure. A local clone attempt was also unavailable because this execution environment could not resolve `github.com`.
 
-The CI runner was moved from `ubuntu-latest` to `ubuntu-22.04`. The Go suite now also invokes the repository validator against the checked-out repository, rather than only testing the missing-inventory error path.
+The workflow now uses `ubuntu-22.04`, read-only repository permissions and a 10-minute timeout. The Go suite also invokes the repository validator against the checked-out repository, rather than only testing the missing-inventory error path. G3 remains BLOCKED until the job executes on a functioning runner.
 
 ## G4 evidence
 
