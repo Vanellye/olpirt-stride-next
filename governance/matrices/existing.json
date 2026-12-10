@@ -6,7 +6,7 @@
     {
       "id": "EX-ERIA",
       "name": "ERIA Core",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/olpirt-stride-next",
         "Vanellye/CodEXgen"
@@ -19,12 +19,13 @@
         "app/src/main/java/com/vanellye/eria/contracts/DataEnvelope.kt",
         "app/src/main/java/com/vanellye/eria/pantheon/PantheonRuntimeGate.kt",
         "app/src/main/java/com/vanellye/eria/RepositoryDashboardScreen.kt"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-PANTHEON",
       "name": "PANTHEON",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/CodEXgen"
       ],
@@ -37,12 +38,13 @@
         "pantheon/cpp-runtime/include/pantheon/faculty_engine.hpp",
         "pantheon/cpp-runtime/src/faculty_engine.cpp",
         "pantheon/NEW/tests/test_NEW.c"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-STRIDE",
       "name": "OLPIRT / STRIDE",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/olpirt-stride-next"
       ],
@@ -55,12 +57,13 @@
         "native/CMakeLists.txt",
         "gateway-go/main.go",
         "gateway-go/dig.sh"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-CANIS",
       "name": "CANIS",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/olpirt-stride-next"
       ],
@@ -74,12 +77,13 @@
       ],
       "branch_refs": [
         "Vanellye/olpirt-stride-next@feature/ucds-001-matrix-foundation"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-DIG",
       "name": "DIG.tool",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/olpirt-stride-next",
         "Vanellye/CodEXgen"
@@ -93,12 +97,13 @@
       "branch_refs": [
         "Vanellye/olpirt-stride-next@feature/cmake-canis-foundation",
         "Vanellye/CodEXgen@feature/dig-mcp-compat-recovery"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-GENESIS38",
       "name": "Genesis38 / Creative Atelier",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/Genesis38"
       ],
@@ -111,12 +116,13 @@
       ],
       "branch_refs": [
         "Vanellye/Genesis38@feature/genesis38-cmake-canis-dig-gateway"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-QUANTUM",
       "name": "Quantum Lab",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/Genesis38"
       ],
@@ -130,12 +136,13 @@
       "notes": "Simulation and provider bridge are distinct evidence classes.",
       "branch_refs": [
         "Vanellye/Genesis38@feature/genesis38-cmake-canis-dig-gateway"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-HARDWARE",
       "name": "Hardware / ARTIQ",
-      "status": "experimental",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/olpirt-stride-next"
       ],
@@ -147,12 +154,13 @@
       ],
       "branch_refs": [
         "Vanellye/olpirt-stride-next@feature/cmake-canis-foundation"
-      ]
+      ],
+      "inventory_state": "partial"
     },
     {
       "id": "EX-ASH",
       "name": "ASH Financial Intelligence",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/CodEXgen"
       ],
@@ -167,12 +175,13 @@
         "financial-tunnel/index.ts",
         "financial-tunnel/sandbox/simulator.mjs"
       ],
-      "notes": "Financial provider schema, simulator adapter, registry and tunnel artifacts found; no live transaction execution is claimed."
+      "notes": "Financial provider schema, simulator adapter, registry and tunnel artifacts found; no live transaction execution is claimed.",
+      "inventory_state": "partial"
     },
     {
       "id": "EX-RESEARCH",
       "name": "Scientific Research",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "repositories": [
         "Vanellye/CodEXgen"
       ],
@@ -185,7 +194,8 @@
         "elixir/lib/eria/multiomics/adapters/sam.ex",
         "elixir/lib/eria/multiomics/adapters/vcf.ex",
         "elixir/test/eria_multiomics_adapters_test.exs"
-      ]
+      ],
+      "inventory_state": "partial"
     }
   ]
 }
