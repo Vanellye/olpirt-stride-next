@@ -42,7 +42,7 @@ OLPIRT, Seven Seeds, Seed Pit, Returning Coil, Skern, Lux, Aether, Velum, Pons, 
 Quantum-inspired algorithms; spatial graphs and multidimensional topology; signal processing and electromagnetic measurement; ARTIQ/device research; bioinformatics and multi-omics; longevity literature analysis; creative generation and media rendering; agent-assisted development. Each experiment declares question, hypothesis, inputs, method, environment, safety boundaries, outputs, uncertainty and reproducibility steps. Simulated output is never labeled as physical measurement or hardware execution.
 
 ## 4. Division specifications
-Machine-readable division manifests in `governance/DIVISION_MANIFESTS.json` define scope, domain, repository anchors, interfaces, dependencies, safety boundaries, tests and activation gates.
+Machine-readable division manifests in `governance/DIVISION_MANIFESTS.json` define scope, domain, repository anchors, interfaces, dependencies, safety boundaries, tests and activation gates. The consolidated three-domain inventory is `governance/MATRIX_INVENTORY.json` and is checked by DIG against the three source matrices.
 
 - **ERIA Core:** runtime conventions, platform integration, shared data contracts and module registry.
 - **PANTHEON:** composition, dependency injection, provider registration and native interoperability; explicit graph and lifecycle rules.
