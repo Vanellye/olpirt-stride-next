@@ -97,5 +97,6 @@
       "inventory_state": "partial",
       "verification_state": "NOT_RUN"
     }
-  ]
+  ],
+  "matrix_inventory": "governance/MATRIX_INVENTORY.json"
 }
