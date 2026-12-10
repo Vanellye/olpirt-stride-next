@@ -1,9 +1,10 @@
 name: UCDS verification
 on:
+  workflow_dispatch:
   push:
     branches: ["feature/ucds-001-matrix-foundation"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "feature/cmake-canis-foundation"]
     paths:
       - "governance/**"
       - "tools/ucds/**"
