@@ -5,7 +5,7 @@
       "division_id": "DIV-ERIA-CORE",
       "name": "ERIA Core Engineering",
       "domain_profile": "EXISTING",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Runtime conventions, platform integration, shared contracts and module registry; inventory authoritative modules before completion claims.",
       "repository_refs": [
@@ -53,13 +53,15 @@
         "app/src/main/java/com/vanellye/eria/contracts/DataEnvelope.kt",
         "app/src/main/java/com/vanellye/eria/pantheon/PantheonRuntimeGate.kt",
         "app/src/main/java/com/vanellye/eria/RepositoryDashboardScreen.kt"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-PANTHEON",
       "name": "PANTHEON",
       "domain_profile": "EXISTING",
-      "status": "inventory_required",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Modular composition, dependency injection and native interoperability; explicit graph and lifecycle rules.",
       "repository_refs": [
@@ -103,13 +105,15 @@
         "pantheon/cpp-runtime/include/pantheon/faculty_engine.hpp",
         "pantheon/cpp-runtime/src/faculty_engine.cpp",
         "pantheon/NEW/tests/test_NEW.c"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-OLPIRT-STRIDE",
       "name": "OLPIRT / STRIDE",
       "domain_profile": "EXISTING",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Platform coordination and governance; state transitions must be auditable and reversible.",
       "repository_refs": [
@@ -157,13 +161,15 @@
         "native/CMakeLists.txt",
         "gateway-go/main.go",
         "gateway-go/dig.sh"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-CANIS",
       "name": "CANIS",
       "domain_profile": "EXISTING",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Consent records do not grant runtime permission; external actions remain separately authorized.",
       "repository_refs": [
@@ -210,13 +216,15 @@
         "canis/pets/capability_gates.py",
         "gateway-go/main.go",
         "android/src/main/java/org/olpirt/canis/NativeBridge.kt"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-DIG-TOOL",
       "name": "DIG.tool",
       "domain_profile": "EXISTING",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Transient MCP gateway is dry-run staging only; do not expose arbitrary shell or repository writes.",
       "repository_refs": [
@@ -263,13 +271,15 @@
         "gateway-go/dig.sh",
         "integrations/dig-mcp/server.mjs",
         "integrations/dig-mcp/legacy/dig.sh"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-QUANTUM-LAB",
       "name": "Quantum Laboratory",
       "domain_profile": "EXPERIMENTAL",
-      "status": "research",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Classical simulation, provider-emulator and hardware results are distinct; hardware disabled by default.",
       "repository_refs": [
@@ -314,23 +324,21 @@
         "creature-atelier/quantum_bridge.py",
         "test_quantum_bridge.py",
         "test_quantum_simulator.cjs"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-HARDWARE",
       "name": "Hardware Engineering",
       "domain_profile": "EXPERIMENTAL",
-      "status": "research",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Read-only discovery by default; physical actuation requires narrow per-action authorization.",
       "repository_refs": [
         {
           "repository": "Vanellye/olpirt-stride-next",
           "ref": "feature/ucds-001-matrix-foundation"
-        },
-        {
-          "repository": "Vanellye/Genesis38",
-          "ref": "feature/genesis38-cmake-canis-dig-gateway"
         }
       ],
       "interfaces": [
@@ -368,13 +376,15 @@
         "tools/artiq_profile.py",
         "docs/ARTIQ_HARDWARE_DISCOVERY_RUNBOOK.md",
         "docs/hardware/LAB_DOORWAY.md"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-CREATIVE",
       "name": "Creative Technologies",
       "domain_profile": "EXISTING",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Atelier, Dimensional Ink, music and multimedia; validate each engine independently.",
       "repository_refs": [
@@ -423,13 +433,15 @@
         "creature-atelier/quantum-lab.js",
         "creature-atelier/server-hub.js",
         "android-companion/"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-ASH-FINANCIAL",
       "name": "ASH Financial Intelligence",
       "domain_profile": "EXPERIMENTAL",
-      "status": "partial",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Read-only data and simulation only; no live transaction execution or secrets in source/chat.",
       "repository_refs": [
@@ -475,13 +487,15 @@
         "financial/registry/provider-registry.ts",
         "financial-tunnel/index.ts",
         "financial-tunnel/sandbox/simulator.mjs"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     },
     {
       "division_id": "DIV-RESEARCH",
       "name": "Research & Scientific Technologies",
       "domain_profile": "EXPERIMENTAL",
-      "status": "research",
+      "status": "PROTOTYPED",
       "version": "1.0.0",
       "mission": "Reproducible scientific analysis with provenance, uncertainty and consent boundaries.",
       "repository_refs": [
@@ -526,7 +540,9 @@
         "elixir/lib/eria/multiomics/adapters/sam.ex",
         "elixir/lib/eria/multiomics/adapters/vcf.ex",
         "elixir/test/eria_multiomics_adapters_test.exs"
-      ]
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
     }
   ]
 }
