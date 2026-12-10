@@ -13,7 +13,7 @@
 | G1 — Repository and branch isolation | PASS | Feature branch and PR are separate from `main`; six upstream source branch refs resolve. |
 | G2 — Structural foundation | SOURCE CHECK PASS | Three matrix counts (10/15/8), ten unique division IDs, ten registry IDs and eight contract definitions parse and cross-reference. |
 | G3 — Automated verification | BLOCKED | GitHub Actions runner allocation failed twice before any step executed. Workflow now uses `ubuntu-22.04`, least-privilege read-only permissions and a 10-minute timeout; the new run must execute before this gate can pass. |
-| G4 — Cross-repository integration inventory | SOURCE INVENTORY PASS | 42 selected source paths exist across ERIA, PANTHEON, CANIS, DIG, Genesis38, Quantum Lab, Hardware, ASH and Research branches. Runtime integration tests remain NOT_RUN. |
+| G4 — Cross-repository integration inventory | SOURCE INVENTORY PASS | 46 selected source paths exist across ERIA, PANTHEON, CANIS, DIG, Genesis38, Quantum Lab, Hardware, ASH and Research branches. Runtime integration tests remain NOT_RUN. |
 | G5 — Review and release authorization | PENDING | PR #13 remains draft. No merge, release, or VERIFIED promotion performed. |
 | G6 — Continuous governance | FOUNDATION PASS / OPERATIONS PENDING | Push and PR verification triggers are configured. Recurring monitoring, artifact retention and per-division evidence collection remain to be established. |
 
