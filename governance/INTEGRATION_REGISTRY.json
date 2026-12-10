@@ -1,0 +1,102 @@
+{
+  "registry_id": "UCDS-INTEGRATION-REGISTRY",
+  "version": "1.0.0",
+  "status": "initial_inventory",
+  "protected_branches": [
+    "main"
+  ],
+  "development_branch": "feature/ucds-001-matrix-foundation",
+  "source_baseline": {
+    "repository": "Vanellye/olpirt-stride-next",
+    "branch": "feature/cmake-canis-foundation",
+    "commit": "681b1f39519ffa680df8e08676c1920e81b729c0"
+  },
+  "domains": [
+    "EXISTING",
+    "MYTHICAL",
+    "EXPERIMENTAL"
+  ],
+  "division_manifest": "governance/DIVISION_MANIFESTS.json",
+  "division_ids": [
+    "DIV-ERIA-CORE",
+    "DIV-PANTHEON",
+    "DIV-OLPIRT-STRIDE",
+    "DIV-CANIS",
+    "DIV-DIG-TOOL",
+    "DIV-QUANTUM-LAB",
+    "DIV-HARDWARE",
+    "DIV-CREATIVE",
+    "DIV-ASH-FINANCIAL",
+    "DIV-RESEARCH"
+  ],
+  "integration_rules": [
+    "Version shared contracts.",
+    "Keep divisions independently buildable.",
+    "Fail closed on missing authorization.",
+    "Do not promote conceptual or simulated claims to verified physical capability.",
+    "Preserve main; require review before merge."
+  ],
+  "division_statuses": [
+    {
+      "division_id": "DIV-ERIA-CORE",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-PANTHEON",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-DIG-TOOL",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-HARDWARE",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-CREATIVE",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-RESEARCH",
+      "status": "PROTOTYPED",
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    }
+  ],
+  "matrix_inventory": "governance/MATRIX_INVENTORY.json"
+}

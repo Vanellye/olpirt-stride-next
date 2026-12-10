@@ -1,0 +1,548 @@
+{
+  "version": "1.0.0",
+  "divisions": [
+    {
+      "division_id": "DIV-ERIA-CORE",
+      "name": "ERIA Core Engineering",
+      "domain_profile": "EXISTING",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Runtime conventions, platform integration, shared contracts and module registry; inventory authoritative modules before completion claims.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/olpirt-stride-next",
+          "ref": "feature/ucds-001-matrix-foundation"
+        },
+        {
+          "repository": "Vanellye/CodEXgen",
+          "ref": "anchor/eria-unified-b549dea"
+        }
+      ],
+      "interfaces": [
+        "DataEnvelope",
+        "KnowledgeNode",
+        "ProvenanceRecord"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Runtime conventions, platform integration, shared contracts and module registry; inventory authoritative modules before completion claims.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "ERIA_CORE.md",
+        "app/src/main/java/com/vanellye/eria/contracts/DataEnvelope.kt",
+        "app/src/main/java/com/vanellye/eria/pantheon/PantheonRuntimeGate.kt",
+        "app/src/main/java/com/vanellye/eria/RepositoryDashboardScreen.kt"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-PANTHEON",
+      "name": "PANTHEON",
+      "domain_profile": "EXISTING",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Modular composition, dependency injection and native interoperability; explicit graph and lifecycle rules.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/CodEXgen",
+          "ref": "eria/pantheon-cpp-runtime-copy"
+        }
+      ],
+      "interfaces": [
+        "DependencyGraph",
+        "ProviderRegistry"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Modular composition, dependency injection and native interoperability; explicit graph and lifecycle rules.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "pantheon/cpp-runtime/include/pantheon/runtime.hpp",
+        "pantheon/cpp-runtime/include/pantheon/stride_adapter.hpp",
+        "pantheon/cpp-runtime/include/pantheon/faculty_engine.hpp",
+        "pantheon/cpp-runtime/src/faculty_engine.cpp",
+        "pantheon/NEW/tests/test_NEW.c"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "name": "OLPIRT / STRIDE",
+      "domain_profile": "EXISTING",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Platform coordination and governance; state transitions must be auditable and reversible.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/olpirt-stride-next",
+          "ref": "feature/ucds-001-matrix-foundation"
+        },
+        {
+          "repository": "Vanellye/CodEXgen",
+          "ref": "anchor/eria-unified-b549dea"
+        }
+      ],
+      "interfaces": [
+        "PlatformManifest",
+        "PlatformContract",
+        "EvolutionRecord"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Platform coordination and governance; state transitions must be auditable and reversible.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "CMakeLists.txt",
+        "native/CMakeLists.txt",
+        "gateway-go/main.go",
+        "gateway-go/dig.sh"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "name": "CANIS",
+      "domain_profile": "EXISTING",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Consent records do not grant runtime permission; external actions remain separately authorized.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/olpirt-stride-next",
+          "ref": "feature/ucds-001-matrix-foundation"
+        }
+      ],
+      "interfaces": [
+        "CompanionRegistry",
+        "ConsentEvent",
+        "CapabilityState",
+        "GatewayContract"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Consent records do not grant runtime permission; external actions remain separately authorized.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "canis/CANIS_SPEC.md",
+        "canis/INTEGRATION_API.md",
+        "canis/consent.py",
+        "canis/pets/capability_gates.py",
+        "gateway-go/main.go",
+        "android/src/main/java/org/olpirt/canis/NativeBridge.kt"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-DIG-TOOL",
+      "name": "DIG.tool",
+      "domain_profile": "EXISTING",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Transient MCP gateway is dry-run staging only; do not expose arbitrary shell or repository writes.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/olpirt-stride-next",
+          "ref": "feature/ucds-001-matrix-foundation"
+        },
+        {
+          "repository": "Vanellye/CodEXgen",
+          "ref": "feature/dig-mcp-compat-recovery"
+        }
+      ],
+      "interfaces": [
+        "VerificationReport",
+        "BuildProfile",
+        "TestManifest"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Transient MCP gateway is dry-run staging only; do not expose arbitrary shell or repository writes.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "gateway-go/dig.sh",
+        "integrations/dig-mcp/server.mjs",
+        "integrations/dig-mcp/legacy/dig.sh"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "name": "Quantum Laboratory",
+      "domain_profile": "EXPERIMENTAL",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Classical simulation, provider-emulator and hardware results are distinct; hardware disabled by default.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/Genesis38",
+          "ref": "feature/genesis38-cmake-canis-dig-gateway"
+        }
+      ],
+      "interfaces": [
+        "ModelDefinition",
+        "SimulationState",
+        "EvidenceRecord"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Classical simulation, provider-emulator and hardware results are distinct; hardware disabled by default.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "QUANTUM_LAB.md",
+        "creature-atelier/quantum-simulator.js",
+        "creature-atelier/quantum_bridge.py",
+        "test_quantum_bridge.py",
+        "test_quantum_simulator.cjs"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-HARDWARE",
+      "name": "Hardware Engineering",
+      "domain_profile": "EXPERIMENTAL",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Read-only discovery by default; physical actuation requires narrow per-action authorization.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/olpirt-stride-next",
+          "ref": "feature/ucds-001-matrix-foundation"
+        }
+      ],
+      "interfaces": [
+        "DeviceManifest",
+        "CapabilityMatrix",
+        "GovernanceDecision"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Read-only discovery by default; physical actuation requires narrow per-action authorization.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "tools/artiq_readonly_probe.py",
+        "tools/artiq_profile.py",
+        "docs/ARTIQ_HARDWARE_DISCOVERY_RUNBOOK.md",
+        "docs/hardware/LAB_DOORWAY.md"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-CREATIVE",
+      "name": "Creative Technologies",
+      "domain_profile": "EXISTING",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Atelier, Dimensional Ink, music and multimedia; validate each engine independently.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/Genesis38",
+          "ref": "feature/genesis38-cmake-canis-dig-gateway"
+        },
+        {
+          "repository": "Vanellye/olpirt-stride-next",
+          "ref": "feature/ucds-001-matrix-foundation"
+        }
+      ],
+      "interfaces": [
+        "CreativeEngineManifest",
+        "MediaFormat",
+        "RenderArtifact"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Atelier, Dimensional Ink, music and multimedia; validate each engine independently.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "creature-atelier/index.html",
+        "creature-atelier/app.js",
+        "creature-atelier/quantum-lab.js",
+        "creature-atelier/server-hub.js",
+        "android-companion/"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "name": "ASH Financial Intelligence",
+      "domain_profile": "EXPERIMENTAL",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Read-only data and simulation only; no live transaction execution or secrets in source/chat.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/CodEXgen",
+          "ref": "feature/eria-financial-tunnel"
+        }
+      ],
+      "interfaces": [
+        "FinancialAdapter",
+        "SimulationRecord",
+        "ProvenanceRecord"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Read-only data and simulation only; no live transaction execution or secrets in source/chat.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "financial/README.md",
+        "financial/adapters/simulator-provider.ts",
+        "financial/contracts/financial-provider.schema.json",
+        "financial/registry/provider-registry.ts",
+        "financial-tunnel/index.ts",
+        "financial-tunnel/sandbox/simulator.mjs"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    },
+    {
+      "division_id": "DIV-RESEARCH",
+      "name": "Research & Scientific Technologies",
+      "domain_profile": "EXPERIMENTAL",
+      "status": "PROTOTYPED",
+      "version": "1.0.0",
+      "mission": "Reproducible scientific analysis with provenance, uncertainty and consent boundaries.",
+      "repository_refs": [
+        {
+          "repository": "Vanellye/CodEXgen",
+          "ref": "eria/multiomics-format-adapters"
+        }
+      ],
+      "interfaces": [
+        "DatasetManifest",
+        "AnalysisManifest",
+        "EvidenceRecord"
+      ],
+      "dependencies": [
+        "UCDS shared contracts",
+        "ProvenanceRecord",
+        "EvidenceRecord",
+        "GovernanceDecision"
+      ],
+      "safety_boundaries": "Reproducible scientific analysis with provenance, uncertainty and consent boundaries.",
+      "required_tests": [
+        "unit",
+        "contract",
+        "integration",
+        "security",
+        "compatibility",
+        "recovery"
+      ],
+      "acceptance_gates": [
+        "G0",
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "elixir/lib/eria/multiomics/adapters/fastq.ex",
+        "elixir/lib/eria/multiomics/adapters/instrument.ex",
+        "elixir/lib/eria/multiomics/adapters/sam.ex",
+        "elixir/lib/eria/multiomics/adapters/vcf.ex",
+        "elixir/test/eria_multiomics_adapters_test.exs"
+      ],
+      "inventory_state": "partial",
+      "verification_state": "NOT_RUN"
+    }
+  ]
+}

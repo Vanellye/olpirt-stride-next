@@ -1,0 +1,24 @@
+name: UCDS verification
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feature/ucds-001-matrix-foundation"]
+  pull_request:
+    branches: ["main", "feature/cmake-canis-foundation"]
+    paths:
+      - "governance/**"
+      - "tools/ucds/**"
+      - ".github/workflows/ucds-verify.yml"
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - name: DIG structural verification
+        run: bash tools/ucds/dig.sh

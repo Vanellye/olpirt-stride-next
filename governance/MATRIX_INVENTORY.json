@@ -1,0 +1,52 @@
+{
+  "inventory_id": "UCDS-MATRIX-INVENTORY",
+  "version": "1.0.0",
+  "as_of": "2026-12-10",
+  "inventory_state": "partial",
+  "domains": [
+    {
+      "domain": "EXISTING",
+      "matrix": "governance/matrices/existing.json",
+      "component_count": 10,
+      "classification_rule": "Located repository/runtime artifacts; not necessarily production verified."
+    },
+    {
+      "domain": "MYTHICAL",
+      "matrix": "governance/matrices/mythical.json",
+      "component_count": 15,
+      "classification_rule": "Conceptual and symbolic architecture; no physical efficacy implied."
+    },
+    {
+      "domain": "EXPERIMENTAL",
+      "matrix": "governance/matrices/experimental.json",
+      "component_count": 8,
+      "classification_rule": "Research, prototype or simulation; evidence class and uncertainty required."
+    }
+  ],
+  "source_repositories": [
+    {
+      "repository": "Vanellye/olpirt-stride-next",
+      "branches": [
+        "feature/cmake-canis-foundation",
+        "feature/ucds-001-matrix-foundation"
+      ]
+    },
+    {
+      "repository": "Vanellye/CodEXgen",
+      "branches": [
+        "anchor/eria-unified-b549dea",
+        "eria/pantheon-cpp-runtime-copy",
+        "feature/dig-mcp-compat-recovery",
+        "feature/eria-financial-tunnel",
+        "eria/multiomics-format-adapters"
+      ]
+    },
+    {
+      "repository": "Vanellye/Genesis38",
+      "branches": [
+        "feature/genesis38-cmake-canis-dig-gateway"
+      ]
+    }
+  ],
+  "verification_policy": "Counts and file references are structurally checked by DIG. Repository inventory remains partial until every division's authoritative branch and runtime behavior have been independently verified."
+}

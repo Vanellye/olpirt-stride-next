@@ -1,0 +1,382 @@
+{
+  "evidence_id": "UCDS-G4-CROSS-REPOSITORY-INVENTORY",
+  "version": "1.0.0",
+  "generated_at": "2026-12-10",
+  "scope": "Read-only repository reference and path existence checks; not build or runtime validation.",
+  "branch_refs": [
+    {
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "commit": "681b1f39519ffa680df8e08676c1920e81b729c0"
+    },
+    {
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/ucds-001-matrix-foundation",
+      "commit": "PENDING_CURRENT_HEAD"
+    },
+    {
+      "repository": "Vanellye/CodEXgen",
+      "ref": "anchor/eria-unified-b549dea",
+      "commit": "b549dea5af2e51402cf41234f3e2b3cdfb064032"
+    },
+    {
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/pantheon-cpp-runtime-copy",
+      "commit": "b80618fa264c63ba1d7d8a7c9d8f513d2c590107"
+    },
+    {
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/dig-mcp-compat-recovery",
+      "commit": "e0bea863512630b75676131e0577d6dac8a8e0dd"
+    },
+    {
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "commit": "f592eabe854eb79f3597df08e1e74f440bace1cf"
+    },
+    {
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/multiomics-format-adapters",
+      "commit": "54046346452992091859758f35ff935b7c03ace5"
+    },
+    {
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "commit": "20c8d9378bbea5868e24eec0e95d76acf3ba9afc"
+    }
+  ],
+  "path_checks": [
+    {
+      "division_id": "DIV-ERIA-CORE",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "anchor/eria-unified-b549dea",
+      "path": "ERIA_CORE.md",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ERIA-CORE",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "anchor/eria-unified-b549dea",
+      "path": "app/src/main/java/com/vanellye/eria/contracts/DataEnvelope.kt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ERIA-CORE",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "anchor/eria-unified-b549dea",
+      "path": "app/src/main/java/com/vanellye/eria/pantheon/PantheonRuntimeGate.kt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ERIA-CORE",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "anchor/eria-unified-b549dea",
+      "path": "app/src/main/java/com/vanellye/eria/RepositoryDashboardScreen.kt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-PANTHEON",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/pantheon-cpp-runtime-copy",
+      "path": "pantheon/cpp-runtime/include/pantheon/runtime.hpp",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-PANTHEON",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/pantheon-cpp-runtime-copy",
+      "path": "pantheon/cpp-runtime/include/pantheon/stride_adapter.hpp",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-PANTHEON",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/pantheon-cpp-runtime-copy",
+      "path": "pantheon/cpp-runtime/src/faculty_engine.cpp",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "canis/CANIS_SPEC.md",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "canis/INTEGRATION_API.md",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "canis/consent.py",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "canis/pets/capability_gates.py",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "gateway-go/main.go",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CANIS",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "android/src/main/java/org/olpirt/canis/NativeBridge.kt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-DIG-TOOL",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "gateway-go/dig.sh",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-DIG-TOOL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/dig-mcp-compat-recovery",
+      "path": "integrations/dig-mcp/server.mjs",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-DIG-TOOL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/dig-mcp-compat-recovery",
+      "path": "integrations/dig-mcp/legacy/dig.sh",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-DIG-TOOL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/dig-mcp-compat-recovery",
+      "path": "integrations/dig-mcp/server.test.mjs",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "QUANTUM_LAB.md",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "creature-atelier/quantum-simulator.js",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "creature-atelier/quantum_bridge.py",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "test_quantum_bridge.py",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "test_quantum_simulator.cjs",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-QUANTUM-LAB",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "creature-atelier/quantum-lab.js",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-HARDWARE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "tools/artiq_readonly_probe.py",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-HARDWARE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "tools/artiq_profile.py",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-HARDWARE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "docs/ARTIQ_HARDWARE_DISCOVERY_RUNBOOK.md",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-HARDWARE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "docs/hardware/LAB_DOORWAY.md",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CREATIVE",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "creature-atelier/index.html",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CREATIVE",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "creature-atelier/app.js",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-CREATIVE",
+      "repository": "Vanellye/Genesis38",
+      "ref": "feature/genesis38-cmake-canis-dig-gateway",
+      "path": "creature-atelier/server-hub.js",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "path": "financial/README.md",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "path": "financial/adapters/simulator-provider.ts",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "path": "financial/contracts/financial-provider.schema.json",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "path": "financial/registry/provider-registry.ts",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "path": "financial/contracts/provider.ts",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "path": "financial/contracts/types.ts",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-ASH-FINANCIAL",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "feature/eria-financial-tunnel",
+      "path": "financial-tunnel/index.ts",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-RESEARCH",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/multiomics-format-adapters",
+      "path": "elixir/lib/eria/multiomics/adapters/fastq.ex",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-RESEARCH",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/multiomics-format-adapters",
+      "path": "elixir/lib/eria/multiomics/adapters/sam.ex",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-RESEARCH",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/multiomics-format-adapters",
+      "path": "elixir/lib/eria/multiomics/adapters/vcf.ex",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-RESEARCH",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/multiomics-format-adapters",
+      "path": "elixir/lib/eria/multiomics/adapters/instrument.ex",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-RESEARCH",
+      "repository": "Vanellye/CodEXgen",
+      "ref": "eria/multiomics-format-adapters",
+      "path": "elixir/test/eria_multiomics_adapters_test.exs",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "CMakeLists.txt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "native/CMakeLists.txt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "gateway-go/main.go",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "gateway-go/dig.sh",
+      "status": "PRESENT"
+    }
+  ],
+  "path_check_count": 46,
+  "source_inventory_result": "PASS",
+  "integration_runtime_result": "NOT_RUN",
+  "security_runtime_result": "NOT_RUN",
+  "release_readiness": "NOT_AUTHORIZED",
+  "limitations": [
+    "File presence and branch resolution do not establish compilation, runtime compatibility, or end-to-end integration.",
+    "Branch references are snapshots and can move; future evidence must pin commit SHAs.",
+    "The UCDS feature branch's own tools/ucds/dig.sh is separate from the pre-existing gateway-go/dig.sh."
+  ]
+}
