@@ -47,7 +47,13 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "ERIA_CORE.md",
+        "app/src/main/java/com/vanellye/eria/contracts/DataEnvelope.kt",
+        "app/src/main/java/com/vanellye/eria/pantheon/PantheonRuntimeGate.kt",
+        "app/src/main/java/com/vanellye/eria/RepositoryDashboardScreen.kt"
+      ]
     },
     {
       "division_id": "DIV-PANTHEON",
@@ -90,7 +96,14 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "pantheon/cpp-runtime/include/pantheon/runtime.hpp",
+        "pantheon/cpp-runtime/include/pantheon/stride_adapter.hpp",
+        "pantheon/cpp-runtime/include/pantheon/faculty_engine.hpp",
+        "pantheon/cpp-runtime/src/faculty_engine.cpp",
+        "pantheon/NEW/tests/test_NEW.c"
+      ]
     },
     {
       "division_id": "DIV-OLPIRT-STRIDE",
@@ -138,7 +151,13 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "CMakeLists.txt",
+        "native/CMakeLists.txt",
+        "gateway-go/main.go",
+        "gateway-go/dig.sh"
+      ]
     },
     {
       "division_id": "DIV-CANIS",
@@ -183,7 +202,15 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "canis/CANIS_SPEC.md",
+        "canis/INTEGRATION_API.md",
+        "canis/consent.py",
+        "canis/pets/capability_gates.py",
+        "gateway-go/main.go",
+        "android/src/main/java/org/olpirt/canis/NativeBridge.kt"
+      ]
     },
     {
       "division_id": "DIV-DIG-TOOL",
@@ -231,7 +258,12 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "gateway-go/dig.sh",
+        "integrations/dig-mcp/server.mjs",
+        "integrations/dig-mcp/legacy/dig.sh"
+      ]
     },
     {
       "division_id": "DIV-QUANTUM-LAB",
@@ -275,7 +307,14 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "QUANTUM_LAB.md",
+        "creature-atelier/quantum-simulator.js",
+        "creature-atelier/quantum_bridge.py",
+        "test_quantum_bridge.py",
+        "test_quantum_simulator.cjs"
+      ]
     },
     {
       "division_id": "DIV-HARDWARE",
@@ -323,7 +362,13 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "tools/artiq_readonly_probe.py",
+        "tools/artiq_profile.py",
+        "docs/ARTIQ_HARDWARE_DISCOVERY_RUNBOOK.md",
+        "docs/hardware/LAB_DOORWAY.md"
+      ]
     },
     {
       "division_id": "DIV-CREATIVE",
@@ -371,19 +416,26 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "creature-atelier/index.html",
+        "creature-atelier/app.js",
+        "creature-atelier/quantum-lab.js",
+        "creature-atelier/server-hub.js",
+        "android-companion/"
+      ]
     },
     {
       "division_id": "DIV-ASH-FINANCIAL",
       "name": "ASH Financial Intelligence",
       "domain_profile": "EXPERIMENTAL",
-      "status": "inventory_required",
+      "status": "partial",
       "version": "1.0.0",
       "mission": "Read-only data and simulation only; no live transaction execution or secrets in source/chat.",
       "repository_refs": [
         {
           "repository": "Vanellye/CodEXgen",
-          "ref": "feature/ashes-to-angels-pheonix"
+          "ref": "feature/eria-financial-tunnel"
         }
       ],
       "interfaces": [
@@ -415,7 +467,15 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "financial/README.md",
+        "financial/adapters/simulator-provider.ts",
+        "financial/contracts/financial-provider.schema.json",
+        "financial/registry/provider-registry.ts",
+        "financial-tunnel/index.ts",
+        "financial-tunnel/sandbox/simulator.mjs"
+      ]
     },
     {
       "division_id": "DIV-RESEARCH",
@@ -428,10 +488,6 @@
         {
           "repository": "Vanellye/CodEXgen",
           "ref": "eria/multiomics-format-adapters"
-        },
-        {
-          "repository": "Vanellye/Genesis38",
-          "ref": "feature/genesis38-cmake-canis-dig-gateway"
         }
       ],
       "interfaces": [
@@ -463,7 +519,14 @@
         "G5",
         "G6"
       ],
-      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED."
+      "claims_policy": "Repository presence is not proof of runtime operation; link test evidence before VERIFIED or RELEASED.",
+      "observed_paths": [
+        "elixir/lib/eria/multiomics/adapters/fastq.ex",
+        "elixir/lib/eria/multiomics/adapters/instrument.ex",
+        "elixir/lib/eria/multiomics/adapters/sam.ex",
+        "elixir/lib/eria/multiomics/adapters/vcf.ex",
+        "elixir/test/eria_multiomics_adapters_test.exs"
+      ]
     }
   ]
 }
