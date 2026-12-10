@@ -15,7 +15,7 @@
         },
         {
           "repository": "Vanellye/CodEXgen",
-          "ref": "inventory-reference"
+          "ref": "anchor/eria-unified-b549dea"
         }
       ],
       "interfaces": [
@@ -59,7 +59,7 @@
       "repository_refs": [
         {
           "repository": "Vanellye/CodEXgen",
-          "ref": "inventory-reference"
+          "ref": "eria/pantheon-cpp-runtime-copy"
         }
       ],
       "interfaces": [
@@ -106,7 +106,7 @@
         },
         {
           "repository": "Vanellye/CodEXgen",
-          "ref": "inventory-reference"
+          "ref": "anchor/eria-unified-b549dea"
         }
       ],
       "interfaces": [
@@ -199,7 +199,7 @@
         },
         {
           "repository": "Vanellye/CodEXgen",
-          "ref": "inventory-reference"
+          "ref": "feature/dig-mcp-compat-recovery"
         }
       ],
       "interfaces": [
@@ -243,7 +243,7 @@
       "repository_refs": [
         {
           "repository": "Vanellye/Genesis38",
-          "ref": "inventory-reference"
+          "ref": "feature/genesis38-cmake-canis-dig-gateway"
         }
       ],
       "interfaces": [
@@ -291,7 +291,7 @@
         },
         {
           "repository": "Vanellye/Genesis38",
-          "ref": "inventory-reference"
+          "ref": "feature/genesis38-cmake-canis-dig-gateway"
         }
       ],
       "interfaces": [
@@ -335,7 +335,7 @@
       "repository_refs": [
         {
           "repository": "Vanellye/Genesis38",
-          "ref": "inventory-reference"
+          "ref": "feature/genesis38-cmake-canis-dig-gateway"
         },
         {
           "repository": "Vanellye/olpirt-stride-next",
@@ -383,7 +383,7 @@
       "repository_refs": [
         {
           "repository": "Vanellye/CodEXgen",
-          "ref": "inventory-reference"
+          "ref": "feature/ashes-to-angels-pheonix"
         }
       ],
       "interfaces": [
@@ -427,11 +427,11 @@
       "repository_refs": [
         {
           "repository": "Vanellye/CodEXgen",
-          "ref": "inventory-reference"
+          "ref": "eria/multiomics-format-adapters"
         },
         {
           "repository": "Vanellye/Genesis38",
-          "ref": "inventory-reference"
+          "ref": "feature/genesis38-cmake-canis-dig-gateway"
         }
       ],
       "interfaces": [
