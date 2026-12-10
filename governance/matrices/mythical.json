@@ -1,0 +1,97 @@
+{
+  "matrix_id": "UCDS-MATRIX-MYTHICAL",
+  "version": "1.0.0",
+  "domain": "MYTHICAL",
+  "components": [
+    {
+      "id": "MY-01",
+      "name": "OLPIRT",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-02",
+      "name": "Seven Seeds",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-03",
+      "name": "Seed Pit",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-04",
+      "name": "Returning Coil",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-05",
+      "name": "Skern",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-06",
+      "name": "Lux",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-07",
+      "name": "Aether",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-08",
+      "name": "Velum",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-09",
+      "name": "Pons",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-10",
+      "name": "Libertas",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-11",
+      "name": "Dependentia",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-12",
+      "name": "Faculty Engine",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-13",
+      "name": "Dimensional Ink",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-14",
+      "name": "Infinite Atelier",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    },
+    {
+      "id": "MY-15",
+      "name": "Four-dimensional topology",
+      "status": "conceptual",
+      "implementation_rule": "Define ID, purpose, hypothesis, dependencies, representation and validation before executable promotion."
+    }
+  ]
+}

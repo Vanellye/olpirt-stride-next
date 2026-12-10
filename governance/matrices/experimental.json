@@ -1,0 +1,55 @@
+{
+  "matrix_id": "UCDS-MATRIX-EXPERIMENTAL",
+  "version": "1.0.0",
+  "domain": "EXPERIMENTAL",
+  "components": [
+    {
+      "id": "XP-01",
+      "name": "Quantum-inspired computation",
+      "status": "research",
+      "evidence_rule": "Classical simulation, provider emulator and hardware evidence must be distinct."
+    },
+    {
+      "id": "XP-02",
+      "name": "Multidimensional topology",
+      "status": "research",
+      "evidence_rule": "Coordinate system, units, transforms and axis semantics must be explicit."
+    },
+    {
+      "id": "XP-03",
+      "name": "Signal analysis",
+      "status": "research",
+      "evidence_rule": "Calibrated instruments and safe test conditions; no unsupported biological-effect claims."
+    },
+    {
+      "id": "XP-04",
+      "name": "ARTIQ and hardware",
+      "status": "research",
+      "evidence_rule": "Read-only discovery first; physical writes require authorization."
+    },
+    {
+      "id": "XP-05",
+      "name": "Bioinformatics and multi-omics",
+      "status": "research",
+      "evidence_rule": "Dataset provenance, consent, method, uncertainty and reproducibility."
+    },
+    {
+      "id": "XP-06",
+      "name": "Longevity research",
+      "status": "research",
+      "evidence_rule": "Literature and computational analysis; no unsupported treatment claims."
+    },
+    {
+      "id": "XP-07",
+      "name": "Creative generation",
+      "status": "research",
+      "evidence_rule": "Rendering, persistence, export and media-format tests."
+    },
+    {
+      "id": "XP-08",
+      "name": "Agent-assisted development",
+      "status": "research",
+      "evidence_rule": "Dry-run by default; explicit approval for writes, deployment and external actions."
+    }
+  ]
+}

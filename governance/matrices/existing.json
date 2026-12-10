@@ -1,0 +1,116 @@
+{
+  "matrix_id": "UCDS-MATRIX-EXISTING",
+  "version": "1.0.0",
+  "domain": "EXISTING",
+  "components": [
+    {
+      "id": "EX-ERIA",
+      "name": "ERIA Core",
+      "status": "inventory_required",
+      "repositories": [
+        "Vanellye/olpirt-stride-next",
+        "Vanellye/CodEXgen"
+      ]
+    },
+    {
+      "id": "EX-PANTHEON",
+      "name": "PANTHEON",
+      "status": "inventory_required",
+      "repositories": [
+        "Vanellye/CodEXgen"
+      ]
+    },
+    {
+      "id": "EX-STRIDE",
+      "name": "OLPIRT / STRIDE",
+      "status": "partial",
+      "repositories": [
+        "Vanellye/olpirt-stride-next"
+      ]
+    },
+    {
+      "id": "EX-CANIS",
+      "name": "CANIS",
+      "status": "partial",
+      "repositories": [
+        "Vanellye/olpirt-stride-next"
+      ],
+      "observed_paths": [
+        "canis/CANIS_SPEC.md",
+        "canis/INTEGRATION_API.md",
+        "canis/consent.py",
+        "canis/pets/capability_gates.py",
+        "gateway-go/main.go"
+      ]
+    },
+    {
+      "id": "EX-DIG",
+      "name": "DIG.tool",
+      "status": "partial",
+      "repositories": [
+        "Vanellye/olpirt-stride-next",
+        "Vanellye/CodEXgen"
+      ],
+      "observed_paths": [
+        "gateway-go/dig.sh",
+        "integrations/dig-mcp/server.mjs"
+      ],
+      "notes": "Go verification workflow and transient dry-run MCP staging gateway."
+    },
+    {
+      "id": "EX-GENESIS38",
+      "name": "Genesis38 / Creative Atelier",
+      "status": "partial",
+      "repositories": [
+        "Vanellye/Genesis38"
+      ],
+      "observed_paths": [
+        "creature-atelier/index.html",
+        "creature-atelier/app.js",
+        "android-companion/"
+      ]
+    },
+    {
+      "id": "EX-QUANTUM",
+      "name": "Quantum Lab",
+      "status": "partial",
+      "repositories": [
+        "Vanellye/Genesis38"
+      ],
+      "observed_paths": [
+        "QUANTUM_LAB.md",
+        "creature-atelier/quantum-simulator.js",
+        "creature-atelier/quantum_bridge.py"
+      ],
+      "notes": "Simulation and provider bridge are distinct evidence classes."
+    },
+    {
+      "id": "EX-HARDWARE",
+      "name": "Hardware / ARTIQ",
+      "status": "experimental",
+      "repositories": [
+        "Vanellye/olpirt-stride-next"
+      ],
+      "observed_paths": [
+        "tools/artiq_readonly_probe.py",
+        "docs/ARTIQ_HARDWARE_DISCOVERY_RUNBOOK.md"
+      ]
+    },
+    {
+      "id": "EX-ASH",
+      "name": "ASH Financial Intelligence",
+      "status": "inventory_required",
+      "repositories": [
+        "Vanellye/CodEXgen"
+      ]
+    },
+    {
+      "id": "EX-RESEARCH",
+      "name": "Scientific Research",
+      "status": "inventory_required",
+      "repositories": [
+        "Vanellye/CodEXgen"
+      ]
+    }
+  ]
+}
