@@ -34,7 +34,9 @@ func validateRepository(root string)error{
  if e:=readJSON(filepath.Join(root,"governance/MATRIX_INVENTORY.json"),&inventory);e!=nil{return e}
  if len(inventory.Domains)!=3{return errors.New("matrix inventory must list exactly three domains")}
  expected:=map[string]string{"EXISTING":"governance/matrices/existing.json","MYTHICAL":"governance/matrices/mythical.json","EXPERIMENTAL":"governance/matrices/experimental.json"}
- for _,d:=range inventory.Domains{if expected[d.Domain]!=d.Matrix{return fmt.Errorf("invalid matrix mapping for %s",d.Domain)};var matrix map[string]any;if e:=readJSON(filepath.Join(root,d.Matrix),&matrix);e!=nil{return e};items,ok:=matrix["components"].([]any);if !ok||len(items)!=d.Count{return fmt.Errorf("%s matrix component count mismatch",d.Domain)}}
+ seenDomains:=map[string]bool{}
+ for _,d:=range inventory.Domains{if expected[d.Domain]!=d.Matrix{return fmt.Errorf("invalid matrix mapping for %s",d.Domain)};if seenDomains[d.Domain]{return fmt.Errorf("duplicate matrix domain %s",d.Domain)};seenDomains[d.Domain]=true;var matrix map[string]any;if e:=readJSON(filepath.Join(root,d.Matrix),&matrix);e!=nil{return e};if matrix["domain"]!=d.Domain{return fmt.Errorf("%s matrix domain label mismatch",d.Domain)};items,ok:=matrix["components"].([]any);if !ok||len(items)!=d.Count{return fmt.Errorf("%s matrix component count mismatch",d.Domain)}}
+ if len(seenDomains)!=3{return errors.New("matrix inventory is missing a domain")}
  for _,n:=range []string{"existing","mythical","experimental"}{var m map[string]any;if e:=readJSON(filepath.Join(root,"governance/matrices",n+".json"),&m);e!=nil{return e};if m["version"]!="1.0.0"{return fmt.Errorf("%s matrix version mismatch",n)};if _,ok:=m["components"].([]any);!ok{return fmt.Errorf("%s components must be an array",n)}}
  var dm struct{Divisions []struct{ID string `json:"division_id"`;Domain string `json:"domain_profile"`} `json:"divisions"`}
  if e:=readJSON(filepath.Join(root,"governance/DIVISION_MANIFESTS.json"),&dm);e!=nil{return e};if len(dm.Divisions)==0{return errors.New("division manifests empty")}
