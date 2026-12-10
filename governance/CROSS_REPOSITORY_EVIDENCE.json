@@ -339,9 +339,37 @@
       "ref": "eria/multiomics-format-adapters",
       "path": "elixir/test/eria_multiomics_adapters_test.exs",
       "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "CMakeLists.txt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "native/CMakeLists.txt",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "gateway-go/main.go",
+      "status": "PRESENT"
+    },
+    {
+      "division_id": "DIV-OLPIRT-STRIDE",
+      "repository": "Vanellye/olpirt-stride-next",
+      "ref": "feature/cmake-canis-foundation",
+      "path": "gateway-go/dig.sh",
+      "status": "PRESENT"
     }
   ],
-  "path_check_count": 42,
+  "path_check_count": 46,
   "source_inventory_result": "PASS",
   "integration_runtime_result": "NOT_RUN",
   "security_runtime_result": "NOT_RUN",
