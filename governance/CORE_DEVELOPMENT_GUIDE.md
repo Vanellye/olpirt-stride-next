@@ -25,15 +25,15 @@ EXISTING means repository/runtime artifacts have been located; presence is not p
 
 ### EXISTING
 - **ERIA Core:** shared runtime and platform integration; authoritative module inventory required.
-- **PANTHEON:** modular composition, dependency injection, provider abstraction and native bridges; branch inventory required.
+- **PANTHEON:** C/C++ runtime modules, provider abstractions, Kotlin runtime gate and tests are present on inspected CodEXgen branches; build and integration validation remain required.
 - **OLPIRT / STRIDE:** platform coordination, orchestration, governance and native integration artifacts.
 - **CANIS:** native C/C++ scaffold, Go gateway, Python consent/API modules, capability gates and tests. Partial implementation, not production-certified.
 - **DIG.tool:** Go/CANIS verification shell workflow and transient dry-run MCP gateway. Staging is not execution.
 - **Genesis38 / Creative:** Creature Atelier, local gateway, companion app and media/quantum-lab files; runtime tests required.
 - **Quantum Lab:** browser-local 1–8 qubit statevector simulator and optional Quantinuum Nexus bridge; simulation and provider results are distinct.
 - **Hardware / ARTIQ:** read-only discovery probes and profiles; no hardware readiness assumed.
-- **ASH:** financial adapter/sandbox artifacts require inventory and safety review.
-- **Scientific Research:** multi-omics and research branches require provenance and reproducibility review.
+- **ASH:** financial provider schema, simulator adapter, provider registry and financial-tunnel artifacts are present; no live transaction readiness is claimed.
+- **Scientific Research:** Elixir FASTQ, instrument, SAM and VCF adapters plus tests are present; dataset provenance and reproducibility review remain required.
 
 ### MYTHICAL
 OLPIRT, Seven Seeds, Seed Pit, Returning Coil, Skern, Lux, Aether, Velum, Pons, Libertas, Dependentia, Faculty Engine, Dimensional Ink, Infinite Atelier and four-dimensional knowledge topology are conceptual until mapped to concrete implementations and evidence. Each concept needs a stable ID, definition, purpose, implementation hypothesis, dependencies, representation and validation plan. Metaphor is not physical evidence.
