@@ -43,12 +43,9 @@ SettInteractionResult SettGateway::interact(
     result.companion_id = profile->id;
     result.companion_name = profile->name;
 
-    // The engine enforces provider and memory consent.
-    result.response = engine_.converse(*profile, message);
-
-    // The engine's public API does not expose provider-use telemetry.
-    // Do not claim an external provider was used.
-    result.used_external_provider = false;
+    // The engine enforces provider and memory consent and reports actual provider use.
+    result.response = engine_.converse(
+        *profile, message, &result.used_external_provider);
 
     return result;
 }
