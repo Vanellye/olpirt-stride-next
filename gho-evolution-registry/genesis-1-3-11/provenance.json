@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "record_id": "GHO-PROVENANCE-0001",
+  "status": "disputed-unresolved",
+  "policy": "Preserve both source records. Do not infer canonical authority from commit recency or branch naming. Resolve only with independently verifiable original evidence and an explicit reviewed decision.",
+  "observations": [
+    {
+      "profile_id": "gho-byte-pair-8",
+      "repository": "Vanellye/-",
+      "branch": "feature/yoro-reference-0.1",
+      "observed_branch_head": "21cfdae542f9b005d3a5c1556f642f6e5c38823f",
+      "source_file": "yoro/docs/BYTE-PROFILE.md",
+      "blob_sha": "cae41d0dcae3afc2c998e64ed897a792375a391c",
+      "introduction_commit": "5abd8c6328896b5fdb9b524f2f9fa4d21e70edda",
+      "introduction_date_utc": "2026-12-11T14:10:54Z",
+      "recorded_claim": "8-bit byte mapping: high-nibble vowel, low-nibble consonant; UTF-8 payload; Ɣơ/1: header.",
+      "authority_status": "historically-recorded-in-reference-branch; canonical authority disputed"
+    },
+    {
+      "profile_id": "gho-byte-pair-8-implementation",
+      "repository": "Vanellye/-",
+      "branch": "feature/yoro-reference-0.1",
+      "observed_branch_head": "21cfdae542f9b005d3a5c1556f642f6e5c38823f",
+      "source_file": "yoro/yoro/alphabet.py",
+      "blob_sha": "82fe08ad206f28a21fa67e68e5691a8076fc2d03",
+      "introduction_commit": "fc5ea66a5a7243ac4914f10f1d9f5b04901870b6",
+      "introduction_date_utc": "2026-12-11T14:07:42Z",
+      "recorded_claim": "16 vowels and 16 consonants; byte_to_token and token_to_byte nibble mapping.",
+      "authority_status": "implementation-present-in-reference-branch; canonical authority disputed"
+    },
+    {
+      "profile_id": "gho-bit-unit-11",
+      "repository": "Vanellye/olpirt-stride-next",
+      "branch": "feature/gho-evolution-registry",
+      "observed_branch_head": "db40afe71d264e3af0805704a23940f69a3a3d2b",
+      "source_file": "gho-evolution-registry/encoding/SPEC.md",
+      "blob_sha": "a146f5b588bd81adb9b24d71fdca6391a1b1a20b",
+      "specification_revision_commit": "01d9afad0a46a162f676200917d79b45c3b32adf",
+      "revision_date_utc": "2026-12-11T20:06:25Z",
+      "recorded_claim": "11-bit numeric primitive, unsigned range 0..2047, MSB-first, a=0 and c=1; text codebook and framing unresolved.",
+      "authority_status": "current-evolution-registry-baseline; historical conflict unresolved"
+    },
+    {
+      "profile_id": "gho-bit-unit-11-implementation",
+      "repository": "Vanellye/olpirt-stride-next",
+      "branch": "feature/gho-evolution-registry",
+      "observed_branch_head": "db40afe71d264e3af0805704a23940f69a3a3d2b",
+      "source_file": "gho-evolution-registry/encoding/bit_unit.py",
+      "blob_sha": "f541d89359d60286662611450913990938d4ec3c",
+      "introduction_commit": "2edaf86603203ba05ed1c24a033577ceac97ae23",
+      "recorded_claim": "Fixed-width 11-symbol a/c numeric primitive; not a complete text codec.",
+      "authority_status": "implementation-present-in-evolution-registry; historical conflict unresolved"
+    },
+    {
+      "profile_id": "gho-bit-unit-11-derived-fixtures",
+      "repository": "Vanellye/olpirt-stride-next",
+      "branch": "feature/gho-evolution-registry",
+      "observed_branch_head": "db40afe71d264e3af0805704a23940f69a3a3d2b",
+      "source_file": "gho-evolution-registry/encoding/fixtures/bit-unit-v0.1.json",
+      "blob_sha": "ff40282017b9fb9841ceb433ebefdb261e895622",
+      "recorded_claim": "Five derived primitive vectors; explicitly not original encoded-text golden fixtures.",
+      "authority_status": "derived-conformance-evidence-only"
+    }
+  ],
+  "unresolved": [
+    "Which encoding definition was originally intended by the author before the inspected branch histories.",
+    "Whether the 8-bit definition is a separate profile, a superseded proposal, or an incorrect historical branch artifact.",
+    "Original text-codebook assignments and payload framing for any full Ɣơ/1 text codec.",
+    "Original approved text golden fixtures."
+  ],
+  "release_rule": "No full-text compatibility claim or canonical encoding declaration until the unresolved items are resolved through provenance-backed review."
+}
