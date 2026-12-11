@@ -37,10 +37,18 @@ bool AlphaEngine::delete_companion_memory(const std::string& id) {
   return memory_->erase(id);
 }
 std::string AlphaEngine::converse(const CompanionProfile& pet,const std::string& input) {
+  return converse(pet, input, 0);
+}
+std::string AlphaEngine::converse(const CompanionProfile& pet,const std::string& input,
+                                  bool* used_external_provider) {
+  if (used_external_provider) *used_external_provider = false;
   if (input.empty()) return "I'm here when you're ready to talk.";
   std::string answer;
-  if (config_.allow_external_provider && provider_ && provider_->available())
+  if (config_.allow_external_provider && provider_ && provider_->available()) {
     answer=provider_->respond(pet,session_,input);
+    if (!answer.empty() && used_external_provider)
+      *used_external_provider = true;
+  }
   if (answer.empty())
     answer="Hello, I'm "+pet.name+". I can keep you company, explore ideas, and help with your next step. What would you like to talk about?";
   ChatMessage user_message={"user",input};
