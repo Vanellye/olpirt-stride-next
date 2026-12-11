@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.0.0",
+  "architecture": "Ɣơ Genesis 1·3·11",
+  "status": "draft-non-normative",
+  "formula": "1 = A ⊗ B; 3 streams × 11 principles = 33 responsibility cells",
+  "invariants": [
+    "The 8-bit and 11-bit definitions remain separate profiles.",
+    "No encoding authority decision is inferred from branch recency.",
+    "The shared 1 denotes governance, provenance, and validation only.",
+    "Each stream remains independently versioned."
+  ],
+  "principles": [
+    {
+      "id": "01",
+      "name": "Identity",
+      "definition": "Stable identity and scope for this stream."
+    },
+    {
+      "id": "02",
+      "name": "Provenance",
+      "definition": "Traceable origins, revisions, and evidence."
+    },
+    {
+      "id": "03",
+      "name": "Alphabet",
+      "definition": "Explicit inventory of valid symbols or lexical elements."
+    },
+    {
+      "id": "04",
+      "name": "Units",
+      "definition": "Defined representation units and boundaries."
+    },
+    {
+      "id": "05",
+      "name": "Grammar",
+      "definition": "Rules governing valid structure."
+    },
+    {
+      "id": "06",
+      "name": "Semantics",
+      "definition": "Meaning and interpretation within the stream."
+    },
+    {
+      "id": "07",
+      "name": "Transformation",
+      "definition": "Defined transformations with observable contracts."
+    },
+    {
+      "id": "08",
+      "name": "Compatibility",
+      "definition": "Versioned compatibility and migration rules."
+    },
+    {
+      "id": "09",
+      "name": "Validation",
+      "definition": "Executable checks and explicit failure behavior."
+    },
+    {
+      "id": "10",
+      "name": "Compilation",
+      "definition": "Translation or serialization responsibilities where applicable."
+    },
+    {
+      "id": "11",
+      "name": "Evolution",
+      "definition": "Controlled change, lifecycle, and versioning."
+    }
+  ],
+  "streams": [
+    {
+      "id": "Ɣơ-ENC",
+      "prefix": "ENC",
+      "name": "Encoding",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "Ɣơ-LIT",
+      "prefix": "LIT",
+      "name": "Literary",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "Ɣơ-LANG",
+      "prefix": "LANG",
+      "name": "Programming",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    }
+  ],
+  "cells": [
+    {
+      "id": "ENC-01",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "01",
+      "principle": "Identity",
+      "responsibility": "Profile identifiers and format boundaries.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-02",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "02",
+      "principle": "Provenance",
+      "responsibility": "Source revisions, fixture lineage, and evidence hashes.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-03",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "03",
+      "principle": "Alphabet",
+      "responsibility": "Vowel/consonant inventories or bit-symbol conventions.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-04",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "04",
+      "principle": "Units",
+      "responsibility": "Byte, bit, code-unit, and payload boundaries.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-05",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "05",
+      "principle": "Grammar",
+      "responsibility": "Header, token, escape, and framing rules when recovered.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-06",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "06",
+      "principle": "Semantics",
+      "responsibility": "Numeric and decoded-text interpretation.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-07",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "07",
+      "principle": "Transformation",
+      "responsibility": "Encoding, decoding, and serialization contracts.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-08",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "08",
+      "principle": "Compatibility",
+      "responsibility": "Cross-version and cross-profile behavior.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-09",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "09",
+      "principle": "Validation",
+      "responsibility": "Round-trip, malformed-input, and golden-fixture checks.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-10",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "10",
+      "principle": "Compilation",
+      "responsibility": "Conversion to and from serialized representations.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "ENC-11",
+      "stream": "Ɣơ-ENC",
+      "principle_id": "11",
+      "principle": "Evolution",
+      "responsibility": "Version changes, deprecation, and historical preservation.",
+      "scope": "Byte profiles, bit units, serialization, decoding, and compatibility."
+    },
+    {
+      "id": "LIT-01",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "01",
+      "principle": "Identity",
+      "responsibility": "Language identity and literary document scope.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-02",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "02",
+      "principle": "Provenance",
+      "responsibility": "Word, concept, and grammar proposal history.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-03",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "03",
+      "principle": "Alphabet",
+      "responsibility": "Approved orthographic inventory and lexical classes.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-04",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "04",
+      "principle": "Units",
+      "responsibility": "Morphemes, words, phrases, and discourse units.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-05",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "05",
+      "principle": "Grammar",
+      "responsibility": "Phonotactics, morphology, syntax, and discourse rules.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-06",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "06",
+      "principle": "Semantics",
+      "responsibility": "Contextual, symbolic, and compositional meaning.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-07",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "07",
+      "principle": "Transformation",
+      "responsibility": "Composition, derivation, translation, and revision.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-08",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "08",
+      "principle": "Compatibility",
+      "responsibility": "Literary-version compatibility and migration.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-09",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "09",
+      "principle": "Validation",
+      "responsibility": "Orthography, lexicon collision, and semantic-reference checks.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-10",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "10",
+      "principle": "Compilation",
+      "responsibility": "Literary composition and publication transformations.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LIT-11",
+      "stream": "Ɣơ-LIT",
+      "principle_id": "11",
+      "principle": "Evolution",
+      "responsibility": "Vocabulary lifecycle and independently versioned grammar.",
+      "scope": "Orthography, phonology, vocabulary, grammar, semantics, and composition."
+    },
+    {
+      "id": "LANG-01",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "01",
+      "principle": "Identity",
+      "responsibility": "Language, source, and runtime identity.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-02",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "02",
+      "principle": "Provenance",
+      "responsibility": "Specification, compiler, and test provenance.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-03",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "03",
+      "principle": "Alphabet",
+      "responsibility": "Lexical tokens, keywords, and identifiers.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-04",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "04",
+      "principle": "Units",
+      "responsibility": "Tokens, expressions, types, and IR units.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-05",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "05",
+      "principle": "Grammar",
+      "responsibility": "Lexer, parser, typing, and execution grammar.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-06",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "06",
+      "principle": "Semantics",
+      "responsibility": "Static and runtime meaning of program constructs.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-07",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "07",
+      "principle": "Transformation",
+      "responsibility": "Parsing, lowering, optimization, and code generation.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-08",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "08",
+      "principle": "Compatibility",
+      "responsibility": "Source, IR, ABI, and backend compatibility.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-09",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "09",
+      "principle": "Validation",
+      "responsibility": "Parser, type-checker, backend, and execution tests.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-10",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "10",
+      "principle": "Compilation",
+      "responsibility": "Compilation and linking contracts.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    },
+    {
+      "id": "LANG-11",
+      "stream": "Ɣơ-LANG",
+      "principle_id": "11",
+      "principle": "Evolution",
+      "responsibility": "Language, compiler, runtime, and ABI evolution.",
+      "scope": "Lexical rules, syntax, types, IR, compiler, runtime, and ABI."
+    }
+  ]
+}
