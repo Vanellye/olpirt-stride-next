@@ -67,6 +67,7 @@ int main() {
         gateway.interact("UNKNOWN", "hello");
 
     assert(!missing.found);
+    assert(!missing.used_external_provider);
 
     // External provider stays disabled by default.
     SettTestProvider provider;
@@ -79,8 +80,9 @@ int main() {
     assert(local.companion_id == "YARO-0001");
     assert(local.companion_name == "Yaro");
     assert(local.response.find("Hello, I'm Yaro.") == 0);
+    assert(!local.used_external_provider);
 
-    // Explicit provider consent enables provider routing.
+    // Explicit provider consent enables provider routing and accurate telemetry.
     gateway.set_provider_consent(true);
 
     SettInteractionResult external =
@@ -88,6 +90,7 @@ int main() {
 
     assert(external.found);
     assert(external.response == "Sett provider response");
+    assert(external.used_external_provider);
 
     // Memory is disabled until explicit consent.
     SettTestMemory memory;
@@ -118,6 +121,7 @@ int main() {
 
     assert(fallback.found);
     assert(fallback.response != "Sett provider response");
+    assert(!fallback.used_external_provider);
 
     return 0;
 }
