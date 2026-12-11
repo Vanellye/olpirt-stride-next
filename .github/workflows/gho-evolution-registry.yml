@@ -1,0 +1,27 @@
+name: Ɣơ Evolution Registry
+
+on:
+  push:
+    paths:
+      - "gho-evolution-registry/**"
+      - ".github/workflows/gho-evolution-registry.yml"
+  pull_request:
+    paths:
+      - "gho-evolution-registry/**"
+      - ".github/workflows/gho-evolution-registry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate registry structure and compatibility boundaries
+        run: python -m unittest discover -s gho-evolution-registry/tests -p 'test_*.py' -v
