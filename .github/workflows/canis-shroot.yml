@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - fix/canis-android-sdk-ic-contract
   pull_request:
     branches:
       - main
@@ -32,17 +33,52 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: android-actions/setup-android@v3
-      - name: Install Android NDK and Ninja
+      # setup-android defaults to installing the retired "tools" SDK package.
+      # Override packages so only supported platform-tools are installed here.
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install pinned Android NDK and Ninja
+        shell: bash
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y ninja-build
           sdkmanager --install "ndk;27.2.12479018"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
-      - name: Configure Android
+      - name: IC Android toolchain preflight and evidence
+        shell: bash
+        continue-on-error: true
         run: |
+          set -u
+          echo "IC diagnostic preflight (non-blocking); CMake configure/build are authoritative."
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          find "$ANDROID_SDK_ROOT/ndk" -maxdepth 6 -type f -name android.toolchain.cmake -print || true
+          find "$ANDROID_SDK_ROOT/ndk" -maxdepth 7 -type f -name clang -print || true
+          {
+            echo "### IC Android diagnostic preflight"
+            echo "- Source revision: $GITHUB_SHA"
+            echo "- Runner: $RUNNER_OS / $RUNNER_ARCH"
+            echo "- Target: arm64-v8a / Android API 21"
+            echo "- NDK package requested: 27.2.12479018"
+            echo "- Preflight is diagnostic; actual configure and JNI build are mandatory gates."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Configure Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          NDK_TOOLCHAIN="$(find "$ANDROID_SDK_ROOT/ndk" -maxdepth 7 -type f -path '*/build/cmake/android.toolchain.cmake' -print -quit)"
+          if [[ -z "$NDK_TOOLCHAIN" ]]; then
+            echo "Android NDK CMake toolchain not found under $ANDROID_SDK_ROOT/ndk" >&2
+            find "$ANDROID_SDK_ROOT/ndk" -maxdepth 4 -print >&2 || true
+            exit 1
+          fi
+          NDK_ROOT="${NDK_TOOLCHAIN%/build/cmake/android.toolchain.cmake}"
+          echo "Resolved NDK root: $NDK_ROOT"
+          echo "Resolved NDK revision: $(sed -n 's/^Pkg.Revision=//p' "$NDK_ROOT/source.properties")"
           cmake -S . -B build-android -G Ninja \
-            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK_TOOLCHAIN" \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-21 \
             -DSTRIDE_BUILD_ANDROID_ADAPTER=ON \
