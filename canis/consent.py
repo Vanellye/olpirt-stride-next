@@ -14,6 +14,7 @@ from typing import Any
 from canis.settings import COMPANIONS
 
 FIELDS = {"event_id", "companion_id", "category", "decision", "policy_version", "recorded_at"}
+CATEGORIES = {"memory", "external_provider", "analytics", "voice", "device_control"}
 GENESIS = "0" * 64
 
 
@@ -32,7 +33,7 @@ def validate_event(event: dict[str, Any]) -> dict[str, Any]:
         raise ConsentLedgerError("event_id is required")
     if event["companion_id"] not in COMPANIONS:
         raise ConsentLedgerError("Unknown companion identity")
-    if event["category"] not in {"memory", "analytics", "voice", "device_control"}:
+    if event["category"] not in CATEGORIES:
         raise ConsentLedgerError("Unsupported consent category")
     if event["decision"] not in {"granted", "revoked"}:
         raise ConsentLedgerError("Decision must be granted or revoked")
