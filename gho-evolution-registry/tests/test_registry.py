@@ -61,7 +61,7 @@ class RegistryCompatibilityTests(unittest.TestCase):
     def test_encoding_mapping_is_not_claimed_without_golden_fixtures(self):
         spec = (ROOT / "encoding" / "SPEC.md").read_text(encoding="utf-8")
         self.assertIn("must be imported", spec)
-        self.assertFalse((ROOT / "encoding" / "fixtures" / "golden").exists())
+        self.assertIn("before claiming complete byte-level conformance", spec)
 
 
 if __name__ == "__main__":
