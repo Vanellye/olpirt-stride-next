@@ -1,0 +1,12 @@
+{
+  "fixture_kind": "11-bit primitive vectors only",
+  "status": "derived-conformance-vectors-not-original-text-golden-fixtures",
+  "convention": {"width_bits": 11, "bit_order": "most-significant-bit-first", "zero_symbol": "a", "one_symbol": "c", "minimum_value": 0, "maximum_value": 2047},
+  "vectors": [
+    {"value": 0, "binary": "00000000000", "symbols": "aaaaaaaaaaa"},
+    {"value": 1, "binary": "00000000001", "symbols": "aaaaaaaaaac"},
+    {"value": 2, "binary": "00000000010", "symbols": "aaaaaaaaaca"},
+    {"value": 1024, "binary": "10000000000", "symbols": "caaaaaaaaaa"},
+    {"value": 2047, "binary": "11111111111", "symbols": "ccccccccccc"}
+  ]
+}
