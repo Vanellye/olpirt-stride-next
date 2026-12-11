@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vanellye.github.io/olpirt-stride-next/gho-evolution-registry/registry/vocabulary.schema.json",
+  "title": "Ɣơ Literary Vocabulary Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "stream", "kind", "status", "concept", "form_state", "introduced_in", "rationale"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^G-LIT-[0-9]{3,}$"},
+    "stream": {"const": "literary"},
+    "kind": {"const": "vocabulary"},
+    "status": {"enum": ["proposed", "experimental", "reviewed", "adopted", "historical", "deprecated", "reintroduced"]},
+    "concept": {"type": "string", "minLength": 1},
+    "headword": {"type": ["string", "null"]},
+    "form_state": {"enum": ["concept-only", "proposed-form", "reviewed-form", "adopted-form"]},
+    "pronunciation": {"type": ["string", "null"]},
+    "part_of_speech": {"type": ["string", "null"]},
+    "definition": {"type": ["string", "null"]},
+    "examples": {"type": "array", "items": {"type": "string"}},
+    "relations": {"type": "array", "items": {"type": "string"}},
+    "introduced_in": {"type": "string"},
+    "supersedes": {"type": ["string", "null"]},
+    "rationale": {"type": "string", "minLength": 1},
+    "review_notes": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"form_state": {"const": "concept-only"}}},
+      "then": {"properties": {"headword": {"type": "null"}, "pronunciation": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "adopted"}}},
+      "then": {"properties": {"form_state": {"const": "adopted-form"}, "headword": {"type": "string"}, "pronunciation": {"type": "string"}}}
+    }
+  ]
+}
