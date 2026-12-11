@@ -17,16 +17,21 @@ type Provenance struct {
 	IndependentSourceVerification      string `json:"independent_source_verification"`
 }
 
+type ScopeAssessment struct {
+	DetailedScopeDocumented bool `json:"detailed_scope_documented"`
+}
+
 type Record struct {
-	EventID             string     `json:"event_id"`
-	CompanionID         string     `json:"companion_id"`
-	Category            string     `json:"category"`
-	Decision            string     `json:"decision"`
-	PolicyVersion       string     `json:"policy_version"`
-	RecordedAt          string     `json:"recorded_at"`
-	RecordStatus        string     `json:"record_status"`
-	AuthorizationStatus string     `json:"authorization_status"`
-	Provenance          Provenance `json:"provenance"`
+	EventID             string          `json:"event_id"`
+	CompanionID         string          `json:"companion_id"`
+	Category            string          `json:"category"`
+	Decision            string          `json:"decision"`
+	PolicyVersion       string          `json:"policy_version"`
+	RecordedAt          string          `json:"recorded_at"`
+	RecordStatus        string          `json:"record_status"`
+	AuthorizationStatus string          `json:"authorization_status"`
+	Provenance          Provenance      `json:"provenance"`
+	ScopeAssessment     ScopeAssessment `json:"scope_assessment"`
 }
 
 // Validate reads JSONL records and rejects malformed, duplicate, or improperly
@@ -34,7 +39,6 @@ type Record struct {
 func Validate(r io.Reader) ([]Record, error) {
 	scanner := bufio.NewScanner(r)
 	scanner.Buffer(make([]byte, 4096), 1024*1024)
-
 	records := make([]Record, 0)
 	seen := make(map[string]struct{})
 	line := 0
@@ -45,7 +49,6 @@ func Validate(r io.Reader) ([]Record, error) {
 		if raw == "" {
 			return nil, fmt.Errorf("line %d: blank JSONL record", line)
 		}
-
 		var record Record
 		if err := json.Unmarshal([]byte(raw), &record); err != nil {
 			return nil, fmt.Errorf("line %d: invalid JSON: %w", line, err)
@@ -68,18 +71,19 @@ func Validate(r io.Reader) ([]Record, error) {
 		if _, err := time.Parse(time.RFC3339, record.RecordedAt); err != nil {
 			return nil, fmt.Errorf("line %d: recorded_at must be RFC3339: %w", line, err)
 		}
-
 		if record.RecordStatus == "historical_record_restored" &&
 			record.AuthorizationStatus == "active" {
 			return nil, fmt.Errorf("line %d: restored historical records cannot activate authorization", line)
 		}
 		if record.AuthorizationStatus == "active" {
 			p := record.Provenance
-			if !p.OriginalSerializedPayloadAvailable ||
+			if record.Decision != "granted" ||
+				!record.ScopeAssessment.DetailedScopeDocumented ||
+				!p.OriginalSerializedPayloadAvailable ||
 				!p.OriginalSignatureAvailable ||
 				p.CryptographicVerification != "verified" ||
 				p.IndependentSourceVerification != "verified" {
-				return nil, fmt.Errorf("line %d: active authorization lacks complete independent provenance", line)
+				return nil, fmt.Errorf("line %d: active authorization lacks granted decision, documented scope, or complete independent provenance", line)
 			}
 		}
 		records = append(records, record)
