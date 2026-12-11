@@ -76,6 +76,28 @@ def verify_ledger(path: str | Path) -> list[dict[str, Any]]:
     return records
 
 
+def has_active_grant(
+    path: str | Path, companion_id: str, category: str
+) -> bool:
+    """Resolve the latest verified decision for one companion and purpose.
+
+    A missing ledger or missing matching event denies access. Any malformed
+    record or broken hash chain raises ConsentLedgerError; callers must fail
+    closed rather than treating verification errors as consent.
+    """
+    if companion_id not in COMPANIONS:
+        raise ConsentLedgerError("Unknown companion identity")
+    if category not in CATEGORIES:
+        raise ConsentLedgerError("Unsupported consent category")
+    records = verify_ledger(path)
+    latest = None
+    for record in records:
+        event = record["event"]
+        if event["companion_id"] == companion_id and event["category"] == category:
+            latest = event
+    return latest is not None and latest["decision"] == "granted"
+
+
 def record_event(path: str | Path, event: dict[str, Any]) -> dict[str, Any]:
     """Append an explicit event. Identical retries are idempotent."""
     event = validate_event(event)
