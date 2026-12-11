@@ -45,6 +45,10 @@ class AlphaEngine {
   void set_memory_consent(bool approved);
   bool delete_companion_memory(const std::string& companion_id);
   std::string converse(const CompanionProfile&, const std::string& user_text);
+  // Reports whether the returned answer actually came from the external provider.
+  // The original overload remains available for source and binary compatibility.
+  std::string converse(const CompanionProfile&, const std::string& user_text,
+                       bool* used_external_provider);
   void clear_session();
  private:
   AlphaConfig config_;
