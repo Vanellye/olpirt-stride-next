@@ -1,42 +1,32 @@
 # Ɣơ Encoding Specification
 
 **Stream:** Encoding  
-**Baseline:** Ɣơ/1  
-**Status:** baseline preservation record; detailed mapping verification pending
+**Baseline:** Ɣơ/1 (also recorded as ŬŦP-1 in the draft history)  
+**Status:** partial primitive recovered; complete text mapping and framing unresolved
 
-## Purpose
+## Recovered draft facts
 
-Define the stable, reversible representation of Ɣơ data. Encoding is not the literary language and is not the programming language.
+The historical record supports an 11-bit custom encoding, not an 8-bit encoding. Each code unit is an unsigned value from 0 through 2047, written most-significant-bit first. The bit symbols are `a = 0` and `c = 1`. The visible version prefix is `Ɣơ/1:`. Lossless decoding is required.
 
-## Preserved baseline
+`bit_unit.py` implements only the 11-bit numeric primitive: one integer maps to exactly 11 `a`/`c` symbols. It does not encode arbitrary text or add the version prefix.
 
-The established draft baseline records:
+## Explicitly unresolved
 
-- UTF-8 byte transport.
-- Header notation: `Ɣơ/1:`.
-- A vowel inventory and consonant inventory as documented in the originating v0.1 specification.
-- Byte notation formed from a high-nibble vowel component and a low-nibble consonant component.
-- Strict reversible decoding.
+The complete text codebook, reserved ranges, text/control assignments, escape rules, payload framing, exact header placement, and original encoded-text golden fixtures were not recovered. Therefore full Ɣơ/1 text encoding and decoding cannot yet be claimed.
 
-The exact authoritative nibble-to-symbol table and canonical golden byte vectors must be imported from the original v0.1 source before claiming complete byte-level conformance. This registry intentionally does not invent or reconstruct missing assignments.
+The earlier high-nibble-vowel/low-nibble-consonant interpretation was an assistant-generated proposal, not the authoritative encoding; it is withdrawn. Other contradictory sample symbol-pair assignments are also non-normative. `fixtures/bit-unit-v0.1.json` contains derived test vectors for the 11-bit primitive only, not original text fixtures.
 
-## Normative preservation rule
+## Preservation rule
 
-No existing byte assignment, header interpretation, or decoding behavior may be changed in place. Any new encoding generation or extension must have a distinct version identifier, explicit mapping, migration rules, and tests proving the Ɣơ/1 fixtures still decode identically.
+Do not change the recovered 11-bit width, range, MSB-first order, or `a`/`c` bit convention in place. Any future text-codebook or framing proposal must be separately reviewed and versioned. Do not invent assignments to make compatibility tests pass.
 
-## File profile
+## Primitive tests
 
-Use explicit `og-encoded` profile metadata when a `.og` file contains encoded data. Extension alone is insufficient to identify the profile.
+Run `python3 -m unittest discover -s gho-evolution-registry/tests -p 'test_*.py' -v`.
 
-## Required conformance tests
-
-1. Decode every authoritative Ɣơ/1 golden fixture.
-2. Re-encode decoded content and compare bytes exactly.
-3. Reject malformed and incomplete sequences deterministically.
-4. Verify UTF-8 handling and header validation.
-5. Run legacy fixtures against every proposed decoder release.
+The bit-unit suite exhaustively tests all 2048 values, fixed-width output, MSB-first orientation, known primitive vectors, and malformed-input rejection. This is primitive conformance, not full text-codec compatibility.
 
 ## Version history
 
-- **Ɣơ/1** — established draft baseline; retained without reinterpretation.
-- **Registry 0.1.0** — documents invariants; exact mapping fixtures remain a prerequisite for full automated conformance.
+- **Ɣơ/1 / ŬŦP-1 draft:** 11-bit primitive convention recovered; text codebook and payload serialization remain unresolved.
+- **Registry 0.1.1:** adds a tested primitive codec and withdraws the unsupported nibble-pair interpretation.
