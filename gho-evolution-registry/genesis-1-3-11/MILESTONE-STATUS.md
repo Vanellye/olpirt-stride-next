@@ -6,20 +6,24 @@
 
 | Milestone | Deliverable | State | Evidence / remaining gate |
 |---|---|---|---|
-| M1 | Genesis 1·3·11 architecture | Draft delivered | `genesis-1-3-11/SPEC.md` |
-| M2 | 8-bit historical reference profile | Implemented in isolation | `encoding/profiles/byte_pair_8.py`; 256-value and vector tests added |
-| M3 | 11-bit primitive preservation | Preserved | Existing primitive and exhaustive 2,048-value test left unchanged |
-| M4 | Provenance record | Recorded, authority unresolved | `genesis-1-3-11/provenance.json`; source hashes and branch history captured |
-| M5 | Cross-profile isolation | Implemented in test suite | Explicit profile selector and cross-profile rejection tests added |
-| M6 | Literary specification readiness | Plan delivered | `literary/CONFORMANCE-PLAN.md`; phonotactics, normalization, grammar, and adopted lexicon remain unratified |
-| M7 | Programming specification readiness | Reconciliation delivered | `programming/BOOTSTRAP-RECONCILIATION.md`; compiler/IR/ABI/backend conformance still required |
-| M8 | CI recovery | Blocked | Prior run 48865384281 failed; GitHub exposed no job logs or steps. No workflow run was observed for this new branch's latest commit. |
-| M9 | Integrated release gate | Blocked | Original text fixtures, codebook, framing, encoding authority decision, and passing CI evidence remain missing |
+| M1 | Genesis 1·3·11 foundation | Draft delivered | `genesis-1-3-11/SPEC.md` |
+| M2 | Three independent specification streams | Preserved and indexed | Ɣơ-ENC, Ɣơ-LIT, and Ɣơ-LANG remain separately versioned |
+| M3 | 33-cell architecture | Delivered | `genesis-1-3-11/architecture-33.json`; 33 unique responsibility cells |
+| M4 | Primitive conformance | Test coverage added/preserved | 8-bit reference profile: 256 values and published vectors; 11-bit primitive's existing exhaustive 2,048-value test preserved |
+| M5 | Explicit profile isolation | Implemented | `encoding/profile_selection.py` and cross-profile rejection tests |
+| M6 | Historical text fixture recovery | Blocked | Original approved text codebook, payload framing, and text golden fixtures not recovered |
+| M7 | CI recovery | Blocked | Prior run 48865384281 failed; GitHub exposed no job logs or steps. No workflow run was observed for this branch's latest commit. |
+| M8 | Provenance verification | Recorded; authority unresolved | `genesis-1-3-11/provenance.json`; source histories and blob hashes recorded, canonical authority not inferred |
+| M9 | Cross-profile compatibility | Tests implemented; CI pending | 8-bit/11-bit decoders reject each other's primitive tokens; explicit profile selection required |
+| M10 | Literary specification | Conformance plan delivered | `literary/CONFORMANCE-PLAN.md`; phonotactics, normalization, grammar, and adopted lexicon remain unratified |
+| M11 | Programming specification | Bootstrap reconciliation delivered | `programming/BOOTSTRAP-RECONCILIATION.md`; compiler/IR/ABI/backend conformance still required |
+| M12 | Integrated release gate | Blocked | Historical authority conflict, missing text fixtures, unresolved CI, and incomplete language conformance remain |
 
 ## Validation performed during this milestone wave
 
 - Inspected current branch source files and blob hashes.
 - Added local isolated checks for all 256 byte values, eight published byte vectors, explicit profile selection, and the 33-cell matrix. These checks passed in the local validation environment.
+- Independently checked all 2,048 values of the existing 11-bit primitive; round-trip checks passed.
 - Preserved the existing 11-bit implementation and fixture files without modification.
 - GitHub Actions workflow is marked active, but a passing run for this branch has not been observed.
 - Full repository unittest suite and CI result are not claimed as passing.
