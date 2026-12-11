@@ -1,0 +1,72 @@
+name: CANIS Consent Ledger Integrity
+
+on:
+  push:
+    branches:
+      - feature/canis-consent-ledger-restoration
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'canis/settings/consent-ledger.jsonl'
+      - 'gateway-go/consentledger/**'
+      - '.github/workflows/canis-consent-ledger.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  consent-ledger:
+    name: Validate ledger and append-only history
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - name: Validate JSONL records and fail-closed authorization
+        working-directory: gateway-go
+        run: go test ./consentledger
+      - name: Verify prior ledger bytes remain an unchanged prefix
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          LEDGER="canis/settings/consent-ledger.jsonl"
+          BASE="$RUNNER_TEMP/consent-ledger-base.jsonl"
+          HEAD="$RUNNER_TEMP/consent-ledger-head.jsonl"
+          PREFIX="$RUNNER_TEMP/consent-ledger-prefix.jsonl"
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            REV="$BASE_SHA"
+          else
+            REV="$BEFORE_SHA"
+          fi
+
+          if [[ -n "$REV" ]] && [[ "$REV" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "$REV:$LEDGER" 2>/dev/null; then
+            git show "$REV:$LEDGER" > "$BASE"
+          else
+            : > "$BASE"
+          fi
+          git show "$HEAD_SHA:$LEDGER" > "$HEAD"
+
+          base_lines="$(wc -l < "$BASE" | tr -d ' ')"
+          head_lines="$(wc -l < "$HEAD" | tr -d ' ')"
+          if (( head_lines < base_lines )); then
+            echo "Append-only violation: ledger line count decreased." >&2
+            exit 1
+          fi
+          if (( base_lines > 0 )); then
+            head -n "$base_lines" "$HEAD" > "$PREFIX"
+            if ! cmp -s "$BASE" "$PREFIX"; then
+              echo "Append-only violation: an existing ledger line was changed or removed." >&2
+              exit 1
+            fi
+          fi
+          echo "Append-only prefix check passed: $base_lines prior lines preserved; $((head_lines - base_lines)) appended."
