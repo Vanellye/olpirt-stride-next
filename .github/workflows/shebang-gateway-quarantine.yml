@@ -1,0 +1,29 @@
+name: Gateway Shebang Quarantine
+
+on:
+  push:
+    branches: [audit/shebang-gateway-go-dig-quarantine-20261216]
+  pull_request:
+    paths:
+      - 'gateway-go/dig.sh'
+      - 'docs/SHEBANG-QUARANTINE-GATEWAY-GO.md'
+      - '.github/workflows/shebang-gateway-quarantine.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-inert-stub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax without executing
+        run: sh -n gateway-go/dig.sh
+      - name: Require quarantine marker
+        run: grep -q 'QUARANTINED' gateway-go/dig.sh
+      - name: Reject network and launch commands
+        run: |
+          if grep -Eiq '(curl|wget|go test|go build|canis-sett-gateway|docker compose|127\.0\.0\.1:8080)' gateway-go/dig.sh; then
+            echo 'Unexpected executable/network operation in quarantined script'
+            exit 1
+          fi
