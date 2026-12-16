@@ -12,6 +12,7 @@ This directory publishes a careful, versioned view of the Ɣơ language and its 
 - [PONS and VOID SHIELD guard profile](guard-profile-v0.1.md)
 - [Knowledge exchange and provenance profile](knowledge-exchange-v0.1.md)
 - [External standards cross-reference](standards-crosswalk-v0.1.md)
+- [Integration adoption matrix](integration-adoption-matrix-v0.1.md)
 
 ## Publication and integrity rules
 
