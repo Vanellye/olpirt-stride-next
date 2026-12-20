@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - feature/anti-bugging-gateway-20261219
   pull_request:
     branches:
       - main
+      - feature/mosaic-olpirt-foundation-20261215
   workflow_dispatch:
 
 permissions:
@@ -27,12 +29,29 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+  gateway-go-tests:
+    name: Gateway Go and native bridge regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: gateway-go/go.mod
+      - name: Run gateway and native bridge tests
+        working-directory: gateway-go
+        env:
+          CGO_ENABLED: '1'
+        run: go test ./... -race -count=1
+
   android-ndk:
     name: Android NDK arm64-v8a
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Install Android NDK and Ninja
         run: |
           sudo apt-get update
