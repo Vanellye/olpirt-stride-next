@@ -18,6 +18,8 @@ import (
 	"unsafe"
 )
 
+var ErrCompanionNotFound = errors.New("companion not found")
+
 type Companion struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
@@ -28,12 +30,7 @@ type Companion struct {
 
 func readField(index int, field int) (string, error) {
 	buffer := make([]byte, 2048)
-	result := C.canis_native_companion_field(
-		C.int(index),
-		C.int(field),
-		(*C.char)(unsafe.Pointer(&buffer[0])),
-		C.int(len(buffer)),
-	)
+	result := C.canis_native_companion_field(C.int(index), C.int(field), (*C.char)(unsafe.Pointer(&buffer[0])), C.int(len(buffer)))
 	if result != 1 {
 		return "", errors.New("native companion field unavailable")
 	}
@@ -45,19 +42,10 @@ func ListCompanions() ([]Companion, error) {
 	if count < 0 || count > 10000 {
 		return nil, errors.New("invalid native companion count")
 	}
-
 	companions := make([]Companion, 0, count)
-
 	for i := 0; i < count; i++ {
 		var item Companion
-		fields := []*string{
-			&item.ID,
-			&item.Name,
-			&item.Archetype,
-			&item.Home,
-			&item.Personality,
-		}
-
+		fields := []*string{&item.ID, &item.Name, &item.Archetype, &item.Home, &item.Personality}
 		for field := range fields {
 			value, err := readField(i, field)
 			if err != nil {
@@ -65,10 +53,8 @@ func ListCompanions() ([]Companion, error) {
 			}
 			*fields[field] = value
 		}
-
 		companions = append(companions, item)
 	}
-
 	return companions, nil
 }
 
@@ -77,37 +63,25 @@ func Interact(id string, message string) (string, error) {
 	cMessage := C.CString(message)
 	defer C.free(unsafe.Pointer(cID))
 	defer C.free(unsafe.Pointer(cMessage))
-
 	buffer := make([]byte, 8192)
-	result := C.canis_native_interact(
-		cID,
-		cMessage,
-		(*C.char)(unsafe.Pointer(&buffer[0])),
-		C.int(len(buffer)),
-	)
-
+	result := C.canis_native_interact(cID, cMessage, (*C.char)(unsafe.Pointer(&buffer[0])), C.int(len(buffer)))
 	if result == -1 {
-		return "", errors.New("companion not found")
+		return "", ErrCompanionNotFound
 	}
 	if result != 1 {
 		return "", errors.New("native interaction failed or response exceeded buffer")
 	}
-
 	return C.GoString((*C.char)(unsafe.Pointer(&buffer[0]))), nil
 }
 
 func SetProviderConsent(approved bool) {
 	value := C.int(0)
-	if approved {
-		value = 1
-	}
+	if approved { value = 1 }
 	C.canis_native_set_provider_consent(value)
 }
 
 func SetMemoryConsent(approved bool) {
 	value := C.int(0)
-	if approved {
-		value = 1
-	}
+	if approved { value = 1 }
 	C.canis_native_set_memory_consent(value)
 }
