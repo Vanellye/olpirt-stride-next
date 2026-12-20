@@ -1,10 +1,12 @@
 package main
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"io"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"strings"
@@ -25,7 +27,9 @@ func writeJSON(w http.ResponseWriter, status int, value interface{}) {
 
 func (g *Gateway) authorize(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if g.token == "" || r.Header.Get("Authorization") != "Bearer "+g.token {
+		expected := "Bearer " + g.token
+		provided := r.Header.Get("Authorization")
+		if g.token == "" || subtle.ConstantTimeCompare([]byte(provided), []byte(expected)) != 1 {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 			return
 		}
@@ -45,10 +49,7 @@ func methodOnly(method string, next http.HandlerFunc) http.HandlerFunc {
 }
 
 func (g *Gateway) health(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]string{
-		"status": "ok",
-		"engine": "CANIS Alpha",
-	})
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "engine": "CANIS Alpha"})
 }
 
 func (g *Gateway) companions(w http.ResponseWriter, r *http.Request) {
@@ -104,7 +105,8 @@ func (g *Gateway) interact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if contentType := r.Header.Get("Content-Type"); !strings.HasPrefix(strings.ToLower(contentType), "application/json") {
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || mediaType != "application/json" {
 		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "content type must be application/json"})
 		return
 	}
@@ -140,11 +142,7 @@ func (g *Gateway) interact(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "native interaction failed"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{
-		"companion_id": id,
-		"response": response,
-		"engine": "CANIS Alpha",
-	})
+	writeJSON(w, http.StatusOK, map[string]string{"companion_id": id, "response": response, "engine": "CANIS Alpha"})
 }
 
 func (g *Gateway) handler() http.Handler {
@@ -166,7 +164,6 @@ func main() {
 	if token == "" {
 		log.Fatal("CANIS_GATEWAY_TOKEN must be configured")
 	}
-
 	server := &http.Server{
 		Addr:              ":8080",
 		Handler:           (&Gateway{token: token}).handler(),
