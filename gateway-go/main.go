@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -24,11 +25,19 @@ func writeJSON(w http.ResponseWriter, status int, value interface{}) {
 
 func (g *Gateway) authorize(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if g.token == "" ||
-			r.Header.Get("Authorization") != "Bearer "+g.token {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{
-				"error": "unauthorized",
-			})
+		if g.token == "" || r.Header.Get("Authorization") != "Bearer "+g.token {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+			return
+		}
+		next(w, r)
+	}
+}
+
+func methodOnly(method string, next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != method {
+			w.Header().Set("Allow", method)
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
 			return
 		}
 		next(w, r)
@@ -36,10 +45,6 @@ func (g *Gateway) authorize(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func (g *Gateway) health(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
 	writeJSON(w, http.StatusOK, map[string]string{
 		"status": "ok",
 		"engine": "CANIS Alpha",
@@ -47,63 +52,60 @@ func (g *Gateway) health(w http.ResponseWriter, r *http.Request) {
 }
 
 func (g *Gateway) companions(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
 	items, err := native.ListCompanions()
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{
-			"error": err.Error(),
-		})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "companion registry unavailable"})
 		return
 	}
-
 	writeJSON(w, http.StatusOK, items)
 }
 
-func (g *Gateway) companion(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
+func companionID(path string) (string, bool) {
+	const prefix = "/v1/companions/"
+	if !strings.HasPrefix(path, prefix) {
+		return "", false
 	}
+	id := strings.TrimPrefix(path, prefix)
+	if id == "" || strings.Contains(id, "/") || strings.ContainsAny(id, "\\?#") {
+		return "", false
+	}
+	return id, true
+}
 
-	id := strings.TrimPrefix(r.URL.Path, "/v1/companions/")
-	if id == "" || strings.Contains(id, "/") {
+func (g *Gateway) companion(w http.ResponseWriter, r *http.Request) {
+	id, ok := companionID(r.URL.Path)
+	if !ok {
 		http.NotFound(w, r)
 		return
 	}
-
 	items, err := native.ListCompanions()
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{
-			"error": err.Error(),
-		})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "companion registry unavailable"})
 		return
 	}
-
 	for _, item := range items {
 		if item.ID == id {
 			writeJSON(w, http.StatusOK, item)
 			return
 		}
 	}
-
 	http.NotFound(w, r)
 }
 
 func (g *Gateway) interact(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	const suffix = "/interact"
+	if !strings.HasSuffix(r.URL.Path, suffix) {
+		http.NotFound(w, r)
+		return
+	}
+	id, ok := companionID(strings.TrimSuffix(r.URL.Path, suffix))
+	if !ok {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid companion ID"})
 		return
 	}
 
-	id := strings.TrimPrefix(r.URL.Path, "/v1/companions/")
-	id = strings.TrimSuffix(id, "/interact")
-
-	if id == "" || strings.Contains(id, "/") {
-		http.Error(w, "invalid companion ID", http.StatusBadRequest)
+	if contentType := r.Header.Get("Content-Type"); !strings.HasPrefix(strings.ToLower(contentType), "application/json") {
+		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "content type must be application/json"})
 		return
 	}
 
@@ -113,38 +115,50 @@ func (g *Gateway) interact(w http.ResponseWriter, r *http.Request) {
 	var request struct {
 		Message string `json:"message"`
 	}
-
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
-
 	if err := decoder.Decode(&request); err != nil {
-		http.Error(w, "invalid JSON request", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON request"})
 		return
 	}
-
+	var extra interface{}
+	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "request must contain exactly one JSON value"})
+		return
+	}
 	if strings.TrimSpace(request.Message) == "" {
-		http.Error(w, "message required", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "message required"})
 		return
 	}
 
 	response, err := native.Interact(id, request.Message)
 	if err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, errors.New("companion not found")) {
-			status = http.StatusNotFound
+		if errors.Is(err, native.ErrCompanionNotFound) {
+			http.NotFound(w, r)
+			return
 		}
-		if err.Error() == "companion not found" {
-			status = http.StatusNotFound
-		}
-		writeJSON(w, status, map[string]string{"error": err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "native interaction failed"})
 		return
 	}
-
 	writeJSON(w, http.StatusOK, map[string]string{
 		"companion_id": id,
-		"response":     response,
-		"engine":       "CANIS Alpha",
+		"response": response,
+		"engine": "CANIS Alpha",
 	})
+}
+
+func (g *Gateway) handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/health", methodOnly(http.MethodGet, g.health))
+	mux.HandleFunc("/v1/companions", g.authorize(methodOnly(http.MethodGet, g.companions)))
+	mux.HandleFunc("/v1/companions/", g.authorize(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/interact") {
+			methodOnly(http.MethodPost, g.interact)(w, r)
+			return
+		}
+		methodOnly(http.MethodGet, g.companion)(w, r)
+	}))
+	return mux
 }
 
 func main() {
@@ -153,28 +167,14 @@ func main() {
 		log.Fatal("CANIS_GATEWAY_TOKEN must be configured")
 	}
 
-	g := &Gateway{token: token}
-	mux := http.NewServeMux()
-
-	mux.HandleFunc("/health", g.health)
-	mux.HandleFunc("/v1/companions", g.authorize(g.companions))
-	mux.HandleFunc("/v1/companions/", g.authorize(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasSuffix(r.URL.Path, "/interact") {
-			g.interact(w, r)
-			return
-		}
-		g.companion(w, r)
-	}))
-
 	server := &http.Server{
 		Addr:              ":8080",
-		Handler:           mux,
+		Handler:           (&Gateway{token: token}).handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-
 	log.Println("CANIS Sett Gateway listening on :8080")
 	log.Fatal(server.ListenAndServe())
 }
