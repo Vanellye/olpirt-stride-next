@@ -1,5 +1,6 @@
 package app.buddy.assistant.canis;
 
+import android.content.Context;
 import java.io.File;
 
 /** Narrow JNI facade for the existing C++ EncryptedMemoryStore. */
@@ -10,12 +11,15 @@ public final class CanisNativeMemory {
 
     private long handle;
 
-    public synchronized void open(File privateDirectory,
-                                  CanisKeystoreAeadProvider keys,
+    /** Always places the journal under this app's private files directory. */
+    public synchronized void open(Context context, CanisKeystoreAeadProvider keys,
                                   CanisMemoryConsentStore consent) {
         if (handle != 0) throw new IllegalStateException("CANIS memory already open");
-        if (privateDirectory == null || keys == null || consent == null)
-            throw new IllegalArgumentException("private directory, Keystore and consent are required");
+        if (context == null || keys == null || consent == null)
+            throw new IllegalArgumentException("context, Keystore and consent are required");
+        File privateDirectory = context.getApplicationContext().getFilesDir();
+        if (privateDirectory == null || !privateDirectory.isDirectory() || !privateDirectory.canWrite())
+            throw new IllegalStateException("Buddy private files directory is unavailable");
         File journal = new File(privateDirectory, "canis-memory-v1.journal");
         handle = nativeCreateStore(journal.getAbsolutePath(), keys, consent);
         if (handle == 0) throw new IllegalStateException("Unable to initialize CANIS memory store");
