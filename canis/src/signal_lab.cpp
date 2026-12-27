@@ -1,7 +1,6 @@
 #include "canis/signal_lab.h"
 #include <algorithm>
 #include <cmath>
-#include <limits>
 namespace canis { namespace signal {
 Features analyze(const std::vector<double>& x, double rate) {
   Features f = {0.0, 0.0, 0.0, 0, false};
