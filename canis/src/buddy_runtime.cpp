@@ -15,9 +15,15 @@ bool TeamCoordinator::begin(const std::string& id,const std::string& task){
 bool TeamCoordinator::record_report(const std::string& id,const std::string& member,const std::string& report){
  std::map<std::string,Run>::iterator r=runs_.find(id);if(r==runs_.end()||member.empty()||report.empty())return false;
  bool known=false;for(std::vector<Agent>::const_iterator i=r->second.team.members.begin();i!=r->second.team.members.end();++i)if(i->member_id==member)known=true;
- if(!known)return false;r->second.reports[member]=report;return true;
+ if(!known)return false;r->second.reports[member].push_back(report);return true;
 }
-std::string TeamCoordinator::report_digest(const Run& r){std::ostringstream o;for(std::map<std::string,std::string>::const_iterator i=r.reports.begin();i!=r.reports.end();++i)o<<"\n--- Report from "<<i->first<<" ---\n"<<i->second<<"\n";return o.str();}
+std::string TeamCoordinator::report_digest(const Run& r){
+ std::ostringstream o;
+ for(std::map<std::string,std::vector<std::string> >::const_iterator i=r.reports.begin();i!=r.reports.end();++i)
+  for(std::size_t n=0;n<i->second.size();++n)
+   o<<"\n--- Report "<<(n+1)<<" from "<<i->first<<" ---\n"<<i->second[n]<<"\n";
+ return o.str();
+}
 bool TeamCoordinator::challenge_peers(const std::string& id){
  std::map<std::string,Run>::iterator r=runs_.find(id);if(!port_||r==runs_.end()||r->second.reports.empty()||r->second.round>=max_rounds_)return false;
  ++r->second.round;r->second.stage=STAGE_CHALLENGE;const std::string all=report_digest(r->second);bool sent=false;
