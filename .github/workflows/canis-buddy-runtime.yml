@@ -31,9 +31,9 @@ jobs:
       - name: Accept Android SDK licenses
         run: |
           set +o pipefail
-          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
       - name: Install NDK and platform
-        run: "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-35"
+        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-35"
       - name: Configure Android arm64 build
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
