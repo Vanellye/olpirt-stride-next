@@ -1,0 +1,27 @@
+name: CANIS Smoke Validation
+
+on:
+  push:
+    branches:
+      - codex/canis-buddy-runtime-memory-20261226
+  pull_request:
+    branches:
+      - feature/cmake-canis-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: Host CMake and CTest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON -DCANIS_BUILD_EXECUTIVE=ON
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
