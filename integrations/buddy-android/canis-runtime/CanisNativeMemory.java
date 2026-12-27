@@ -6,7 +6,7 @@ import java.io.File;
 /** Narrow JNI facade for the existing C++ EncryptedMemoryStore. */
 public final class CanisNativeMemory {
     static {
-        System.loadLibrary("canis_core");
+        System.loadLibrary("canis_jni");
     }
 
     private long handle;
