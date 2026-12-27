@@ -6,6 +6,9 @@ add_library(canis_core STATIC
   src/buddy_runtime.cpp
   src/durable_memory.cpp
 )
+if(ANDROID)
+  target_sources(canis_core PRIVATE src/jni_memory_bridge.cpp)
+endif()
 target_include_directories(canis_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(canis_core PUBLIC cxx_std_11)
 target_link_libraries(canis_core PUBLIC stride_core)
