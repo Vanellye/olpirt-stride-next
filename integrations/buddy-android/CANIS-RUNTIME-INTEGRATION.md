@@ -97,3 +97,14 @@ Files under `integrations/buddy-android/canis-runtime/`:
 These files are a transplantable integration scaffold, not yet integrated into Buddy's upstream source tree. They have not yet been verified on the user's phone. Android Keystore can be hardware-backed on supported devices, but this implementation does not assume or claim StrongBox/TEE backing without querying and recording the device's actual security level.
 
 The GitHub Actions workflow now has an Android arm64 NDK and Java compilation job. Its result is pending at the time this document was updated. A successful CI build will not substitute for device tests of key persistence, AEAD tamper rejection, app restart, consent revocation, or Buddy runtime behavior.
+
+### Device-side test harness
+
+`CanisKeystoreAeadProviderSelfTest.run()` checks:
+- a fresh provider instance can decrypt ciphertext made by the earlier provider instance (Keystore key persistence across provider recreation);
+- repeated encryption yields distinct GCM nonces;
+- wrong AAD and modified ciphertext are rejected;
+- a different scope cannot decrypt the record;
+- deleting a scope key makes its prior ciphertext unreadable.
+
+This class is compiled by CI but is not an Android instrumentation test runner. It must be invoked on a disposable test scope on a physical device before claiming device verification. App-process death/restart, Android backup/restore, device reboot, and actual Keystore hardware security level still require separate device tests.
