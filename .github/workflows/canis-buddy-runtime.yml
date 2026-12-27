@@ -1,0 +1,22 @@
+name: CANIS Buddy Runtime Validation
+on:
+  push:
+    branches:
+      - codex/canis-buddy-runtime-memory-20261226
+  pull_request:
+    branches:
+      - feature/cmake-canis-foundation
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-cmake-ctest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON -DCANIS_BUILD_EXECUTIVE=ON
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: CTest
+        run: ctest --test-dir build --output-on-failure
