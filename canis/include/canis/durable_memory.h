@@ -1,6 +1,7 @@
 #ifndef CANIS_DURABLE_MEMORY_H
 #define CANIS_DURABLE_MEMORY_H
 #include <string>
+#include <mutex>
 #include <vector>
 namespace canis { namespace memory {
 struct Record { std::string scope,conversation_id,actor,payload; unsigned long long sequence; };
@@ -25,7 +26,7 @@ class EncryptedMemoryStore {
  bool read_scope(const std::string& scope,std::vector<Record>* out);
  bool erase_scope(const std::string& scope);
  private:
- JournalBackend* journal_; AeadKeyProvider* keys_; const ConsentProvider* consent_;
+ JournalBackend* journal_; AeadKeyProvider* keys_; const ConsentProvider* consent_; std::mutex mutex_;
  bool decode_frame(const Bytes& frame,Record* record,Bytes* aad);
  bool encode_record(const Record& record,Bytes* plaintext);
 };
