@@ -25,7 +25,7 @@ class TeamCoordinator {
   bool synthesize_for_leader(const std::string& conversation_id);
   void clear(const std::string& conversation_id);
  private:
-  struct Run { Team team; std::string task; unsigned int round; Stage stage; std::map<std::string,std::string> reports; Run():round(0),stage(STAGE_PROPOSE){} };
+  struct Run { Team team; std::string task; unsigned int round; Stage stage; std::map<std::string,std::vector<std::string> > reports; Run():round(0),stage(STAGE_PROPOSE){} };
   TeamPort* port_; unsigned int max_rounds_; std::map<std::string,Run> runs_;
   static std::string report_digest(const Run& run);
 };
