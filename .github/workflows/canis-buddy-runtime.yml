@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   host-cmake-ctest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Configure
@@ -22,14 +22,16 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
   android-arm64-jni:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
+        run: |
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
       - name: Install NDK and platform
         run: "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-35"
       - name: Configure Android arm64 build
