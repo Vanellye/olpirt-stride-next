@@ -4,10 +4,14 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - codex/canis-offline-ai-core-oblation
   pull_request:
     branches:
       - main
+      - feature/cmake-canis-foundation
   workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'
 
 permissions:
   contents: read
@@ -71,6 +75,21 @@ jobs:
             -DCANIS_BUILD_EXECUTIVE=OFF
       - name: Build JNI libraries and NPC contract fixture
         run: cmake --build build-android --parallel 2
+
+  host-sanitizers:
+    name: Host offline-core ASan and UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure sanitizer build
+        run: cmake -S . -B build-sanitized -DCMAKE_BUILD_TYPE=Debug -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON -DCANIS_BUILD_EXECUTIVE=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: Build sanitizer targets
+        run: cmake --build build-sanitized --parallel 2
+      - name: Run sanitizer tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-sanitized --output-on-failure
 
   ios-simulator:
     name: iOS Simulator arm64
