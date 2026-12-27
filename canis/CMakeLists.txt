@@ -7,7 +7,10 @@ add_library(canis_core STATIC
   src/durable_memory.cpp
 )
 if(ANDROID)
-  target_sources(canis_core PRIVATE src/jni_memory_bridge.cpp)
+  set_target_properties(canis_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  add_library(canis_jni SHARED src/jni_memory_bridge.cpp)
+  target_compile_features(canis_jni PRIVATE cxx_std_11)
+  target_link_libraries(canis_jni PRIVATE canis_core)
 endif()
 target_include_directories(canis_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(canis_core PUBLIC cxx_std_11)
