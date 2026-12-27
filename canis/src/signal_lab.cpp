@@ -1,4 +1,5 @@
 #include "canis/signal_lab.h"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 namespace canis { namespace signal {
