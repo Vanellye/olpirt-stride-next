@@ -20,3 +20,34 @@ jobs:
         run: cmake --build build --parallel 2
       - name: CTest
         run: ctest --test-dir build --output-on-failure
+
+  android-arm64-jni:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Android SDK and NDK
+        uses: android-actions/setup-android@v3
+      - name: Install NDK and platform
+        run: sdkmanager "ndk;27.2.12479018" "platforms;android-35"
+      - name: Configure Android arm64 build
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+        run: >
+          cmake -S . -B build-android
+          -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
+          -DANDROID_ABI=arm64-v8a
+          -DANDROID_PLATFORM=26
+          -DSTRIDE_BUILD_TESTS=OFF
+          -DCANIS_BUILD_TESTS=OFF
+          -DCANIS_BUILD_EXECUTIVE=OFF
+          -DCMAKE_BUILD_TYPE=Release
+      - name: Build Android JNI library
+        run: cmake --build build-android --parallel 2
+      - name: Compile Buddy Java Keystore and JNI facade
+        run: >
+          javac -source 8 -target 8
+          -cp "$ANDROID_HOME/platforms/android-35/android.jar"
+          -d /tmp/canis-java
+          integrations/buddy-android/canis-runtime/CanisKeystoreAeadProvider.java
+          integrations/buddy-android/canis-runtime/CanisMemoryConsentStore.java
+          integrations/buddy-android/canis-runtime/CanisNativeMemory.java
