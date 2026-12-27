@@ -1,0 +1,8 @@
+#include "canis/durable_memory.h"
+#include <cassert>
+#include <map>
+using namespace canis::memory;
+class FakeJournal:public JournalBackend{public:std::vector<Bytes>frames;bool read_all(std::vector<Bytes>*o){*o=frames;return true;}bool append(const Bytes&b){frames.push_back(b);return true;}bool replace_all(const std::vector<Bytes>&b){frames=b;return true;}};
+class FakeKeys:public AeadKeyProvider{public:std::map<std::string,bool>dead;bool seal(const std::string&s,const Bytes&p,const Bytes&a,Bytes*o){if(dead[s])return false;o->assign(a.begin(),a.end());o->insert(o->end(),p.begin(),p.end());return true;}bool open(const std::string&s,const Bytes&c,const Bytes&a,Bytes*o){if(dead[s]||c.size()<a.size())return false;for(std::size_t i=0;i<a.size();++i)if(c[i]!=a[i])return false;o->assign(c.begin()+a.size(),c.end());return true;}bool destroy_scope_key(const std::string&s){dead[s]=true;return true;}};
+class FakeConsent:public ConsentProvider{public:std::map<std::string,bool>allow;bool granted(const std::string&s)const{std::map<std::string,bool>::const_iterator i=allow.find(s);return i!=allow.end()&&i->second;}};
+int main(){FakeJournal j;FakeKeys k;FakeConsent c;EncryptedMemoryStore m(&j,&k,&c);assert(!m.append("user-A","chat","agent","secret"));c.allow["user-A"]=true;assert(m.append("user-A","chat","agent","remembered"));assert(m.append("user-B","chat2","agent2","isolated"));std::vector<Record>o;assert(m.read_scope("user-A",&o)&&o.size()==1&&o[0].payload=="remembered");assert(m.erase_scope("user-A")&&k.dead["user-A"]);assert(m.read_scope("user-A",&o)&&o.empty());assert(m.read_scope("user-B",&o)&&o.size()==1&&o[0].payload=="isolated");c.allow["user-A"]=false;assert(!m.append("user-A","chat","agent","denied"));}
