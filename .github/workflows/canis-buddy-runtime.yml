@@ -43,10 +43,12 @@ jobs:
       - name: Build Android JNI library
         run: cmake --build build-android --parallel 2
       - name: Compile Buddy Java Keystore and JNI facade
-        run: >
-          javac -source 8 -target 8
-          -cp "$ANDROID_HOME/platforms/android-35/android.jar"
-          -d /tmp/canis-java
-          integrations/buddy-android/canis-runtime/CanisKeystoreAeadProvider.java
-          integrations/buddy-android/canis-runtime/CanisMemoryConsentStore.java
-          integrations/buddy-android/canis-runtime/CanisNativeMemory.java \\\n          integrations/buddy-android/canis-runtime/tests/CanisKeystoreAeadProviderSelfTest.java
+        run: |
+          mkdir -p /tmp/canis-java
+          javac -source 8 -target 8 \
+            -cp "$ANDROID_HOME/platforms/android-35/android.jar" \
+            -d /tmp/canis-java \
+            integrations/buddy-android/canis-runtime/CanisKeystoreAeadProvider.java \
+            integrations/buddy-android/canis-runtime/CanisMemoryConsentStore.java \
+            integrations/buddy-android/canis-runtime/CanisNativeMemory.java \
+            integrations/buddy-android/canis-runtime/tests/CanisKeystoreAeadProviderSelfTest.java
