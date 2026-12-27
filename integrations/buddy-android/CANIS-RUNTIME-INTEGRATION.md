@@ -1,6 +1,6 @@
 # CANIS to Buddy runtime integration contract
 
-Status: upstream source audited and source-specific integration plan prepared. The upstream Buddy repository has not been modified, and no fork has been created by this session.
+Status: upstream source audited; Android Keystore/JNI memory bridge scaffold committed in the CANIS workspace. The upstream Buddy repository has not been modified, and no writable fork has been created by this session.
 
 ## Upstream source pin
 
@@ -84,3 +84,16 @@ CANIS-Q may use correlation identifiers, shared-state synchronization, parallel 
 - Incognito sessions never enter durable memory; no consent means no memory read or write.
 - Scope deletion removes records and destroys the corresponding key with crash-safe recovery.
 - Existing Buddy team, single-agent, stop, resume, incognito and approval regression tests pass.
+
+## Android Keystore and JNI scaffold added in the CANIS workspace
+
+Files under `integrations/buddy-android/canis-runtime/`:
+- `CanisKeystoreAeadProvider.java`: per-scope AES-256-GCM keys in `AndroidKeyStore`; 12-byte IV, 128-bit tag, caller-supplied AAD, strict failure behavior and scoped key deletion.
+- `CanisMemoryConsentStore.java`: durable scope consent state in app-private preferences. A real Buddy screen must provide the visible confirmation and call the grant method only after the user confirms.
+- `CanisNativeMemory.java`: JNI facade. The journal path is derived from `Context.getFilesDir()`, not a caller-selected external path.
+- `jni_memory_bridge.cpp` and `canis/src/jni_memory_bridge.cpp`: JNI callbacks into the Java Keystore and consent providers.
+- Android CMake builds a separate `canis_jni` shared library; the Java facade loads `canis_jni`.
+
+These files are a transplantable integration scaffold, not yet integrated into Buddy's upstream source tree. They have not yet been verified on the user's phone. Android Keystore can be hardware-backed on supported devices, but this implementation does not assume or claim StrongBox/TEE backing without querying and recording the device's actual security level.
+
+The GitHub Actions workflow now has an Android arm64 NDK and Java compilation job. Its result is pending at the time this document was updated. A successful CI build will not substitute for device tests of key persistence, AEAD tamper rejection, app restart, consent revocation, or Buddy runtime behavior.
