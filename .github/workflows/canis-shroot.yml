@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/cmake-canis-foundation
+      - codex/canis-offline-ai-core-oblation
   pull_request:
     branches:
       - main
+      - feature/cmake-canis-foundation
   workflow_dispatch:
 
 permissions:
