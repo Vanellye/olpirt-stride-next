@@ -36,8 +36,11 @@ public final class CanisNativeMemory {
         return nativeReadScope(handle, scope);
     }
 
-    public synchronized boolean eraseScope(String scope) {
-        return handle != 0 && nativeEraseScope(handle, scope);
+    /** Delete ciphertext first (destroying its per-scope key), then revoke persisted consent. */
+    public synchronized boolean eraseAndRevokeScope(String scope, CanisMemoryConsentStore consent) {
+        if (handle == 0 || consent == null || scope == null || scope.isEmpty()) return false;
+        if (!nativeEraseScope(handle, scope)) return false;
+        return consent.revoke(scope);
     }
 
     public synchronized void close() {
