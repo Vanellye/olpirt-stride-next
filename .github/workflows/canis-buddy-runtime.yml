@@ -49,4 +49,4 @@ jobs:
           -d /tmp/canis-java
           integrations/buddy-android/canis-runtime/CanisKeystoreAeadProvider.java
           integrations/buddy-android/canis-runtime/CanisMemoryConsentStore.java
-          integrations/buddy-android/canis-runtime/CanisNativeMemory.java
+          integrations/buddy-android/canis-runtime/CanisNativeMemory.java \\\n          integrations/buddy-android/canis-runtime/tests/CanisKeystoreAeadProviderSelfTest.java
