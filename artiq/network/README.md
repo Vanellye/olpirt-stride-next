@@ -32,7 +32,8 @@ The server binds to loopback only. It does not expose a LAN service, activate a 
 - **OTI-SECURE-DTN** — signs outbound messages before queueing and verifies inbound messages against operator-enrolled Ed25519 keys. Replay state is committed on accepted acknowledgement. Queue and replay state remain memory-backed in this prototype.
 - **OTI-ENVELOPE** — signed payload identity, content type, expiry, key fingerprint and digest. Its existing Ed25519 profile remains useful for compatibility, but is not post-quantum authentication.
 - **OTI-QUANTUM-CHANNEL** — a separate hybrid transport handshake using ML-KEM-768 + ephemeral X25519 for shared-secret establishment, ML-DSA-65 for both peer identities, transcript binding, HKDF-SHA-384 key separation and AES-256-GCM frame protection. Binary wire fields are hexadecimal; no Base64 conversion is used. It fails closed if the runtime lacks the required algorithms.
-- **OTI-PATH-DIRECTOR** — EWMA RTT/loss tracking, capacity/cost/congestion scoring, strict hybrid-PQ route eligibility, bounded multipath batch assignment and in-flight backpressure. It plans paths; a real socket adapter must execute the plan.
+- **OTI-PATH-DIRECTOR** — EWMA RTT/loss tracking, capacity/cost/congestion scoring, strict hybrid-PQ route eligibility, bounded multipath batch assignment and in-flight backpressure.
+- **OTI-QUANTUM-PEER** — end-to-end peer socket adapter: pinned mutual TLS 1.3 carrier, ML-DSA-65 identity-authenticated handshake, hybrid key agreement, encrypted data frames and authenticated acknowledgements. This is the actual socket-facing replacement for the detached OG-TUNNEL, subject to runtime and deployment validation.
 - **OTI-PEER** — explicit-address mutual-TLS 1.3 peer transport with certificate pinning, Ed25519 envelope verification, bounded length-prefixed frames and replay protection. It does not scan for peers; credentials, CA trust and peer pins must be supplied by the operator.
 - **OTI-BROADCAST** — authorized source ingestion with provenance. It does not intercept private transmissions or bypass access controls.
 - **OTI-PROVIDER** — service plans, subscriber states and authorization-gated provisioning. It is not yet a packet-forwarding gateway, billing platform, routing system or complete ISP.
@@ -50,6 +51,7 @@ node --test tools/test_oti_peer.mjs
 node --test tools/test_oti_secure_dtn.mjs
 node --test tools/test_oti_quantum_channel.mjs
 node --test tools/test_oti_path_director.mjs
+node --test tools/test_oti_quantum_peer.mjs
 ```
 
 ## Security and service boundaries
@@ -62,6 +64,7 @@ node --test tools/test_oti_path_director.mjs
 - OTI-QUANTUM-CHANNEL requires operator-enrolled ML-DSA-65 identities at both ends and hybrid ML-KEM-768/X25519 key establishment. No trust-on-first-use is permitted.
 - The hybrid key schedule binds both handshake messages and both nonces; each direction receives a distinct AES-256-GCM key and nonce prefix.
 - Frame batches use bounded asynchronous Web Crypto dispatch and per-frame sequence numbers. Throughput improvement must be measured on target devices; concurrency is not assumed to guarantee faster execution.
+- OTI-QUANTUM-PEER binds the hybrid channel to an explicitly addressed TLS socket and requires both certificate pin trust and ML-DSA application identity trust. The TLS certificate is not treated as a substitute for the ML-DSA identity.
 - Classical cryptography, semantic encodings and virtual adapters are not quantum transmission.
 - The Ɣơ semantic layer can enrich and structure information; it does not exceed physical channel capacity.
 - Physical connectivity still requires authorized fiber, copper, cellular, Wi-Fi, CBRS or other actual bearer infrastructure and its applicable approvals.
