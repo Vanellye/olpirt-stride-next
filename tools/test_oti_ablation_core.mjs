@@ -16,6 +16,7 @@ test("maps source imports and simulates cuts without source mutation", async () 
     const graph=await discoverOtiAblation({roots:[root]});
     assert.equal(graph.schema,"oti-ablation-graph/v2");
     assert.ok(graph.edges.some(e=>e.kind==="static-relative-import"&&e.resolution==="resolved"));
+    assert.equal(graph.nodes.find(n=>n.path==="main.mjs").behavior.schema,"oti-behavior/v1");
     const target=graph.nodes.find(n=>n.path==="lib/core.mjs");
     const simulation=simulateOtiAblation(graph,[target.id]);
     assert.equal(simulation.mutationPerformed,false);
