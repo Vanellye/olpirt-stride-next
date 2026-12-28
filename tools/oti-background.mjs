@@ -6,6 +6,10 @@ import { spawn } from "node:child_process";
 import { listOtiAdapters } from "../artiq/network/oti-adapters.mjs";
 
 const [command, id, manifestArg] = process.argv.slice(2);
+if (id && !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(id)) {
+  process.stderr.write("Invalid adapter id\\n");
+  process.exit(2);
+}
 const root = path.join(os.homedir(), ".oti", "background");
 const pidFile = path.join(root, "adapter-" + (id || "unknown") + ".json");
 const worker = path.resolve("tools/oti-adapter-worker.mjs");
