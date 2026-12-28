@@ -17,23 +17,12 @@ function keyFingerprint(publicKey) {
 
 function unsignedFields(envelope) {
   return {
-    version: envelope.version,
-    messageId: envelope.messageId,
-    senderId: envelope.senderId,
-    keyId: envelope.keyId,
-    createdAt: envelope.createdAt,
-    expiresAt: envelope.expiresAt,
-    contentType: envelope.contentType,
-    payload: envelope.payload,
-    digest: envelope.digest
+    version: envelope.version, messageId: envelope.messageId, senderId: envelope.senderId,
+    keyId: envelope.keyId, createdAt: envelope.createdAt, expiresAt: envelope.expiresAt,
+    contentType: envelope.contentType, payload: envelope.payload, digest: envelope.digest
   };
 }
 
-/**
- * OTI authenticated envelope.
- * This binds payload bytes to a sender key, expiry, content type and unique ID.
- * Key enrollment, rotation and revocation remain explicit operator duties.
- */
 export function createEnvelope({ payload, senderId, privateKey, contentType = "application/octet-stream", ttlMs = 300_000, now = Date.now(), messageId = randomUUID() } = {}) {
   if (!senderId || typeof senderId !== "string") throw new TypeError("A stable senderId is required");
   if (!privateKey) throw new TypeError("An Ed25519 private key is required");
@@ -43,27 +32,30 @@ export function createEnvelope({ payload, senderId, privateKey, contentType = "a
   const publicKey = createPublicKey(privateKey);
   if (publicKey.asymmetricKeyType !== "ed25519") throw new TypeError("Only Ed25519 identity keys are supported");
   const fields = {
-    version: 1,
-    messageId,
-    senderId,
-    keyId: keyFingerprint(publicKey),
-    createdAt: now,
-    expiresAt: now + ttlMs,
-    contentType: String(contentType),
-    payload: bytes.toString("base64"),
-    digest: createHash("sha256").update(bytes).digest("hex")
+    version: 1, messageId, senderId, keyId: keyFingerprint(publicKey),
+    createdAt: now, expiresAt: now + ttlMs, contentType: String(contentType),
+    payload: bytes.toString("base64"), digest: createHash("sha256").update(bytes).digest("hex")
   };
   const signature = sign(null, Buffer.from(canonical(fields)), privateKey).toString("base64");
   return Object.freeze({ ...fields, signature });
 }
 
-/** Bounded in-memory replay guard; production should persist this state per trust domain. */
+/** Bounded in-memory replay ledger; production must persist it with delivery state. */
 export class ReplayGuard {
   #seen = new Map();
   constructor({ maxEntries = 100_000 } = {}) { this.maxEntries = maxEntries; }
 
-  accept(messageId, expiresAt, now = Date.now()) {
+  #expire(now) {
     for (const [id, expiry] of this.#seen) if (expiry <= now) this.#seen.delete(id);
+  }
+
+  has(messageId, now = Date.now()) {
+    this.#expire(now);
+    return this.#seen.has(messageId);
+  }
+
+  accept(messageId, expiresAt, now = Date.now()) {
+    this.#expire(now);
     if (!messageId || this.#seen.has(messageId) || this.#seen.size >= this.maxEntries) return false;
     this.#seen.set(messageId, expiresAt);
     return true;
@@ -72,10 +64,7 @@ export class ReplayGuard {
   get size() { return this.#seen.size; }
 }
 
-/**
- * trustedKeys is an operator-controlled Map<keyFingerprint, publicKey>.
- * Verification never trusts a sender's self-asserted "verified" boolean.
- */
+/** trustedKeys is an operator-controlled Map<keyFingerprint, publicKey>. */
 export function verifyEnvelope(envelope, { trustedKeys, now = Date.now(), replayGuard } = {}) {
   const fail = reason => Object.freeze({ ok: false, reason });
   if (!envelope || envelope.version !== 1) return fail("unsupported-envelope");
@@ -93,12 +82,8 @@ export function verifyEnvelope(envelope, { trustedKeys, now = Date.now(), replay
     if (!valid) return fail("signature-invalid");
     if (replayGuard && !replayGuard.accept(envelope.messageId, envelope.expiresAt, now)) return fail("replay-or-replay-capacity");
     return Object.freeze({
-      ok: true,
-      senderId: envelope.senderId,
-      messageId: envelope.messageId,
-      contentType: envelope.contentType,
-      digest,
-      payload: Buffer.from(bytes)
+      ok: true, senderId: envelope.senderId, messageId: envelope.messageId,
+      contentType: envelope.contentType, digest, payload: Buffer.from(bytes)
     });
   } catch {
     return fail("malformed-envelope");
