@@ -139,7 +139,7 @@ export function connectOtiQuantumPeer({
     socket.once("secureConnect", async () => {
       try {
         const certificate = socket.getPeerCertificate(true);
-        const pin = certificate?.raw ? normalize(new X509Certificate(certificate.raw).fingerprint256) : "";
+        pin = certificate?.raw ? normalize(new X509Certificate(certificate.raw).fingerprint256) : "";
         if (!socket.authorized || pin !== normalize(expectedPeerFingerprint)) throw fail("server certificate pin mismatch");
         handshake = createOtiQuantumInitiator({ identity, trustedResponders });
         socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
