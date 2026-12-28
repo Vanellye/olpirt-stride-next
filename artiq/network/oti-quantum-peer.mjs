@@ -20,7 +20,7 @@ export async function createOtiQuantumPeerServer({
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS credentials and CA are required");
   if (!(allowedPeerFingerprints instanceof Set) || !allowedPeerFingerprints.size) throw new TypeError("Explicit peer certificate pins are required");
   if (!(trustedInitiators instanceof Map)) throw new TypeError("Trusted ML-DSA initiator map is required");
-  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
+  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function" || typeof invitationGate.requestApproval !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
   if (typeof onMessage !== "function") throw new TypeError("onMessage callback is required");
   const pins = new Set([...allowedPeerFingerprints].map(normalize));
   const seenOffers = new Map();
@@ -50,7 +50,7 @@ export async function createOtiQuantumPeerServer({
           if (!admitted) {
             if (incoming?.type !== "invitation") throw fail("invitation required before quantum handshake");
             const peerId = await invitationGate.resolvePeerId(Object.freeze({ fingerprint: pin, certificate: socket.getPeerCertificate(true) }));
-            const admission = await authorizeInvitedPeer({ invitation: incoming.invitation, trustedIssuers: invitationGate.trustedIssuers, store: invitationGate.store, networkId: invitationGate.networkId, peerId, peerCertificateFingerprint: pin, tlsAuthorized: socket.authorized === true });
+            const admission = await authorizeInvitedPeer({ invitation: incoming.invitation, trustedIssuers: invitationGate.trustedIssuers, store: invitationGate.store, networkId: invitationGate.networkId, peerId, peerCertificateFingerprint: pin, tlsAuthorized: socket.authorized === true, requestApproval: invitationGate.requestApproval });
             if (!admission.allowed) throw fail("invitation admission denied: " + admission.reason);
             admitted = true;
             socket.write(encodePeerFrame({ type: "invitation-accepted", networkId: admission.networkId, peerId: admission.peerId, role: admission.role }, maxFrameBytes));
