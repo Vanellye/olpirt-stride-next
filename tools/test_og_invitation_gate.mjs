@@ -87,3 +87,12 @@ test("consumes invitation nonce once and fails closed when durable store is unav
   unavailable.store = { async consume() { throw new Error("offline"); } };
   assert.equal((await authorizeInvitedPeer(unavailable)).reason, "invitation_nonce_store_unavailable");
 });
+
+test("requires explicit operator approval and denies when approval is absent or refused", async () => {
+  const denied = base();
+  denied.requestApproval = async () => false;
+  assert.equal((await authorizeInvitedPeer(denied)).reason, "operator_denied_or_not_approved");
+  const missing = base();
+  delete missing.requestApproval;
+  assert.equal((await authorizeInvitedPeer(missing)).reason, "operator_approval_unavailable");
+});
