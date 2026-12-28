@@ -59,6 +59,7 @@ export class OtiAlgorithmSwitcher {
   #adapters;
   #authorities;
   #observers;
+  #adapterAuthorities;
   #seenEvents = new Map();
   #history = [];
 
@@ -68,17 +69,19 @@ export class OtiAlgorithmSwitcher {
     adapters,
     trustedAuthorities,
     trustedObservers,
+    trustedAdapterAuthorities,
     now = () => Date.now(),
     maxHistory = 256
   } = {}) {
     if (!PROFILE_BY_ID.has(initialProfile)) throw new TypeError("Unknown initial OTI profile");
     if (!Number.isSafeInteger(initialEpoch) || initialEpoch < 1) throw new RangeError("Invalid initial epoch");
-    if (!(adapters instanceof Map) || !(trustedAuthorities instanceof Map) || !(trustedObservers instanceof Map)) {
+    if (!(adapters instanceof Map) || !(trustedAuthorities instanceof Map) || !(trustedObservers instanceof Map) || !(trustedAdapterAuthorities instanceof Map)) {
       throw new TypeError("Adapter, authority and observer trust Maps are required");
     }
     this.#adapters = adapters;
     this.#authorities = trustedAuthorities;
     this.#observers = trustedObservers;
+    this.#adapterAuthorities = trustedAdapterAuthorities;
     this.#profile = PROFILE_BY_ID.get(initialProfile);
     this.#epoch = initialEpoch;
     this.now = now;
@@ -91,6 +94,18 @@ export class OtiAlgorithmSwitcher {
     if (!adapter || adapter.profileId !== profileId || typeof adapter.seal !== "function" || typeof adapter.open !== "function") {
       throw new Error("Profile has no validated runtime adapter: " + profileId);
     }
+    const attestation = adapter.validation;
+    const authority = attestation && this.#adapterAuthorities.get(attestation.authorityFingerprint);
+    const now = this.now();
+    if (
+      !attestation || attestation.profileId !== profileId || attestation.status !== "passed" ||
+      attestation.profileFingerprint !== otiAlgorithmFingerprint(profileId) ||
+      !HEX_256.test(attestation.evidenceDigestHex || "") ||
+      !Number.isFinite(attestation.issuedAt) || !Number.isFinite(attestation.expiresAt) ||
+      attestation.issuedAt > now + MAX_CLOCK_SKEW_MS || attestation.expiresAt <= now ||
+      !authority || fingerprint(authority) !== attestation.authorityFingerprint ||
+      !verifyRecord(attestation, authority)
+    ) throw new Error("Runtime adapter lacks a current signed validation attestation: " + profileId);
     return adapter;
   }
 
@@ -230,12 +245,13 @@ export function otiAlgorithmFingerprint(profileId) {
 
 
 /** Wrap a live QRC-01 session as a profile adapter; it does not create new crypto. */
-export function createOtiQrcAdapter(session) {
+export function createOtiQrcAdapter(session, validation) {
   if (!isOtiQuantumSession(session) || session.suite !== "OTI-HYBRID-MLKEM768-X25519-MLDSA65-AES256GCM-SHA384") {
     throw new TypeError("A live OTI-QRC-01 cryptographic session is required");
   }
   return Object.freeze({
     profileId: "OTI-QRC-01",
+    validation,
     seal: (payload, aad) => session.seal(payload, aad),
     open: frame => session.open(frame),
     activate: () => true,
@@ -265,5 +281,29 @@ export function signOtiExposureEvent(event, observerIdentity) {
   return Object.freeze({
     ...fields,
     signatureHex: signSignature(null, Buffer.from(canonical(fields)), observerIdentity.privateKey).toString("hex")
+  });
+}
+
+/** Sign an independent adapter-validation attestation with an enrolled ML-DSA-65 authority. */
+export function signOtiAdapterValidation(profileId, { evidenceDigestHex, issuedAt = Date.now(), expiresAt } = {}, authorityIdentity) {
+  if (!PROFILE_BY_ID.has(profileId)) throw new TypeError("Unknown OTI profile");
+  if (authorityIdentity?.algorithm !== "ML-DSA-65" || !authorityIdentity.privateKey || !authorityIdentity.publicKey) {
+    throw new TypeError("An enrolled ML-DSA-65 validation authority is required");
+  }
+  if (!HEX_256.test(evidenceDigestHex || "") || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) {
+    throw new TypeError("Validation evidence digest and bounded validity window are required");
+  }
+  const fields = {
+    profileId,
+    profileFingerprint: otiAlgorithmFingerprint(profileId),
+    evidenceDigestHex,
+    status: "passed",
+    issuedAt,
+    expiresAt,
+    authorityFingerprint: fingerprint(authorityIdentity.publicKey)
+  };
+  return Object.freeze({
+    ...fields,
+    signatureHex: signSignature(null, Buffer.from(canonical(fields)), authorityIdentity.privateKey).toString("hex")
   });
 }
