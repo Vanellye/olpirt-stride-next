@@ -141,10 +141,11 @@ async function makeSession(material, role) {
       closed = true;
       for (const key of [i2rKey, r2iKey, i2rPrefix, r2iPrefix]) key.fill(0);
     },
-    stats: () => Object.freeze({ sent: sent.toString(), received: received.toString(), closed })  });
+    stats: () => Object.freeze({ sent: sent.toString(), received: received.toString(), closed })
+  });
   LIVE_QRC_SESSIONS.add(channel);
   return channel;
-}}
+}
 
 /** Create a durable operator identity using NIST ML-DSA-65. */
 export function createOtiQuantumIdentity({ id } = {}) {
