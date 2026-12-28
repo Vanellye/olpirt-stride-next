@@ -30,9 +30,9 @@ test("OG-PATH selects the best eligible authorized upstream and excludes unautho
 test("OG-MESH computes a permitted shortest route and excludes prohibited edges", () => {
   const mesh = new MeshCoordinator();
   ["a", "b", "c", "d"].forEach(id => mesh.addNode({ id }));
-  mesh.addLink({ from: "a", to: "b", cost: 2 });
-  mesh.addLink({ from: "b", to: "c", cost: 2 });
-  mesh.addLink({ from: "a", to: "c", cost: 9 });
+  mesh.addLink({ from: "a", to: "b", cost: 2, permitted: true });
+  mesh.addLink({ from: "b", to: "c", cost: 2, permitted: true });
+  mesh.addLink({ from: "a", to: "c", cost: 9, permitted: true });
   mesh.addLink({ from: "c", to: "d", cost: 1, permitted: false });
   assert.deepEqual(mesh.route("a", "c").nodes, ["a", "b", "c"]);
   assert.equal(mesh.route("a", "d"), null);
