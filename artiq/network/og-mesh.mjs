@@ -19,7 +19,7 @@ export class MeshCoordinator {
       from: link.from,
       to: link.to,
       cost: Math.max(1, Number(link.cost) || 1),
-      permitted: link.permitted !== false,
+      permitted: link.permitted === true,
       bidirectional: link.bidirectional !== false
     }));
   }
