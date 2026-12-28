@@ -41,6 +41,18 @@ Do not capture private communications, defeat access controls, impersonate subsc
 node --test tools/test_oti_network.mjs
 ```
 
+## Authenticated delay-tolerant channel
+
+The next transport boundary is `SecureDelayTolerantChannel`:
+
+- Outbound payloads are wrapped in signed Ed25519 envelopes before entering the delay-tolerant queue.
+- Inbound envelopes are checked against an operator-enrolled public-key map; sender-provided verification flags are never trusted.
+- Payload digest, sender key fingerprint, message identity and expiry are bound into the signature.
+- Replay state is committed only when the consumer acknowledges an accepted message, so a transient processing failure can be retried without poisoning the replay guard.
+- Untrusted or malformed envelopes are not acknowledged by the secure channel and remain available for controlled retry or quarantine.
+
+This is still an in-memory prototype. Production must persist the queue and replay ledger atomically, protect private keys in hardware-backed storage where available, support key enrollment/rotation/revocation, and produce authenticated custody receipts.
+
 ## Production gates
 
 - Durable encrypted queue and subscriber isolation.
