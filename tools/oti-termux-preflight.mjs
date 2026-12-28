@@ -22,13 +22,13 @@ const nodeOk = major > 24 || (major === 24 && minor >= 7);
 const arch = process.arch;
 const ports = [8877, 8878];
 
-process.stdout.write("7'OG native host preflight (read-only)\\n");
-process.stdout.write("Node: " + process.version + " (" + arch + ")\\n");
+process.stdout.write("7'OG native host preflight (read-only)\n");
+process.stdout.write("Node: " + process.version + " (" + arch + ")\n");
 if (!nodeOk) failures.push("Node 24.7+ required by current hybrid crypto implementation");
-if (arch !== "arm64") process.stdout.write("NOTICE: expected Termux target is arm64/aarch64; current host is " + arch + "\\n");
+if (arch !== "arm64") process.stdout.write("NOTICE: expected Termux target is arm64/aarch64; current host is " + arch + "\n");
 
 for (const file of required) {
-  try { await access(resolve(root, file), constants.R_OK); process.stdout.write("OK file " + file + "\\n"); }
+  try { await access(resolve(root, file), constants.R_OK); process.stdout.write("OK file " + file + "\n"); }
   catch { failures.push("Missing required file: " + file); }
 }
 
@@ -40,7 +40,7 @@ function checkPort(port) {
   });
 }
 for (const result of await Promise.all(ports.map(checkPort))) {
-  process.stdout.write((result.available ? "OK" : "BUSY") + " 127.0.0.1:" + result.port + (result.reason ? " (" + result.reason + ")" : "") + "\\n");
+  process.stdout.write((result.available ? "OK" : "BUSY") + " 127.0.0.1:" + result.port + (result.reason ? " (" + result.reason + ")" : "") + "\n");
   if (!result.available) failures.push("Port " + result.port + " already has an owner; identify it before starting another service");
 }
 // Read-only fallback: avoid rtnetlink and iproute2 in unrooted Termux.
@@ -56,10 +56,10 @@ process.stdout.write("Unprivileged network snapshot: " + JSON.stringify(network)
 process.stdout.write("NOTE: interface and route snapshots do not prove active cellular service or internet reachability.\n");
 
 const capabilities = inspectOtiCryptoCapabilities();
-process.stdout.write("Crypto capabilities: " + JSON.stringify(capabilities) + "\\n");
+process.stdout.write("Crypto capabilities: " + JSON.stringify(capabilities) + "\n");
 if (!nodeOk || failures.length) {
-  process.stderr.write("PREFLIGHT BLOCKED\\n" + failures.map(x => "- " + x).join("\\n") + "\\n");
+  process.stderr.write("PREFLIGHT BLOCKED\n" + failures.map(x => "- " + x).join("\n") + "\n");
   process.exitCode = 1;
 } else {
-  process.stdout.write("PREFLIGHT READY: local host prerequisites only; no network or service activated.\\n");
+  process.stdout.write("PREFLIGHT READY: local host prerequisites only; no network or service activated.\n");
 }
