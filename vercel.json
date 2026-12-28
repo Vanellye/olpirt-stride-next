@@ -1,8 +1,0 @@
-{
-  "redirects": [
-    { "source": "/workroom", "destination": "/artiq/transient.html", "permanent": false },
-    { "source": "/workroom/", "destination": "/artiq/transient.html", "permanent": false },
-    { "source": "/oti", "destination": "/artiq/transient.html", "permanent": false },
-    { "source": "/oti/", "destination": "/artiq/transient.html", "permanent": false }
-  ]
-}
