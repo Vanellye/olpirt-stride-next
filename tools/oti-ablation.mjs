@@ -12,13 +12,14 @@ function values(name) {
 function option(name) { const i=args.indexOf(name); return i<0 ? null : args[i+1] || null; }
 async function main() {
   if (command === "discover") {
-    const roots = values("--root").map(path.resolve);
+    const roots = values("--root").map(value => path.resolve(value));
     const output = option("--output");
     if (!roots.length || !output) throw new Error("discover requires --root <directory> and --output <file>");
     const graph = await discoverOtiAblation({ roots });
-    await fs.mkdir(path.dirname(path.resolve(output)), { recursive: true, mode: 0o700 });
-    await fs.writeFile(path.resolve(output), JSON.stringify(graph, null, 2) + "\n", { flag: "wx", mode: 0o600 });
-    process.stdout.write(JSON.stringify({ output: path.resolve(output), nodes: graph.nodes.length, edges: graph.edges.length, unresolved: graph.unresolved.length, skipped: graph.skipped.length }) + "\n");
+    const outputPath = path.resolve(output);
+    await fs.mkdir(path.dirname(outputPath), { recursive: true, mode: 0o700 });
+    await fs.writeFile(outputPath, JSON.stringify(graph, null, 2) + "\n", { flag: "wx", mode: 0o600 });
+    process.stdout.write(JSON.stringify({ output: outputPath, nodes: graph.nodes.length, edges: graph.edges.length, unresolved: graph.unresolved.length, skipped: graph.skipped.length }) + "\n");
   } else if (command === "simulate") {
     const graphFile = option("--graph");
     const ids = values("--candidate");
