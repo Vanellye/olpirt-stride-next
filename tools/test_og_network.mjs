@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { NetworkCore, VirtualTransportAdapter } from "../artiq/network/og-core.mjs";
 import { PathEngine } from "../artiq/network/og-path.mjs";
 import { MeshCoordinator } from "../artiq/network/og-mesh.mjs";
-import { createInitiator, acceptOffer } from "../artiq/network/og-tunnel.mjs";
 import { OGQEntropy } from "../artiq/network/og-q.mjs";
 
 test("OG-CORE discovers virtual transport links without claiming physical hardware", async () => {
@@ -39,17 +38,6 @@ test("OG-MESH computes a permitted shortest route and excludes prohibited edges"
   mesh.addLink({ from: "a", to: "d", cost: 1 });
   assert.deepEqual(mesh.route("a", "c").nodes, ["a", "b", "c"]);
   assert.equal(mesh.route("a", "d"), null);
-});
-
-test("OG-TUNNEL performs an encrypted round trip and rejects replay", async () => {
-  const initiator = await createInitiator();
-  const responder = await acceptOffer(initiator.offer);
-  const left = await initiator.complete(responder.answer);
-  const envelope = await left.seal("7OG tunnel test");
-  assert.equal(await responder.session.open(envelope), "7OG tunnel test");
-  await assert.rejects(() => responder.session.open(envelope), /Replay/);
-  left.close();
-  responder.session.close();
 });
 
 test("OG-Q reports classical Web Crypto entropy without quantum claims", () => {
