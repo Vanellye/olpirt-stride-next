@@ -1,6 +1,6 @@
 import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
-import { verifyEnvelope } from "./oti-envelope.mjs";
+import { ReplayGuard, verifyEnvelope } from "./oti-envelope.mjs";
 
 const DEFAULT_MAX_FRAME_BYTES = 1024 * 1024;
 const normalizeFingerprint = value => String(value || "").replaceAll(":", "").toLowerCase();
@@ -20,7 +20,6 @@ export class PeerFrameDecoder {
     if (!Number.isInteger(maxFrameBytes) || maxFrameBytes < 1) throw new RangeError("Invalid maximum frame size");
     this.maxFrameBytes = maxFrameBytes;
   }
-
   push(chunk) {
     if (!Buffer.isBuffer(chunk)) chunk = Buffer.from(chunk);
     this.#buffer = this.#buffer.length ? Buffer.concat([this.#buffer, chunk]) : Buffer.from(chunk);
@@ -36,7 +35,6 @@ export class PeerFrameDecoder {
     }
     return messages;
   }
-
   get pendingBytes() { return this.#buffer.length; }
 }
 
@@ -46,14 +44,8 @@ export class PeerFrameDecoder {
  * and a trusted Ed25519 sender-key map. No discovery or scanning is performed.
  */
 export async function createOtiPeerServer({
-  host = "127.0.0.1",
-  port = 0,
-  key,
-  cert,
-  ca,
-  allowedPeerFingerprints,
-  trustedKeys,
-  onMessage = async () => {},
+  host = "127.0.0.1", port = 0, key, cert, ca,
+  allowedPeerFingerprints, trustedKeys, onMessage = async () => {},
   maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
 } = {}) {
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS key, certificate and CA are required");
@@ -61,6 +53,7 @@ export async function createOtiPeerServer({
   if (!(trustedKeys instanceof Map)) throw new TypeError("An operator-controlled trustedKeys Map is required");
   if (typeof onMessage !== "function") throw new TypeError("onMessage must be a function");
   const pins = new Set([...allowedPeerFingerprints].map(normalizeFingerprint));
+  const replayGuard = new ReplayGuard();
   const server = tls.createServer({
     key, cert, ca, requestCert: true, rejectUnauthorized: true,
     minVersion: "TLSv1.3", maxVersion: "TLSv1.3"
@@ -72,23 +65,26 @@ export async function createOtiPeerServer({
     } catch { socket.destroy(); return; }
 
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
-    let processing = Promise.resolve();
     socket.on("data", chunk => {
       let frames;
       try { frames = decoder.push(chunk); }
       catch { socket.destroy(); return; }
-      for (const frame of frames) {
-        processing = processing.then(async () => {
+      if (!frames.length) return;
+      socket.pause();
+      Promise.resolve().then(async () => {
+        for (const frame of frames) {
           if (frame?.type !== "envelope") throw new Error("Unsupported OTI peer frame");
-          const checked = verifyEnvelope(frame.envelope, { trustedKeys, replayGuard: undefined });
+          const checked = verifyEnvelope(frame.envelope, { trustedKeys, replayGuard });
           if (!checked.ok) {
             socket.write(encodePeerFrame({ type: "reject", messageId: frame.envelope?.messageId || null, reason: checked.reason }, maxFrameBytes));
-            return;
+            continue;
           }
           await onMessage(checked);
           socket.write(encodePeerFrame({ type: "ack", messageId: checked.messageId, digest: checked.digest }, maxFrameBytes));
-        }).catch(() => socket.destroy());
-      }
+        }
+      }).catch(() => socket.destroy()).finally(() => {
+        if (!socket.destroyed) socket.resume();
+      });
     });
   });
   await new Promise((resolve, reject) => {
@@ -106,21 +102,19 @@ export async function createOtiPeerServer({
 
 /** Send one signed envelope to an explicitly named mutual-TLS peer. */
 export function sendOtiPeerEnvelope({
-  host,
-  port,
-  key,
-  cert,
-  ca,
-  expectedPeerFingerprint,
-  envelope,
-  timeoutMs = 5000,
-  maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
+  host, port, key, cert, ca, expectedPeerFingerprint, envelope,
+  timeoutMs = 5000, maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
 } = {}) {
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) return Promise.reject(new TypeError("Explicit peer host and valid port are required"));
   if (!key || !cert || !ca || !expectedPeerFingerprint || !envelope) return Promise.reject(new TypeError("Client credentials, peer pin and signed envelope are required"));
   return new Promise((resolve, reject) => {
     let settled = false;
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
+    const socket = tls.connect({
+      host, port, key, cert, ca, rejectUnauthorized: true,
+      minVersion: "TLSv1.3", maxVersion: "TLSv1.3"
+    });
+    const timer = setTimeout(() => finish(new Error("OTI peer connection timed out")), timeoutMs);
     const finish = (error, value) => {
       if (settled) return;
       settled = true;
@@ -128,13 +122,6 @@ export function sendOtiPeerEnvelope({
       socket.destroy();
       error ? reject(error) : resolve(value);
     };
-    const socket = tls.connect({
-      host, port, key, cert, ca,
-      rejectUnauthorized: true,
-      minVersion: "TLSv1.3",
-      maxVersion: "TLSv1.3"
-    });
-    const timer = setTimeout(() => finish(new Error("OTI peer connection timed out")), timeoutMs);
     socket.once("secureConnect", () => {
       try {
         const peer = socket.getPeerCertificate(true);
