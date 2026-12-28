@@ -125,19 +125,19 @@ export class OtiPathDirector {
       return [path.id, state.maxInFlightBytes - state.inFlightBytes];
     }));
     const assignments = [];
+    const deficits = new Map();
     for (let index = 0; index < items.length; index++) {
       const size = Number.isSafeInteger(items[index]?.bytes) && items[index].bytes > 0 ? items[index].bytes : 1;
       const candidates = ranked.filter(path => remaining.get(path.id) >= size);
       if (!candidates.length) break;
-      const weights = candidates.map(path => Math.max(0.001, path.score) * Math.max(0.001, remaining.get(path.id)));
+      const weights = candidates.map(path => Math.max(0.001, path.score) * Math.max(0.05, remaining.get(path.id) / this.#paths.get(path.id).maxInFlightBytes));
       const total = weights.reduce((a, b) => a + b, 0);
-      const ticket = ((index + this.#cursor) % 10000) / 10000 * total;
-      let sum = 0;
-      let chosen = candidates[candidates.length - 1];
-      for (let i = 0; i < candidates.length; i++) {
-        sum += weights[i];
-        if (ticket <= sum) { chosen = candidates[i]; break; }
+      for (let i = 0; i < candidates.length; i++) deficits.set(candidates[i].id, (deficits.get(candidates[i].id) || 0) + weights[i]);
+      let chosen = candidates[0];
+      for (const candidate of candidates) {
+        if ((deficits.get(candidate.id) || 0) > (deficits.get(chosen.id) || 0)) chosen = candidate;
       }
+      deficits.set(chosen.id, (deficits.get(chosen.id) || 0) - total);
       remaining.set(chosen.id, remaining.get(chosen.id) - size);
       this.#paths.get(chosen.id).inFlightBytes += size;
       assignments.push(Object.freeze({ index, pathId: chosen.id, bytes: size, security: chosen.security, lane: index % concurrency }));
