@@ -20,6 +20,7 @@ export class BroadcastIngest {
       if (!frame || frame.payload === undefined) return;
       const payload = Buffer.isBuffer(frame.payload) ? frame.payload : Buffer.from(frame.payload);
       const digest = createHash("sha256").update(payload).digest("hex");
+      const signatureVerified = typeof source.verifyFrame === "function" && await source.verifyFrame(frame) === true;
       await onFrame(Object.freeze({
         sourceId,
         receivedAt: Date.now(),
@@ -30,7 +31,7 @@ export class BroadcastIngest {
         provenance: Object.freeze({
           source: source.provenance || "unspecified-authorized-source",
           authorization: "adapter-declared; verify source credentials independently",
-          signatureVerified: frame.signatureVerified === true
+          signatureVerified
         })
       }));
     });
