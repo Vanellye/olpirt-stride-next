@@ -58,6 +58,8 @@ test("OTI channel rejects malformed binary wire fields and modified ciphertext",
   const accepted = await acceptOtiQuantumOffer(initiator.offer, { identity: bob, trustedInitiators: new Map([[alice.fingerprint, alice.publicKey]]) });
   const left = await initiator.complete(accepted.response);
   const right = accepted.session;
+  const emptyAadFrame = await left.seal("empty-aad");
+  assert.deepEqual(await right.open(emptyAadFrame), Buffer.from("empty-aad"));
   const frame = await left.seal("integrity");
   await assert.rejects(() => right.open({ ...frame, ciphertextHex: "zz" }));
   await assert.rejects(() => right.open({ ...frame, ciphertextHex: frame.ciphertextHex.slice(0, -2) + "00" }));
