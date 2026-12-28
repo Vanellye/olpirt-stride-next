@@ -1,4 +1,4 @@
-import { createHash, sign as signSignature, verify as verifySignature } from "node:crypto";
+import { createHash, randomBytes, sign as signSignature, verify as verifySignature } from "node:crypto";
 import { isOtiQuantumSession } from "./oti-quantum-channel.mjs";
 
 const SEMANTIC_CONTRACT = "oti-envelope-v1";
@@ -205,7 +205,8 @@ export class OtiAlgorithmSwitcher {
       eventId: event.eventId,
       evidenceDigestHex: event.evidenceDigestHex,
       issuedAt: now,
-      expiresAt: now + 30_000
+      expiresAt: now + 30_000,
+      nonceHex: randomBytes(16).toString("hex")
     });
     const envelope = await authorizeTransition(proposal);
     const result = await this.applyTransition(envelope);
