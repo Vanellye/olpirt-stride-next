@@ -20,7 +20,7 @@ export async function createOtiQuantumPeerServer({
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS credentials and CA are required");
   if (!(allowedPeerFingerprints instanceof Set) || !allowedPeerFingerprints.size) throw new TypeError("Explicit peer certificate pins are required");
   if (!(trustedInitiators instanceof Map)) throw new TypeError("Trusted ML-DSA initiator map is required");
-  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function" || typeof invitationGate.requestApproval !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
+  if (!invitationGate || !invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function" || typeof invitationGate.requestApproval !== "function") throw new TypeError("A mandatory invitation gate, trusted issuers, atomic store, peer resolver and operator approval are required");
   if (typeof onMessage !== "function") throw new TypeError("onMessage callback is required");
   const pins = new Set([...allowedPeerFingerprints].map(normalize));
   const seenOffers = new Map();
@@ -31,13 +31,14 @@ export async function createOtiQuantumPeerServer({
     socket.setNoDelay(true);
     let session = null;
     let peerId = null;
-    let admitted = !invitationGate;
+    let admitted = false;
     let chain = Promise.resolve();
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
 
+    let pin = "";
     try {
       const certificate = socket.getPeerCertificate(true);
-      const pin = certificate?.raw ? normalize(new X509Certificate(certificate.raw).fingerprint256) : "";
+      pin = certificate?.raw ? normalize(new X509Certificate(certificate.raw).fingerprint256) : "";
       if (!socket.authorized || !pins.has(pin)) { socket.destroy(); return; }
     } catch { socket.destroy(); return; }
 
@@ -102,7 +103,7 @@ export function connectOtiQuantumPeer({
   maxFrameBytes = 1024 * 1024
 } = {}) {
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) return Promise.reject(new TypeError("Explicit peer host and port are required"));
-  if (!key || !cert || !ca || !expectedPeerFingerprint) return Promise.reject(new TypeError("Mutual TLS credentials and expected peer pin are required"));
+  if (!key || !cert || !ca || !expectedPeerFingerprint || !invitation) return Promise.reject(new TypeError("Mutual TLS credentials, expected peer pin and signed invitation are required"));
   if (!(trustedResponders instanceof Map)) return Promise.reject(new TypeError("Trusted ML-DSA responder map is required"));
 
   return new Promise((resolve, reject) => {
@@ -141,8 +142,7 @@ export function connectOtiQuantumPeer({
         const pin = certificate?.raw ? normalize(new X509Certificate(certificate.raw).fingerprint256) : "";
         if (!socket.authorized || pin !== normalize(expectedPeerFingerprint)) throw fail("server certificate pin mismatch");
         handshake = createOtiQuantumInitiator({ identity, trustedResponders });
-        if (invitation) socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
-        else socket.write(encodePeerFrame({ type: "qrc-offer", offer: handshake.offer }, maxFrameBytes));
+        socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
       } catch (error) {
         if (!connected) reject(error);
         shutdown(error);
