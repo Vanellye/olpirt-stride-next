@@ -28,9 +28,9 @@ test("OTI handshake rejects unknown and tampered initiator identities", { skip: 
   const alice = createOtiQuantumIdentity({ id: "alice" });
   const bob = createOtiQuantumIdentity({ id: "bob" });
   const initiator = createOtiQuantumInitiator({ identity: alice, trustedResponders: new Map([[bob.fingerprint, bob.publicKey]]) });
-  assert.throws(() => acceptOtiQuantumOffer(initiator.offer, { identity: bob, trustedInitiators: new Map() }), /not enrolled/);
+  await assert.rejects(() => acceptOtiQuantumOffer(initiator.offer, { identity: bob, trustedInitiators: new Map() }), /not enrolled/);
   const tampered = { ...initiator.offer, initiatorId: "attacker" };
-  assert.throws(() => acceptOtiQuantumOffer(tampered, { identity: bob, trustedInitiators: new Map([[alice.fingerprint, alice.publicKey]]) }), /signature invalid/);
+  await assert.rejects(() => acceptOtiQuantumOffer(tampered, { identity: bob, trustedInitiators: new Map([[alice.fingerprint, alice.publicKey]]) }), /signature invalid/);
 });
 
 test("OTI channel batches bounded parallel frame encryption and ordered opening", { skip: !supported }, async () => {
