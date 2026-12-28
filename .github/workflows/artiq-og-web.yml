@@ -24,6 +24,7 @@ jobs:
       - run: node --check tools/og-serve.mjs
       - run: node --test tools/test_og_serve.mjs
       - run: node --test tools/test_og_network.mjs
+      - run: node --test tools/test_og_uv_rf_bridge.mjs
       - run: node --check artiq/network/oti-console.mjs
       - run: node --check artiq/network/oti-envelope.mjs
       - run: node --check artiq/network/oti-peer.mjs
