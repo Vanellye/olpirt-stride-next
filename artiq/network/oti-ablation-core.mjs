@@ -67,15 +67,16 @@ export async function discoverOtiAblation({roots,maxFiles=10000,maxBytes=4*1024*
   if(!Number.isSafeInteger(maxFiles)||maxFiles<1||maxFiles>50000) throw new RangeError("Invalid maxFiles");
   const canonical=[];
   for(const root of roots){const real=await fs.realpath(root);if(!(await fs.stat(real)).isDirectory())throw new TypeError("Source root must be a directory");if(canonical.some(other=>inside(other,real)||inside(real,other)))throw new Error("Source roots overlap");canonical.push(real);}
-  const files=[],skipped=[];let entriesExamined=0;
+  const files=[],skipped=[];let entriesExamined=0,scanHalted=false;
   for(const root of canonical){
     async function walk(dir){
+      if(scanHalted)return;
       const entries=await fs.readdir(dir,{withFileTypes:true});entries.sort((a,b)=>a.name.localeCompare(b.name));
       for(const entry of entries){
         entriesExamined++;const absolute=path.join(dir,entry.name),relative=path.relative(root,absolute);
-        if(entriesExamined>maxFiles*20){skipped.push({root,path:relative,reason:"entry_scan_limit"});return;}
+        if(entriesExamined>maxFiles*20){skipped.push({root,path:relative,reason:"entry_scan_limit"});scanHalted=true;return;}
         if(entry.isSymbolicLink()){skipped.push({root,path:relative,reason:"symlink"});continue;}
-        if(entry.isDirectory()){if(SKIP.has(entry.name)){skipped.push({root,path:relative,reason:"excluded_directory"});continue;}await walk(absolute);continue;}
+        if(entry.isDirectory()){if(SKIP.has(entry.name)){skipped.push({root,path:relative,reason:"excluded_directory"});continue;}await walk(absolute);if(scanHalted)return;continue;}
         if(!entry.isFile()||(!SOURCE.has(path.extname(entry.name).toLowerCase())&&entry.name.toLowerCase()!=="cmakelists.txt"))continue;
         if(files.length>=maxFiles){skipped.push({root,path:relative,reason:"file_limit"});continue;}
         const stat=await fs.stat(absolute);if(stat.size>maxBytes){skipped.push({root,path:relative,reason:"size_limit"});continue;}
