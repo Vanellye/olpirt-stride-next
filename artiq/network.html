@@ -25,13 +25,12 @@
 <div class="tile"><strong>OG-CORE</strong><span class="muted">Transport registration, discovery and link state.</span></div>
 <div class="tile"><strong>OG-PATH</strong><span class="muted">Authorized upstream selection and failover scoring.</span></div>
 <div class="tile"><strong>OG-MESH</strong><span class="muted">Local node graph and route computation.</span></div>
-<div class="tile"><strong>OG-TUNNEL</strong><span class="muted">ECDH, HKDF, AES-GCM and replay protection.</span></div>
 <div class="tile"><strong>OG-Q</strong><span class="muted">Pluggable entropy boundary with honest source labeling.</span></div>
 <div class="tile"><strong>Part 15 readiness</strong><span class="muted">Software mesh tests; radio transmission remains disabled.</span></div>
 </section>
 <section class="panel">
 <h2>Local verification</h2>
-<p class="muted">The test uses virtual uplinks and virtual mesh nodes, then performs a local encrypted tunnel handshake and entropy check.</p>
+<p class="muted">The test uses virtual uplinks and virtual mesh nodes, then validates the classical entropy adapter. The OG-TUNNEL module and handshake have been detached.</p>
 <button id="runTest">Run local network self-test</button>
 <p id="testStatus" class="pill" role="status">Not run</p>
 <div id="results" aria-live="polite"></div>
@@ -41,8 +40,8 @@
 <ul class="muted">
 <li>Use an existing authorized ISP, cellular or other lawful upstream connection.</li>
 <li>Connect a real transport adapter to an operating-system or server networking layer; this browser workroom cannot enumerate or control radios.</li>
-<li>Deploy a reachable signaling/peer endpoint before establishing a remote tunnel.</li>
-<li>The current ECDH tunnel test validates local encryption only; it does not authenticate peer identity or open a remote socket.</li>
+<li>OTI peer transport is separately scoped to mutual TLS and does not depend on the removed OG-TUNNEL module.</li>
+<li>The removed OG-TUNNEL handshake is not part of this workroom or its self-test.</li>
 <li>Use Part 15 equipment only within applicable authorization, certification and operating rules.</li>
 <li>CBRS transmission remains disabled until the relevant SAS grant and deployment requirements are satisfied.</li>
 </ul>
