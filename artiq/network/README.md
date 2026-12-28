@@ -82,3 +82,13 @@ The bespoke OG-TUNNEL module, its ECDH handshake and its workroom test have been
 Mode A uses an existing lawful upstream. Browser JavaScript cannot enumerate or control cellular/Wi-Fi radios, install kernel routes, create interfaces or prove an ISP path. A production transport adapter must run in an authorized host runtime and connect to an actual upstream interface.
 
 CBRS remains disabled until required SAS authorization and deployment conditions are met. The software mesh and virtual links do not transmit RF.
+
+## Target-device throughput benchmark
+
+On the intended host with Node.js 24.7+:
+
+```sh
+node tools/bench_oti_qrc.mjs 512 4096 8
+```
+
+Arguments are frame count, bytes per frame and bounded encryption concurrency. The benchmark verifies the received bytes before reporting frames/second and MiB/second. Run several trials on the same device and compare against a documented baseline before claiming any speedup. It is a local crypto benchmark, not an internet throughput test.
