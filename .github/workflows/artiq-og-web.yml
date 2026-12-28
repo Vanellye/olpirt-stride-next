@@ -20,3 +20,5 @@ jobs:
       - run: node tools/og-build.js --check
       - run: node tools/test_artiq_og.js
       - run: node tools/test_artiq_studio.js
+      - run: node --check artiq/network/og-console.mjs
+      - run: node --test tools/test_og_network.mjs
