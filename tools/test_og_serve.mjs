@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,4 +54,13 @@ test("local workroom server exposes stable OTI routes and explicit health state"
   const rejected = await fetch(origin + "/workroom", { method: "POST" });
   assert.equal(rejected.status, 405);
   assert.equal(rejected.headers.get("x-content-type-options"), "nosniff");
+});
+
+test("Vercel entry redirects resolve the OTI workroom from either project root", async () => {
+  const rootConfig = JSON.parse(await readFile(resolve(root, "vercel.json"), "utf8"));
+  const artiqConfig = JSON.parse(await readFile(resolve(root, "artiq/vercel.json"), "utf8"));
+  for (const source of ["/workroom", "/workroom/", "/oti", "/oti/"]) {
+    assert.equal(rootConfig.redirects.find(route => route.source === source)?.destination, "/artiq/transient.html");
+    assert.equal(artiqConfig.redirects.find(route => route.source === source)?.destination, "/transient.html");
+  }
 });
