@@ -99,6 +99,8 @@ export function connectOtiQuantumPeer({
     let handshake = null;
     let connected = false;
     let closed = false;
+    let remotePeerId = null;
+    let sendChain = Promise.resolve();
     let timer;
 
     const rejectPending = error => {
@@ -136,21 +138,27 @@ export function connectOtiQuantumPeer({
           (async () => {
             session = await handshake.complete(incoming.response);
             connected = true;
+            remotePeerId = incoming.response.responderId;
             clearTimeout(timer);
             resolve(Object.freeze({
               peerId: incoming.response.responderId,
               suite: session.suite,
-              send: async (payload, { aad = Buffer.alloc(0), timeout = timeoutMs } = {}) => {
-                if (closed || !session) throw fail("channel is closed");
-                const frame = await session.seal(payload, aad);
-                return new Promise((sendResolve, sendReject) => {
+              send: (payload, { aad = Buffer.alloc(0), timeout = timeoutMs } = {}) => {
+                if (closed || !session) return Promise.reject(fail("channel is closed"));
+                let resolveAck;
+                let rejectAck;
+                const acknowledged = new Promise((res, rej) => { resolveAck = res; rejectAck = rej; });
+                sendChain = sendChain.catch(() => {}).then(async () => {
+                  if (closed || !session) throw fail("channel is closed");
+                  const frame = await session.seal(payload, aad);
                   const sendTimer = setTimeout(() => {
                     pending.delete(frame.sequence);
-                    sendReject(fail("acknowledgement timed out"));
+                    rejectAck(fail("acknowledgement timed out"));
                   }, timeout);
-                  pending.set(frame.sequence, { resolve: sendResolve, reject: sendReject, timer: sendTimer });
+                  pending.set(frame.sequence, { resolve: resolveAck, reject: rejectAck, timer: sendTimer });
                   socket.write(encodePeerFrame({ type: "qrc-data", frame }, maxFrameBytes));
-                });
+                }).catch(rejectAck);
+                return acknowledged;
               },
               close: () => shutdown()
             }));
@@ -165,7 +173,7 @@ export function connectOtiQuantumPeer({
             if (!entry) throw fail("unexpected acknowledgement sequence");
             pending.delete(message.sequence);
             clearTimeout(entry.timer);
-            entry.resolve(Object.freeze({ accepted: true, sequence: message.sequence, peerId: incoming.response?.responderId || undefined }));
+            entry.resolve(Object.freeze({ accepted: true, sequence: message.sequence, peerId: remotePeerId }));
           }).catch(shutdown);
         } else if (!session) {
           const error = fail("unexpected handshake response");
