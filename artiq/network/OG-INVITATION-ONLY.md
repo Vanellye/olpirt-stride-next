@@ -25,3 +25,10 @@ The gate accepts a store adapter with an atomic `consume(nonce, expiresAt)` oper
 ## Recovery
 
 If the trust registry, certificate validation, clock, revocation state, or nonce store is unavailable, reject new admission and preserve existing established sessions according to operator policy. Rotate compromised issuer keys and revoke affected invitations. Do not disable the gate to restore availability.
+
+
+## Listener enforcement status
+
+The classic OTI envelope listener supports an optional invitationGate configuration. When configured, it requires an invitation frame before accepting application envelopes and returns an invitation-accepted response only after signature, peer/network binding, certificate fingerprint, expiry and atomic nonce consumption succeed. Configure this gate on every private listener; leaving invitationGate unset retains legacy certificate-pin-only behavior and is not invitation-only.
+
+The quantum-resilient peer listener is not yet wired to this invitation frame. Do not expose that listener as an invitation-only endpoint until equivalent enforcement is integrated and tested there. The gate module and classic listener do not by themselves complete production rollout.
