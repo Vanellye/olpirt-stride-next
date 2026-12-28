@@ -1,4 +1,4 @@
-import { verify as verifySignature, X509Certificate } from "node:crypto";
+import { verify as verifySignature } from "node:crypto";
 
 const fail = reason => Object.freeze({ allowed: false, reason });
 const normalizeFingerprint = value => String(value || "").replaceAll(":", "").toLowerCase();
@@ -18,7 +18,7 @@ function claimsBytes(claims) {
  */
 export async function authorizeInvitedPeer({
   invitation, trustedIssuers, store, networkId, peerId,
-  peerCertificate, tlsAuthorized, now = Date.now()
+  peerCertificateFingerprint, tlsAuthorized, now = Date.now()
 } = {}) {
   if (tlsAuthorized !== true) return fail("mutual_tls_not_authorized");
   if (!invitation || typeof invitation !== "object" || !invitation.claims || typeof invitation.signature !== "string") {
@@ -42,10 +42,8 @@ export async function authorizeInvitedPeer({
   if (c.networkId !== networkId || c.peerId !== peerId) return fail("invitation_subject_mismatch");
   const fingerprint = normalizeFingerprint(c.certificateFingerprint);
   if (!/^[a-f0-9]{64}$/.test(fingerprint)) return fail("invitation_fingerprint_invalid");
-  if (!peerCertificate?.raw) return fail("peer_certificate_missing");
-  let actualFingerprint;
-  try { actualFingerprint = normalizeFingerprint(new X509Certificate(peerCertificate.raw).fingerprint256); }
-  catch { return fail("peer_certificate_invalid"); }
+  if (typeof peerCertificateFingerprint !== "string") return fail("peer_certificate_missing");
+  const actualFingerprint = normalizeFingerprint(peerCertificateFingerprint);
   if (actualFingerprint !== fingerprint) return fail("peer_certificate_mismatch");
 
   const issuerKey = trustedIssuers.get(c.issuer);
