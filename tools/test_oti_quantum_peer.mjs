@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { X509Certificate } from "node:crypto";
+import { X509Certificate, generateKeyPairSync, sign, randomUUID } from "node:crypto";
 import { createOtiQuantumIdentity } from "../artiq/network/oti-quantum-channel.mjs";
 import { createOtiQuantumPeerServer, connectOtiQuantumPeer } from "../artiq/network/oti-quantum-peer.mjs";
 
@@ -29,6 +29,11 @@ test("OTI QRC peer establishes hybrid post-quantum tunnel over pinned mutual TLS
   ]);
   const serverPin = new X509Certificate(serverCert).fingerprint256;
   const clientPin = new X509Certificate(clientCert).fingerprint256;
+  const issuer = generateKeyPairSync("ed25519");
+  const usedNonces = new Set();
+  const claims = { version: "og.invite.v1", issuer: "test-root", networkId: "qrc-test", peerId: "stl-qrc-client", certificateFingerprint: clientPin, role: "member", notBefore: Date.now() - 1000, expiresAt: Date.now() + 60_000, nonce: randomUUID() };
+  const invitationBytes = Buffer.from(JSON.stringify([claims.version, claims.issuer, claims.networkId, claims.peerId, claims.certificateFingerprint.replaceAll(":", "").toLowerCase(), claims.role, claims.notBefore, claims.expiresAt, claims.nonce]));
+  const invitation = { claims, signature: sign(null, invitationBytes, issuer.privateKey).toString("base64url") };
   const alice = createOtiQuantumIdentity({ id: "stl-qrc-client" });
   const bob = createOtiQuantumIdentity({ id: "stl-qrc-server" });
   const received = [];
@@ -37,13 +42,14 @@ test("OTI QRC peer establishes hybrid post-quantum tunnel over pinned mutual TLS
     allowedPeerFingerprints: new Set([clientPin]),
     identity: bob,
     trustedInitiators: new Map([[alice.fingerprint, alice.publicKey]]),
+    invitationGate: { networkId: "qrc-test", trustedIssuers: new Map([["test-root", issuer.publicKey]]), store: { async consume(nonce) { if (usedNonces.has(nonce)) return false; usedNonces.add(nonce); return true; } }, resolvePeerId: async () => "stl-qrc-client", requestApproval: async () => true },
     onMessage: async (payload, meta) => received.push({ payload: payload.toString(), sequence: meta.sequence, aad: meta.aad.toString() })
   });
   t.after(() => server.close());
 
   const client = await connectOtiQuantumPeer({
     host: "127.0.0.1", port: server.address.port,
-    key: clientKey, cert: clientCert, ca, expectedPeerFingerprint: serverPin,
+    key: clientKey, cert: clientCert, ca, expectedPeerFingerprint: serverPin, invitation,
     identity: alice, trustedResponders: new Map([[bob.fingerprint, bob.publicKey]])
   });
   assert.equal(client.suite.includes("MLKEM768"), true);
