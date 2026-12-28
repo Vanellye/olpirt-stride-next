@@ -65,3 +65,45 @@ This is still an in-memory prototype. Production must persist the queue and repl
 - Independent security review and load testing.
 
 OTI is an evolutionary overlay and service-control foundation. It does not create internet access without an actual bearer and authorized upstream.
+
+
+## OTI Quantum-Resilient Channel (QRC)
+
+The removed OG-TUNNEL is not revived. Its replacement is an independently versioned OTI protocol module with a different handshake, trust model and routing boundary.
+
+### Cryptographic profile
+
+- **Key establishment:** ML-KEM-768 encapsulation combined with a fresh ephemeral X25519 agreement. Both secrets are fed into a domain-separated HKDF-SHA-384 schedule.
+- **Peer identity:** ML-DSA-65 signatures authenticate the initiator and responder handshake records. Public-key fingerprints must already exist in operator-controlled trust maps. No trust-on-first-use.
+- **Transcript binding:** signatures cover canonical handshake fields; the response binds the offer digest; traffic keys bind both signed records and both nonces.
+- **Data protection:** separate directional AES-256-GCM keys and nonce prefixes; monotonic per-direction sequence numbers; authenticated protocol metadata; replay rejection.
+- **Binary representation:** raw bytes internally and strict hexadecimal wire fields. The module does not use Base64.
+- **Runtime gate:** Node.js 24.7+ with ML-KEM-768, ML-DSA-65 and the Node KEM API. Unsupported runtimes fail closed; there is no silent downgrade to classical cryptography.
+
+This is a hybrid post-quantum-resistant software profile, not quantum key distribution, quantum randomness, or a claim of immunity to all future cryptanalysis. The X25519 component adds classical diversity to the KEM secret; ML-KEM-768 is the post-quantum component, and ML-DSA-65 supplies post-quantum identity signatures.
+
+### Adaptive path director
+
+OTI-PATH-DIRECTOR tracks observed RTT and loss with exponentially weighted moving averages, then scores eligible routes using estimated capacity, loss, latency, cost and congestion. It can assign batches over multiple authorized hybrid-PQ paths and applies in-flight backpressure. It refuses classical-only, stale, disconnected or unauthorized routes when hybrid-PQ policy is required.
+
+The director returns a routing plan; it does not itself open sockets, install operating-system routes or create bandwidth. A future host transport adapter must execute the plan and feed measured delivery telemetry back into the director.
+
+### Processing and speed policy
+
+- Frame encryption uses bounded asynchronous Web Crypto dispatch.
+- Batch size and concurrency are capped to prevent memory and CPU exhaustion.
+- Each frame has a unique directional sequence and authenticated metadata.
+- Interactive flows can favor low latency; bulk flows can favor estimated goodput.
+- Multipath assignment is policy-based and only uses authenticated, authorized paths.
+- Any claimed acceleration must be established by target-device benchmarks against a single-path baseline. No speed multiplier is assumed.
+
+### Required verification before production
+
+- Known-answer and interoperability vectors for ML-KEM-768 and ML-DSA-65.
+- Independent cryptographic review and downgrade/transcript-confusion testing.
+- Persistent identity enrollment, rotation, revocation and hardware-backed private-key storage.
+- Persistent replay/counter state with crash-safe session recovery.
+- Packet loss, reordering, MTU, congestion, DoS, memory-pressure and multi-path failover testing.
+- Android/Termux target build and device benchmarks.
+- Integration with the OTI mutual-TLS peer carrier and an actual authorized upstream.
+
