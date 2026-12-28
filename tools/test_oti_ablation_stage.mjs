@@ -10,7 +10,7 @@ const graph = {
     { id: "new", path: "new.mjs", sha256: "c".repeat(64) },
     { id: "consumer", path: "consumer.mjs", sha256: "d".repeat(64) }
   ],
-  edges: [{ from: "consumer", to: "old", kind: "static-relative-import" }],
+  edges: [],
   unresolved: []
 };
 const contract = { name: "oti-envelope-v1", tests: [{ id: "roundtrip", status: "passed", evidenceDigest: digest }] };
@@ -43,5 +43,12 @@ test("blocks staging when unresolved dependency evidence touches target", () => 
   const uncertain = { ...graph, unresolved: [{ from: "old", kind: "dynamic-load" }] };
   const result = stageOtiReplacement({ graph: uncertain, targetIds: ["old"], replacementIds: ["new"], contract, verification });
   assert.equal(result.gates.noUnresolvedTargetDependencies, false);
+  assert.equal(result.stage, "evidence-incomplete");
+});
+
+test("blocks staging when a resolved consumer would be stranded", () => {
+  const connected = { ...graph, edges: [{ from: "consumer", to: "old", kind: "static-relative-import" }] };
+  const result = stageOtiReplacement({ graph: connected, targetIds: ["old"], replacementIds: ["new"], contract, verification });
+  assert.equal(result.gates.noStrandedConsumers, false);
   assert.equal(result.stage, "evidence-incomplete");
 });
