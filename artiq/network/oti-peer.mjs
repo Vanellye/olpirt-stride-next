@@ -54,6 +54,7 @@ export async function createOtiPeerServer({
   if (typeof onMessage !== "function") throw new TypeError("onMessage must be a function");
   const pins = new Set([...allowedPeerFingerprints].map(normalizeFingerprint));
   const replayGuard = new ReplayGuard();
+  const pendingIds = new Set();
   const server = tls.createServer({
     key, cert, ca, requestCert: true, rejectUnauthorized: true,
     minVersion: "TLSv1.3", maxVersion: "TLSv1.3"
@@ -74,13 +75,23 @@ export async function createOtiPeerServer({
       Promise.resolve().then(async () => {
         for (const frame of frames) {
           if (frame?.type !== "envelope") throw new Error("Unsupported OTI peer frame");
-          const checked = verifyEnvelope(frame.envelope, { trustedKeys, replayGuard });
+          const checked = verifyEnvelope(frame.envelope, { trustedKeys });
           if (!checked.ok) {
             socket.write(encodePeerFrame({ type: "reject", messageId: frame.envelope?.messageId || null, reason: checked.reason }, maxFrameBytes));
             continue;
           }
-          await onMessage(checked);
-          socket.write(encodePeerFrame({ type: "ack", messageId: checked.messageId, digest: checked.digest }, maxFrameBytes));
+          if (replayGuard.has(checked.messageId) || pendingIds.has(checked.messageId)) {
+            socket.write(encodePeerFrame({ type: "reject", messageId: checked.messageId, reason: "replay" }, maxFrameBytes));
+            continue;
+          }
+          pendingIds.add(checked.messageId);
+          try {
+            await onMessage(checked);
+            if (!replayGuard.accept(checked.messageId, frame.envelope.expiresAt)) throw new Error("Replay ledger commit failed");
+            socket.write(encodePeerFrame({ type: "ack", messageId: checked.messageId, digest: checked.digest }, maxFrameBytes));
+          } finally {
+            pendingIds.delete(checked.messageId);
+          }
         }
       }).catch(() => socket.destroy()).finally(() => {
         if (!socket.destroyed) socket.resume();
