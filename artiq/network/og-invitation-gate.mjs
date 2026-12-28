@@ -18,7 +18,7 @@ function claimsBytes(claims) {
  */
 export async function authorizeInvitedPeer({
   invitation, trustedIssuers, store, networkId, peerId,
-  peerCertificateFingerprint, tlsAuthorized, now = Date.now()
+  peerCertificateFingerprint, tlsAuthorized, requestApproval, now = Date.now()
 } = {}) {
   if (tlsAuthorized !== true) return fail("mutual_tls_not_authorized");
   if (!invitation || typeof invitation !== "object" || !invitation.claims || typeof invitation.signature !== "string") {
@@ -54,6 +54,12 @@ export async function authorizeInvitedPeer({
   if (!signature.length || !verifySignature(null, claimsBytes(c), issuerKey, signature)) {
     return fail("invitation_signature_invalid");
   }
+
+  if (typeof requestApproval !== "function") return fail("operator_approval_unavailable");
+  let approved = false;
+  try { approved = await requestApproval(Object.freeze({ networkId: c.networkId, peerId: c.peerId, role: c.role, issuer: c.issuer, expiresAt: c.expiresAt, certificateFingerprint: fingerprint })); }
+  catch { return fail("operator_approval_unavailable"); }
+  if (approved !== true) return fail("operator_denied_or_not_approved");
 
   let consumed;
   try { consumed = await store.consume(c.nonce, c.expiresAt); }
