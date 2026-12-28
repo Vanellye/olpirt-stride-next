@@ -1,5 +1,6 @@
 import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
+import { authorizeInvitedPeer } from "./og-invitation-gate.mjs";
 import { encodePeerFrame, PeerFrameDecoder } from "./oti-peer.mjs";
 import { createOtiQuantumInitiator, acceptOtiQuantumOffer } from "./oti-quantum-channel.mjs";
 
@@ -13,12 +14,13 @@ const fail = message => new Error("OTI-QRC peer: " + message);
  */
 export async function createOtiQuantumPeerServer({
   host = "127.0.0.1", port = 0, key, cert, ca,
-  allowedPeerFingerprints, identity, trustedInitiators, onMessage = async () => {},
+  allowedPeerFingerprints, identity, trustedInitiators, invitationGate, onMessage = async () => {},
   maxFrameBytes = 1024 * 1024
 } = {}) {
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS credentials and CA are required");
   if (!(allowedPeerFingerprints instanceof Set) || !allowedPeerFingerprints.size) throw new TypeError("Explicit peer certificate pins are required");
   if (!(trustedInitiators instanceof Map)) throw new TypeError("Trusted ML-DSA initiator map is required");
+  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
   if (typeof onMessage !== "function") throw new TypeError("onMessage callback is required");
   const pins = new Set([...allowedPeerFingerprints].map(normalize));
   const seenOffers = new Map();
@@ -29,6 +31,7 @@ export async function createOtiQuantumPeerServer({
     socket.setNoDelay(true);
     let session = null;
     let peerId = null;
+    let admitted = !invitationGate;
     let chain = Promise.resolve();
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
 
@@ -44,6 +47,15 @@ export async function createOtiQuantumPeerServer({
       catch { socket.destroy(); return; }
       for (const incoming of frames) {
         chain = chain.then(async () => {
+          if (!admitted) {
+            if (incoming?.type !== "invitation") throw fail("invitation required before quantum handshake");
+            const peerId = await invitationGate.resolvePeerId(Object.freeze({ fingerprint: pin, certificate: socket.getPeerCertificate(true) }));
+            const admission = await authorizeInvitedPeer({ invitation: incoming.invitation, trustedIssuers: invitationGate.trustedIssuers, store: invitationGate.store, networkId: invitationGate.networkId, peerId, peerCertificateFingerprint: pin, tlsAuthorized: socket.authorized === true });
+            if (!admission.allowed) throw fail("invitation admission denied: " + admission.reason);
+            admitted = true;
+            socket.write(encodePeerFrame({ type: "invitation-accepted", networkId: admission.networkId, peerId: admission.peerId, role: admission.role }, maxFrameBytes));
+            return;
+          }
           if (!session) {
             if (incoming?.type !== "qrc-offer") throw fail("expected signed quantum-resilient handshake offer");
             const now = Date.now();
@@ -85,7 +97,7 @@ export async function createOtiQuantumPeerServer({
 
 /** Connect to one explicitly named peer and return an acknowledged send channel. */
 export function connectOtiQuantumPeer({
-  host, port, key, cert, ca, expectedPeerFingerprint,
+  host, port, key, cert, ca, expectedPeerFingerprint, invitation,
   identity, trustedResponders, timeoutMs = 8000,
   maxFrameBytes = 1024 * 1024
 } = {}) {
@@ -129,7 +141,8 @@ export function connectOtiQuantumPeer({
         const pin = certificate?.raw ? normalize(new X509Certificate(certificate.raw).fingerprint256) : "";
         if (!socket.authorized || pin !== normalize(expectedPeerFingerprint)) throw fail("server certificate pin mismatch");
         handshake = createOtiQuantumInitiator({ identity, trustedResponders });
-        socket.write(encodePeerFrame({ type: "qrc-offer", offer: handshake.offer }, maxFrameBytes));
+        if (invitation) socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
+        else socket.write(encodePeerFrame({ type: "qrc-offer", offer: handshake.offer }, maxFrameBytes));
       } catch (error) {
         if (!connected) reject(error);
         shutdown(error);
@@ -141,6 +154,10 @@ export function connectOtiQuantumPeer({
       try { frames = decoder.push(chunk); }
       catch (error) { if (!connected) reject(error); shutdown(error); return; }
       for (const incoming of frames) {
+        if (!session && incoming?.type === "invitation-accepted" && invitation) {
+          socket.write(encodePeerFrame({ type: "qrc-offer", offer: handshake.offer }, maxFrameBytes));
+          continue;
+        }
         if (!session && incoming?.type === "qrc-response") {
           (async () => {
             session = await handshake.complete(incoming.response);
