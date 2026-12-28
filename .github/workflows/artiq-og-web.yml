@@ -2,9 +2,9 @@ name: ARTIQ Ɣơ Live Web Validation # independent source and browser contract
 on:
   push:
     branches: [feature/artiq-live-og-web]
-    paths: ['artiq/**','tools/og-serve.mjs','tools/test_og_serve.mjs','tools/test_oti_envelope.mjs','tools/test_oti_peer.mjs','tools/test_oti_secure_dtn.mjs','tools/test_oti_quantum_channel.mjs','tools/test_oti_path_director.mjs','tools/test_oti_quantum_peer.mjs','tools/bench_oti_qrc.mjs','tools/og-build*','tools/test_artiq_og.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
+    paths: ['artiq/**','tools/og-serve.mjs','tools/test_og_serve.mjs','tools/test_oti_envelope.mjs','tools/test_oti_peer.mjs','tools/test_oti_secure_dtn.mjs','tools/test_oti_quantum_channel.mjs','tools/test_oti_path_director.mjs','tools/test_oti_quantum_peer.mjs','tools/test_oti_algorithm_switcher.mjs','tools/bench_oti_qrc.mjs','tools/og-build*','tools/test_artiq_og.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
   pull_request:
-    paths: ['artiq/**','tools/og-serve.mjs','tools/test_og_serve.mjs','tools/test_oti_envelope.mjs','tools/test_oti_peer.mjs','tools/test_oti_secure_dtn.mjs','tools/og-build*','tools/test_artiq_og.js','.github/workflows/artiq-og-web.yml']
+    paths: ['artiq/**','tools/og-serve.mjs','tools/test_og_serve.mjs','tools/test_oti_envelope.mjs','tools/test_oti_peer.mjs','tools/test_oti_secure_dtn.mjs','tools/test_oti_algorithm_switcher.mjs','tools/og-build*','tools/test_artiq_og.js','.github/workflows/artiq-og-web.yml']
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -35,7 +35,9 @@ jobs:
       - run: node --check artiq/network/oti-quantum-channel.mjs
       - run: node --check artiq/network/oti-path-director.mjs
       - run: node --check artiq/network/oti-quantum-peer.mjs
+      - run: node --check artiq/network/oti-algorithm-switcher.mjs
       - run: node --test tools/test_oti_quantum_channel.mjs
       - run: node --test tools/test_oti_path_director.mjs
       - run: node --test tools/test_oti_quantum_peer.mjs
+      - run: node --test tools/test_oti_algorithm_switcher.mjs
       - run: node --check tools/bench_oti_qrc.mjs
