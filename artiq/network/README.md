@@ -130,3 +130,17 @@ Run the agility regression suite with:
 ```sh
 node --test tools/test_oti_algorithm_switcher.mjs
 ```
+
+## Dreamer ethic: evolution without semantic drift
+
+OTI's evolution loop is deliberately expansive in discovery and conservative in promotion:
+
+1. **Dream** — generate multiple candidate paths, cryptographic profiles and transport optimizations without changing the active contract.
+2. **Model** — state invariants first: identity, message meaning, provenance, expiry, ordering, acknowledgement and authorization must survive a profile change.
+3. **Build** — implement each candidate behind a typed adapter in an isolated branch or module.
+4. **Challenge** — run negative tests, independent implementation checks, protocol interoperability, key lifecycle review, load tests and target-device benchmarks.
+5. **Attest** — bind results to source revision, profile fingerprint, test evidence and an enrolled signing authority.
+6. **Evolve** — promote only a validated profile through a signed, monotonic epoch transition; retain a bounded compatibility window for peer convergence.
+7. **Recover** — if the next profile cannot be activated safely, preserve the last trusted state or fail closed. Never silently downgrade after a compromise signal.
+
+The dream phase may explore widely; the production path advances only when evidence supports it. This keeps the service's meaning stable while its implementation evolves.
