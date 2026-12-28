@@ -60,6 +60,8 @@ test("critical signed secret-observation event rotates to a prequalified adapter
   assert.equal(switcher.state.semanticContract, before.semanticContract);
   assert.equal(adapters.get("OTI-QRC-02").active, true);
   assert.equal(adapters.get("OTI-QRC-01").active, false);
+  const sealed = await switcher.seal(Buffer.from("same-meaning-payload"));
+  assert.deepEqual(await switcher.open(sealed), Buffer.from("same-meaning-payload"));
 });
 
 test("routine observation and ordinary logs do not trigger rotation", { skip: !supported }, async () => {
