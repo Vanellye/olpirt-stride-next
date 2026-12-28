@@ -23,6 +23,12 @@ const canonical = value => {
   return JSON.stringify(value);
 };
 const fingerprint = key => sha256(key.export({ type: "spki", format: "der" })).toString("hex");
+const assertIdentity = identity => {
+  if (!identity?.id || typeof identity.id !== "string" || !identity.privateKey || !identity.publicKey) throw new TypeError("A provisioned OTI ML-DSA identity is required");
+  if (identity.publicKey.asymmetricKeyType !== "ml-dsa-65" || identity.privateKey.asymmetricKeyType !== "ml-dsa-65") throw new TypeError("OTI identity must use ML-DSA-65");
+  const actual = fingerprint(identity.publicKey);
+  if (actual !== identity.fingerprint || pubDerHex(identity.publicKey) !== identity.publicKeyHex) throw new Error("OTI identity metadata does not match its public key");
+};
 const pubDerHex = key => key.export({ type: "spki", format: "der" }).toString("hex");
 const importPublic = value => createPublicKey({ key: unhex(value), type: "spki", format: "der" });
 const signed = (fields, privateKey) => ({ ...fields, signatureHex: sign(null, Buffer.from(canonical(fields)), privateKey).toString("hex") });
@@ -157,7 +163,7 @@ export function createOtiQuantumIdentity({ id } = {}) {
  * fingerprints to ML-DSA-65 public KeyObjects. No automatic trust-on-first-use.
  */
 export function createOtiQuantumInitiator({ identity, trustedResponders, now = nowMs(), maxClockSkewMs = 120_000 } = {}) {
-  if (!identity?.privateKey || !identity?.publicKeyHex) throw new TypeError("A provisioned OTI ML-DSA identity is required");
+  assertIdentity(identity);
   if (!(trustedResponders instanceof Map)) throw new TypeError("trustedResponders Map is required");
   const kem = generateKeyPairSync("ml-kem-768");
   const dh = generateKeyPairSync("x25519");
@@ -179,7 +185,8 @@ export function createOtiQuantumInitiator({ identity, trustedResponders, now = n
       if (response?.version !== VERSION || response?.suite !== SUITE) throw new Error("Unsupported OTI handshake suite");
       assertTime(response.createdAt, nowMs(), maxClockSkewMs);
       const responderKey = trustedResponders.get(response.responderKeyId);
-      if (!responderKey || fingerprint(responderKey) !== response.responderKeyId) throw new Error("Responder identity is not enrolled");
+      if (!responderKey || responderKey.asymmetricKeyType !== "ml-dsa-65" || fingerprint(responderKey) !== response.responderKeyId) throw new Error("Responder identity is not enrolled");
+      if (fingerprint(importPublic(response.responderKeyHex)) !== response.responderKeyId) throw new Error("Responder key fingerprint mismatch");
       if (response.offerDigest !== hashRecord(offer).toString("hex")) throw new Error("Handshake transcript mismatch");
       if (!verifySigned(response, responderKey)) throw new Error("Responder ML-DSA signature invalid");
       const dhSecret = diffieHellman({ privateKey: dh.privateKey, publicKey: importPublic(response.dhPublicKeyHex) });
@@ -194,12 +201,12 @@ export function createOtiQuantumInitiator({ identity, trustedResponders, now = n
 
 /** Responder authenticates the initiator before deriving any session keys. */
 export async function acceptOtiQuantumOffer(offer, { identity, trustedInitiators, now = nowMs(), maxClockSkewMs = 120_000 } = {}) {
-  if (!identity?.privateKey || !identity?.publicKeyHex) throw new TypeError("A provisioned OTI ML-DSA identity is required");
+  assertIdentity(identity);
   if (!(trustedInitiators instanceof Map)) throw new TypeError("trustedInitiators Map is required");
   if (offer?.version !== VERSION || offer?.suite !== SUITE) throw new Error("Unsupported OTI handshake suite");
   assertTime(offer.createdAt, now, maxClockSkewMs);
   const initiatorKey = trustedInitiators.get(offer.initiatorKeyId);
-  if (!initiatorKey || fingerprint(initiatorKey) !== offer.initiatorKeyId) throw new Error("Initiator identity is not enrolled");
+  if (!initiatorKey || initiatorKey.asymmetricKeyType !== "ml-dsa-65" || fingerprint(initiatorKey) !== offer.initiatorKeyId) throw new Error("Initiator identity is not enrolled");
   if (fingerprint(importPublic(offer.initiatorKeyHex)) !== offer.initiatorKeyId) throw new Error("Initiator key fingerprint mismatch");
   if (!verifySigned(offer, initiatorKey)) throw new Error("Initiator ML-DSA signature invalid");
 
