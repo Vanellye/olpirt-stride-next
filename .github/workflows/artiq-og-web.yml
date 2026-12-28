@@ -23,3 +23,5 @@ jobs:
       - run: node --check artiq/network/og-console.mjs
       - run: node --check tools/og-serve.mjs
       - run: node --test tools/test_og_network.mjs
+      - run: node --check artiq/network/oti-console.mjs
+      - run: node --test tools/test_oti_network.mjs
