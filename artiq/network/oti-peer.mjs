@@ -52,7 +52,7 @@ export async function createOtiPeerServer({
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS key, certificate and CA are required");
   if (!(allowedPeerFingerprints instanceof Set) || allowedPeerFingerprints.size === 0) throw new TypeError("An explicit peer certificate fingerprint allowlist is required");
   if (!(trustedKeys instanceof Map)) throw new TypeError("An operator-controlled trustedKeys Map is required");
-  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function" || typeof invitationGate.requestApproval !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
+  if (!invitationGate || !invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function" || typeof invitationGate.requestApproval !== "function") throw new TypeError("A mandatory invitation gate, trusted issuers, atomic store, peer resolver and operator approval are required");
   if (typeof onMessage !== "function") throw new TypeError("onMessage must be a function");
   const pins = new Set([...allowedPeerFingerprints].map(normalizeFingerprint));
   const replayGuard = new ReplayGuard();
@@ -61,14 +61,15 @@ export async function createOtiPeerServer({
     key, cert, ca, requestCert: true, rejectUnauthorized: true,
     minVersion: "TLSv1.3", maxVersion: "TLSv1.3"
   }, socket => {
+    let fingerprint = "";
     try {
       const peer = socket.getPeerCertificate(true);
-      const fingerprint = peer?.raw ? normalizeFingerprint(new X509Certificate(peer.raw).fingerprint256) : "";
+      fingerprint = peer?.raw ? normalizeFingerprint(new X509Certificate(peer.raw).fingerprint256) : "";
       if (!socket.authorized || !pins.has(fingerprint)) { socket.destroy(); return; }
     } catch { socket.destroy(); return; }
 
     const peerFingerprint = fingerprint;
-    let admitted = !invitationGate;
+    let admitted = false;
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
     socket.on("data", chunk => {
       let frames;
@@ -134,7 +135,7 @@ export function sendOtiPeerEnvelope({
   timeoutMs = 5000, maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
 } = {}) {
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) return Promise.reject(new TypeError("Explicit peer host and valid port are required"));
-  if (!key || !cert || !ca || !expectedPeerFingerprint || !envelope) return Promise.reject(new TypeError("Client credentials, peer pin and signed envelope are required"));
+  if (!key || !cert || !ca || !expectedPeerFingerprint || !envelope || !invitation) return Promise.reject(new TypeError("Client credentials, peer pin, signed envelope and invitation are required"));
   return new Promise((resolve, reject) => {
     let settled = false;
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
@@ -158,14 +159,13 @@ export function sendOtiPeerEnvelope({
           finish(new Error("OTI peer certificate trust check failed"));
           return;
         }
-        if (invitation) socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
-        else socket.write(encodePeerFrame({ type: "envelope", envelope }, maxFrameBytes));
+        socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
       } catch (error) { finish(error); }
     });
     socket.on("data", chunk => {
       try {
         for (const frame of decoder.push(chunk)) {
-          if (frame?.type === "invitation-accepted" && invitation) {
+          if (frame?.type === "invitation-accepted") {
             socket.write(encodePeerFrame({ type: "envelope", envelope }, maxFrameBytes));
           } else if (frame?.type === "ack" && frame.messageId === envelope.messageId && frame.digest === envelope.digest) {
             finish(null, Object.freeze({ accepted: true, messageId: frame.messageId, digest: frame.digest }));
