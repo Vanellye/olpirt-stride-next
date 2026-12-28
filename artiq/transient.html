@@ -30,8 +30,8 @@
 <div class="tile"><strong>OTI-QRC-10 · Granite-AES-Dual</strong><span class="muted">ML-KEM-1024 + X448 · ML-DSA-87 + SLH-DSA-256s · AES-256-GCM</span></div>
 <div class="tile"><strong>OTI-QRC-11 · Granite-Stream-Dual</strong><span class="muted">ML-KEM-1024 + X448 · ML-DSA-87 + SLH-DSA-256s · ChaCha20-Poly1305</span></div>
 </div>
-<p class="muted">Runtime status: OTI-QRC-01 is the only profile currently implemented in this branch. The remaining ten are design catalogue entries and cannot be activated until their runtime adapters pass independent security and interoperability validation.</p>
-<p class="muted">Rotation sequence: signed observer evidence → policy-authority approval → monotonic epoch transition → adapter activation → old adapter retirement. No downgrade; same OTI semantic contract.</p>
+<p class="muted">Runtime status: OTI-QRC-01 is the only profile currently implemented in this branch. The remaining ten are design catalogue entries and cannot be activated until their runtime adapters pass independent security and interoperability validation and carry a current signed attestation bound to the profile fingerprint.</p>
+<p class="muted">Rotation sequence: signed observer evidence → policy-authority approval → signed adapter-validation attestation → monotonic epoch transition → adapter activation → old adapter retirement. No downgrade; same OTI semantic contract.</p>
 </section>
 <section class="panel">
 <h2>OTI Quantum-Resilient Channel</h2>
