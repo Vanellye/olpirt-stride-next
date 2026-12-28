@@ -95,7 +95,7 @@ export class OtiPathDirector {
 
   plan({ bytes, flow = "interactive", now = Date.now(), staleAfterMs = 15_000 } = {}) {
     if (!Number.isSafeInteger(bytes) || bytes < 1) throw new RangeError("A positive safe-integer payload size is required");
-    const ranked = this.rank({ now, staleAfterMs }).filter(x => x.eligible);
+    const ranked = this.rank({ now, staleAfterMs }).filter(x => x.eligible && this.#paths.get(x.id).maxInFlightBytes - this.#paths.get(x.id).inFlightBytes >= bytes);
     if (!ranked.length) return Object.freeze({ selected: null, reason: this.requireHybridPostQuantum ? "no-authorized-hybrid-pq-path" : "no-authorized-live-path", ranked });
     // Interactive flows favor low RTT; bulk flows favor estimated goodput.
     const candidates = ranked.map(path => ({
@@ -120,22 +120,30 @@ export class OtiPathDirector {
     if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 64) throw new RangeError("Concurrency must be 1..64");
     const ranked = this.rank({ now }).filter(x => x.eligible);
     if (!ranked.length) return Object.freeze({ assignments: [], reason: this.requireHybridPostQuantum ? "no-authorized-hybrid-pq-path" : "no-authorized-live-path" });
-    const weights = ranked.map(path => Math.max(0.001, path.score));
-    const total = weights.reduce((a, b) => a + b, 0);
-    const assignments = items.map((item, index) => {
+    const remaining = new Map(ranked.map(path => {
+      const state = this.#paths.get(path.id);
+      return [path.id, state.maxInFlightBytes - state.inFlightBytes];
+    }));
+    const assignments = [];
+    for (let index = 0; index < items.length; index++) {
+      const size = Number.isSafeInteger(items[index]?.bytes) && items[index].bytes > 0 ? items[index].bytes : 1;
+      const candidates = ranked.filter(path => remaining.get(path.id) >= size);
+      if (!candidates.length) break;
+      const weights = candidates.map(path => Math.max(0.001, path.score) * Math.max(0.001, remaining.get(path.id)));
+      const total = weights.reduce((a, b) => a + b, 0);
       const ticket = ((index + this.#cursor) % 10000) / 10000 * total;
       let sum = 0;
-      let chosen = ranked[0];
-      for (let i = 0; i < ranked.length; i++) {
+      let chosen = candidates[candidates.length - 1];
+      for (let i = 0; i < candidates.length; i++) {
         sum += weights[i];
-        if (ticket <= sum) { chosen = ranked[i]; break; }
+        if (ticket <= sum) { chosen = candidates[i]; break; }
       }
-      const size = Number.isSafeInteger(item?.bytes) && item.bytes > 0 ? item.bytes : 1;
+      remaining.set(chosen.id, remaining.get(chosen.id) - size);
       this.#paths.get(chosen.id).inFlightBytes += size;
-      return Object.freeze({ index, pathId: chosen.id, bytes: size, security: chosen.security, lane: index % concurrency });
-    });
+      assignments.push(Object.freeze({ index, pathId: chosen.id, bytes: size, security: chosen.security, lane: index % concurrency }));
+    }
     this.#cursor = (this.#cursor + items.length) % 10000;
-    return Object.freeze({ assignments, concurrency, pathsUsed: [...new Set(assignments.map(x => x.pathId))] });
+    return Object.freeze({ assignments, unassigned: items.length - assignments.length, concurrency, pathsUsed: [...new Set(assignments.map(x => x.pathId))] });
   }
 
   release(id, bytes) {
