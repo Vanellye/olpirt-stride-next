@@ -21,6 +21,7 @@ export async function createOtiQuantumPeerServer({
   if (!(trustedInitiators instanceof Map)) throw new TypeError("Trusted ML-DSA initiator map is required");
   if (typeof onMessage !== "function") throw new TypeError("onMessage callback is required");
   const pins = new Set([...allowedPeerFingerprints].map(normalize));
+  const seenOffers = new Map();
   const server = tls.createServer({
     key, cert, ca, requestCert: true, rejectUnauthorized: true,
     minVersion: "TLSv1.3", maxVersion: "TLSv1.3"
@@ -45,7 +46,12 @@ export async function createOtiQuantumPeerServer({
         chain = chain.then(async () => {
           if (!session) {
             if (incoming?.type !== "qrc-offer") throw fail("expected signed quantum-resilient handshake offer");
+            const now = Date.now();
+            for (const [id, expiry] of seenOffers) if (expiry <= now) seenOffers.delete(id);
+            const replayId = String(incoming.offer?.initiatorKeyId || "") + ":" + String(incoming.offer?.nonceHex || "");
+            if (!incoming.offer?.nonceHex || seenOffers.has(replayId) || seenOffers.size >= 100_000) throw fail("replayed handshake offer or replay ledger capacity reached");
             const accepted = await acceptOtiQuantumOffer(incoming.offer, { identity, trustedInitiators });
+            seenOffers.set(replayId, now + 120_000);
             session = accepted.session;
             peerId = incoming.offer.initiatorId;
             socket.write(encodePeerFrame({ type: "qrc-response", response: accepted.response }, maxFrameBytes));
@@ -101,6 +107,7 @@ export function connectOtiQuantumPeer({
     let closed = false;
     let remotePeerId = null;
     let sendChain = Promise.resolve();
+    let receiveChain = Promise.resolve();
     let timer;
 
     const rejectPending = error => {
@@ -166,7 +173,8 @@ export function connectOtiQuantumPeer({
           continue;
         }
         if (session && incoming?.type === "qrc-ack" && incoming.frame) {
-          session.open(incoming.frame).then(plain => {
+          receiveChain = receiveChain.then(async () => {
+            const plain = await session.open(incoming.frame);
             const message = JSON.parse(plain.toString("utf8"));
             if (message?.type !== "ack" || typeof message.sequence !== "string") throw fail("invalid authenticated acknowledgement");
             const entry = pending.get(message.sequence);
