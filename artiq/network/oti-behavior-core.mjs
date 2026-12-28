@@ -3,12 +3,12 @@ import path from "node:path";
 const patterns = {
   js: {
     declarations: [/\bexport\s+(?:async\s+)?function\s+([\w$]+)/g,/\bexport\s+(?:const|let|var|class)\s+([\w$]+)/g,/\b(?:async\s+)?function\s+([\w$]+)\s*\(/g,/\bclass\s+([\w$]+)/g],
-    entry: [/\b(?:main|start|bootstrap|init|run)\s*\(/g,/\b(?:createServer|listen)\s*\(/g],
+    entry: [/\b(main|start|bootstrap|init|run)\s*\(/g,/\b(createServer|listen)\s*\(/g],
     effects: [/\b(?:localStorage|sessionStorage|indexedDB)\s*\./g,/\b(?:writeFile|appendFile|rename|unlink|mkdir)\s*\(/g,/\b(?:fetch|WebSocket|EventSource)\s*\(/g,/\b(?:setItem|put|insert|update|delete)\s*\(/g]
   },
   jvm: {
     declarations: [/\b(?:public|protected|private)?\s*(?:static\s+)?(?:suspend\s+)?(?:fun|void|int|long|boolean|String|[A-Z][\w<>?, ]+)\s+([\w$]+)\s*\(/g,/\bclass\s+([\w$]+)/g],
-    entry: [/\bfun\s+main\s*\(/g,/\bstatic\s+void\s+main\s*\(/g,/\b(?:onCreate|onStartCommand|onReceive|doWork)\s*\(/g],
+    entry: [/\bfun\s+(main)\s*\(/g,/\bstatic\s+void\s+(main)\s*\(/g,/\b(onCreate|onStartCommand|onReceive|doWork)\s*\(/g],
     effects: [/\b(?:SharedPreferences|DataStore|SQLiteDatabase|RoomDatabase)\b/g,/\b(?:FileOutputStream|FileWriter|Files\.write)\b/g,/\b(?:HttpURLConnection|OkHttpClient|Retrofit)\b/g,/\b(?:insert|update|delete|commit)\s*\(/g]
   },
   native: {
