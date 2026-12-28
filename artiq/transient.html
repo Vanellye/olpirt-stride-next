@@ -15,6 +15,25 @@
 <section class="panel"><h2>Run OTI local evolution demo</h2><p class="muted">Uses virtual test contacts and sample frames. No RF receiver, live provider, internet route or subscriber service is activated.</p><button id="run">Run OTI demo</button><p id="state" class="pill">Not run</p><div id="out" aria-live="polite"></div></section>
 <section class="panel"><h2>New information layers</h2><p><b>Ɣơ semantic layer</b> → typed symbols and meaning</p><p><b>Structured transient layer</b> → frames, provenance, expiry and content identity</p><p><b>Classical transport layer</b> → bits, packets, error correction and routing</p><p><b>Physical layer</b> → optical, copper, RF or other actual medium</p><p><b>Quantum research interface</b> → future separately verified quantum-device services; no quantum transmission is claimed by this prototype.</p></section>
 <section class="panel">
+<h2>OTI Cryptographic Agility · 11 profiles</h2>
+<p class="muted">One semantic contract, eleven standardized algorithm compositions. Rotation is driven by signed critical-exposure evidence and a separate signed policy-authority approval. Ordinary observation and routine logs do not trigger churn.</p>
+<div class="grid">
+<div class="tile"><strong>OTI-QRC-01 · Aegis-Hybrid</strong><span class="muted">ML-KEM-768 + X25519 · ML-DSA-65 · AES-256-GCM · HKDF-SHA-384</span></div>
+<div class="tile"><strong>OTI-QRC-02 · Citadel-Hybrid</strong><span class="muted">ML-KEM-1024 + X448 · ML-DSA-87 · AES-256-GCM · HKDF-SHA-512</span></div>
+<div class="tile"><strong>OTI-QRC-03 · Obsidian-Dual-Sign</strong><span class="muted">ML-KEM-768 + X25519 · ML-DSA-65 + SLH-DSA-128s · ChaCha20-Poly1305</span></div>
+<div class="tile"><strong>OTI-QRC-04 · Granite-Dual-Sign</strong><span class="muted">ML-KEM-1024 + X448 · ML-DSA-87 + SLH-DSA-256s · ChaCha20-Poly1305</span></div>
+<div class="tile"><strong>OTI-QRC-05 · Sentry-Hash-Sign</strong><span class="muted">ML-KEM-768 + X25519 · SLH-DSA-128s · AES-256-GCM</span></div>
+<div class="tile"><strong>OTI-QRC-06 · Bastion-Hash-Sign</strong><span class="muted">ML-KEM-1024 + X448 · SLH-DSA-256s · AES-256-GCM</span></div>
+<div class="tile"><strong>OTI-QRC-07 · Aegis-Stream</strong><span class="muted">ML-KEM-768 + X25519 · ML-DSA-65 · ChaCha20-Poly1305</span></div>
+<div class="tile"><strong>OTI-QRC-08 · Citadel-Stream</strong><span class="muted">ML-KEM-1024 + X448 · ML-DSA-87 · ChaCha20-Poly1305</span></div>
+<div class="tile"><strong>OTI-QRC-09 · Obsidian-AES-Dual</strong><span class="muted">ML-KEM-768 + X25519 · ML-DSA-65 + SLH-DSA-128s · AES-256-GCM</span></div>
+<div class="tile"><strong>OTI-QRC-10 · Granite-AES-Dual</strong><span class="muted">ML-KEM-1024 + X448 · ML-DSA-87 + SLH-DSA-256s · AES-256-GCM</span></div>
+<div class="tile"><strong>OTI-QRC-11 · Granite-Stream-Dual</strong><span class="muted">ML-KEM-1024 + X448 · ML-DSA-87 + SLH-DSA-256s · ChaCha20-Poly1305</span></div>
+</div>
+<p class="muted">Runtime status: OTI-QRC-01 is the only profile currently implemented in this branch. The remaining ten are design catalogue entries and cannot be activated until their runtime adapters pass independent security and interoperability validation.</p>
+<p class="muted">Rotation sequence: signed observer evidence → policy-authority approval → monotonic epoch transition → adapter activation → old adapter retirement. No downgrade; same OTI semantic contract.</p>
+</section>
+<section class="panel">
 <h2>OTI Quantum-Resilient Channel</h2>
 <p class="muted">The old OG-TUNNEL handshake is detached. Its replacement uses ML-KEM-768 + X25519 key establishment, ML-DSA-65 identity signatures, HKDF-SHA-384, AES-256-GCM frames and pinned TLS 1.3 peer sockets. This is post-quantum-resistant cryptography, not quantum key distribution.</p>
 <div class="grid">
