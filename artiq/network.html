@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111329">
+<meta name="description" content="7'OG software-defined network core and local mesh test workroom.">
+<title>7'OG · Smoothware Network Workroom</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1020;--panel:#171b31;--line:#303653;--ink:#f3f1ff;--muted:#a7abc4;--violet:#b89aff;--mint:#9ce5d1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#29224b 0,transparent 42%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}.top{display:flex;gap:16px;align-items:center;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}a{color:var(--mint)}main{max-width:1100px;margin:auto;padding:26px clamp(16px,4vw,48px)}h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:8px 0}.muted{color:var(--muted)}.eyebrow{color:var(--mint);font-size:11px;letter-spacing:.16em;font-weight:700}.panel{background:linear-gradient(145deg,#1a1f37,#14182b);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.tile{border:1px solid var(--line);border-radius:12px;padding:14px;background:#11162a}.tile strong{display:block}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:12px;color:var(--mint)}button{border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(110deg,#8f72ce,#4e9b9d);color:#101326;font-weight:750;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.result{border-left:3px solid var(--mint);padding:10px 12px;margin:10px 0;background:#11162a;border-radius:8px}.result p{margin:4px 0 0;color:var(--muted);font-size:13px}.result.error{border-color:#ff8c8c}.foot{font-size:12px;color:var(--muted);margin-top:24px}@media(max-width:600px){.top{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="top"><strong>7'OG · SMOOTHWARE</strong><a href="index.html">Return to ARTIQ studio</a><span class="pill">Mode A · existing upstream</span></header>
+<main>
+<p class="eyebrow">ST. LOUIS FIRST · SOFTWARE-DEFINED NETWORK</p>
+<h1>Network workroom.</h1>
+<p class="muted">Build and validate the network control plane independently of CBRS hardware. This workroom runs local software simulations and cryptographic self-tests; it does not activate radio equipment or create an internet uplink.</p>
+<section class="panel">
+<h2>Mode A · browser connectivity observation</h2>
+<p id="browserState" class="pill">Checking browser network state…</p>
+<p class="muted">The browser online flag is only a device/browser hint. It does not prove that an upstream ISP, public internet route, DNS, or remote peer is reachable.</p>
+</section>
+<section class="grid">
+<div class="tile"><strong>OG-CORE</strong><span class="muted">Transport registration, discovery and link state.</span></div>
+<div class="tile"><strong>OG-PATH</strong><span class="muted">Authorized upstream selection and failover scoring.</span></div>
+<div class="tile"><strong>OG-MESH</strong><span class="muted">Local node graph and route computation.</span></div>
+<div class="tile"><strong>OG-TUNNEL</strong><span class="muted">ECDH, HKDF, AES-GCM and replay protection.</span></div>
+<div class="tile"><strong>OG-Q</strong><span class="muted">Pluggable entropy boundary with honest source labeling.</span></div>
+<div class="tile"><strong>Part 15 readiness</strong><span class="muted">Software mesh tests; radio transmission remains disabled.</span></div>
+</section>
+<section class="panel">
+<h2>Local verification</h2>
+<p class="muted">The test uses virtual uplinks and virtual mesh nodes, then performs a local encrypted tunnel handshake and entropy check.</p>
+<button id="runTest">Run local network self-test</button>
+<p id="testStatus" class="pill" role="status">Not run</p>
+<div id="results" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>Mode A live-service boundary</h2>
+<ul class="muted">
+<li>Use an existing authorized ISP, cellular or other lawful upstream connection.</li>
+<li>Connect a real transport adapter to an operating-system or server networking layer; this browser workroom cannot enumerate or control radios.</li>
+<li>Deploy a reachable signaling/peer endpoint before establishing a remote tunnel.</li>
+<li>Use Part 15 equipment only within applicable authorization, certification and operating rules.</li>
+<li>CBRS transmission remains disabled until the relevant SAS grant and deployment requirements are satisfied.</li>
+</ul>
+</section>
+<p class="foot">7'OG prototype · software-only validation · no live ISP service, radio transmission, remote peer or quantum hardware is claimed.</p>
+</main>
+<script type="module" src="./network/og-console.mjs"></script>
+</body>
+</html>
