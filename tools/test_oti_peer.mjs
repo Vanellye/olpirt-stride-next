@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { generateKeyPairSync, X509Certificate } from "node:crypto";
+import { generateKeyPairSync, X509Certificate, sign } from "node:crypto";
 import { createEnvelope } from "../artiq/network/oti-envelope.mjs";
 import { encodePeerFrame, PeerFrameDecoder, createOtiPeerServer, sendOtiPeerEnvelope } from "../artiq/network/oti-peer.mjs";
 
@@ -59,6 +59,13 @@ test("OTI peer delivers signed envelopes over pinned mutual TLS and rejects repl
   const serverFingerprint = new X509Certificate(serverCert).fingerprint256;
   const clientFingerprint = new X509Certificate(clientCert).fingerprint256;
   const identity = generateKeyPairSync("ed25519");
+  const issuer = generateKeyPairSync("ed25519");
+  const usedNonces = new Set();
+  const makeInvitation = () => {
+    const claims = { version: "og.invite.v1", issuer: "test-root", networkId: "oti-test", peerId: "stl-peer-client", certificateFingerprint: clientFingerprint, role: "member", notBefore: Date.now() - 1000, expiresAt: Date.now() + 60_000, nonce: crypto.randomUUID() };
+    const bytes = Buffer.from(JSON.stringify([claims.version, claims.issuer, claims.networkId, claims.peerId, claims.certificateFingerprint.replaceAll(":", "").toLowerCase(), claims.role, claims.notBefore, claims.expiresAt, claims.nonce]));
+    return { claims, signature: sign(null, bytes, issuer.privateKey).toString("base64url") };
+  };
   const envelope = createEnvelope({ payload: "authenticated OTI peer payload", senderId: "stl-peer-a", privateKey: identity.privateKey });
   let failOnce = true;
   const received = [];
@@ -70,6 +77,7 @@ test("OTI peer delivers signed envelopes over pinned mutual TLS and rejects repl
     ca,
     allowedPeerFingerprints: new Set([clientFingerprint]),
     trustedKeys: new Map([[envelope.keyId, identity.publicKey]]),
+    invitationGate: { networkId: "oti-test", trustedIssuers: new Map([["test-root", issuer.publicKey]]), store: { async consume(nonce) { if (usedNonces.has(nonce)) return false; usedNonces.add(nonce); return true; } }, resolvePeerId: async () => "stl-peer-client", requestApproval: async () => true },
     onMessage: async message => {
       if (failOnce) { failOnce = false; throw new Error("temporary application failure"); }
       received.push(message.payload.toString());
@@ -84,6 +92,7 @@ test("OTI peer delivers signed envelopes over pinned mutual TLS and rejects repl
     cert: clientCert,
     ca,
     expectedPeerFingerprint: serverFingerprint,
+    invitation: makeInvitation(),
     envelope
   });
 
