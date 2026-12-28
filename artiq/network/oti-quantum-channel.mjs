@@ -11,7 +11,8 @@ const MAX_FRAME_BYTES = 1024 * 1024;
 const LIVE_QRC_SESSIONS = new WeakSet();
 const nowMs = () => Date.now();
 const hex = bytes => Buffer.from(bytes).toString("hex");
-const unhex = value => {
+const unhex = (value, { allowEmpty = false } = {}) => {
+  if (allowEmpty && value === "") return Buffer.alloc(0);
   if (typeof value !== "string" || value.length % 2 || !/^(?:[0-9a-f]{2})+$/i.test(value)) {
     throw new TypeError("Malformed hexadecimal field");
   }
@@ -96,7 +97,7 @@ async function makeSession(material, role) {
     const sequence = BigInt(frame.sequence);
     if (sequence <= received || sequence > 0xffffffffffffffffn) throw new Error("Replay or invalid sequence rejected");
     const encrypted = unhex(frame.ciphertextHex);
-    const aad = unhex(frame.aadHex);
+    const aad = unhex(frame.aadHex, { allowEmpty: true });
     if (encrypted.length < 17 || encrypted.length > MAX_FRAME_BYTES + 16) throw new Error("Frame size policy rejected");
     const header = Buffer.from(canonical({ version: VERSION, suite: SUITE, sequence: frame.sequence, aadHex: frame.aadHex }));
     const plain = await webcrypto.subtle.decrypt(
