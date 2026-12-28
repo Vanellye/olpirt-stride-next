@@ -54,7 +54,8 @@ test("runtime callback failure returns bounded 503 instead of crashing the reque
   await withServer(async base => {
     const serverToken = TOKEN;
     const response = await fetch(base + "/v1/status", { headers: { Authorization: "Bearer " + serverToken } });
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "runtime_state_unavailable" });
   }, { getRuntimeState: async () => { throw new Error("private runtime detail"); } });
 });
 
