@@ -130,7 +130,7 @@ export async function createOtiPeerServer({
 
 /** Send one signed envelope to an explicitly named mutual-TLS peer. */
 export function sendOtiPeerEnvelope({
-  host, port, key, cert, ca, expectedPeerFingerprint, envelope,
+  host, port, key, cert, ca, expectedPeerFingerprint, envelope, invitation,
   timeoutMs = 5000, maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
 } = {}) {
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) return Promise.reject(new TypeError("Explicit peer host and valid port are required"));
@@ -158,13 +158,16 @@ export function sendOtiPeerEnvelope({
           finish(new Error("OTI peer certificate trust check failed"));
           return;
         }
-        socket.write(encodePeerFrame({ type: "envelope", envelope }, maxFrameBytes));
+        if (invitation) socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
+        else socket.write(encodePeerFrame({ type: "envelope", envelope }, maxFrameBytes));
       } catch (error) { finish(error); }
     });
     socket.on("data", chunk => {
       try {
         for (const frame of decoder.push(chunk)) {
-          if (frame?.type === "ack" && frame.messageId === envelope.messageId && frame.digest === envelope.digest) {
+          if (frame?.type === "invitation-accepted" && invitation) {
+            socket.write(encodePeerFrame({ type: "envelope", envelope }, maxFrameBytes));
+          } else if (frame?.type === "ack" && frame.messageId === envelope.messageId && frame.digest === envelope.digest) {
             finish(null, Object.freeze({ accepted: true, messageId: frame.messageId, digest: frame.digest }));
           } else if (frame?.type === "reject") {
             finish(new Error("OTI peer rejected envelope: " + String(frame.reason || "unspecified")));
