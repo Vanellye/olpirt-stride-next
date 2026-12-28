@@ -1,6 +1,7 @@
 import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
 import { ReplayGuard, verifyEnvelope } from "./oti-envelope.mjs";
+import { authorizeInvitedPeer } from "./og-invitation-gate.mjs";
 
 const DEFAULT_MAX_FRAME_BYTES = 1024 * 1024;
 const normalizeFingerprint = value => String(value || "").replaceAll(":", "").toLowerCase();
@@ -45,12 +46,13 @@ export class PeerFrameDecoder {
  */
 export async function createOtiPeerServer({
   host = "127.0.0.1", port = 0, key, cert, ca,
-  allowedPeerFingerprints, trustedKeys, onMessage = async () => {},
+  allowedPeerFingerprints, trustedKeys, invitationGate, onMessage = async () => {},
   maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
 } = {}) {
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS key, certificate and CA are required");
   if (!(allowedPeerFingerprints instanceof Set) || allowedPeerFingerprints.size === 0) throw new TypeError("An explicit peer certificate fingerprint allowlist is required");
   if (!(trustedKeys instanceof Map)) throw new TypeError("An operator-controlled trustedKeys Map is required");
+  if (!invitationGate || !invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function" || typeof invitationGate.requestApproval !== "function") throw new TypeError("A mandatory invitation gate, trusted issuers, atomic store, peer resolver and operator approval are required");
   if (typeof onMessage !== "function") throw new TypeError("onMessage must be a function");
   const pins = new Set([...allowedPeerFingerprints].map(normalizeFingerprint));
   const replayGuard = new ReplayGuard();
@@ -59,12 +61,15 @@ export async function createOtiPeerServer({
     key, cert, ca, requestCert: true, rejectUnauthorized: true,
     minVersion: "TLSv1.3", maxVersion: "TLSv1.3"
   }, socket => {
+    let fingerprint = "";
     try {
       const peer = socket.getPeerCertificate(true);
-      const fingerprint = peer?.raw ? normalizeFingerprint(new X509Certificate(peer.raw).fingerprint256) : "";
+      fingerprint = peer?.raw ? normalizeFingerprint(new X509Certificate(peer.raw).fingerprint256) : "";
       if (!socket.authorized || !pins.has(fingerprint)) { socket.destroy(); return; }
     } catch { socket.destroy(); return; }
 
+    const peerFingerprint = fingerprint;
+    let admitted = false;
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
     socket.on("data", chunk => {
       let frames;
@@ -74,6 +79,19 @@ export async function createOtiPeerServer({
       socket.pause();
       Promise.resolve().then(async () => {
         for (const frame of frames) {
+          if (!admitted) {
+            if (frame?.type !== "invitation") throw new Error("Invitation required before application data");
+            const peerId = await invitationGate.resolvePeerId(Object.freeze({ fingerprint: peerFingerprint, certificate: socket.getPeerCertificate(true) }));
+            const result = await authorizeInvitedPeer({
+              invitation: frame.invitation, trustedIssuers: invitationGate.trustedIssuers,
+              store: invitationGate.store, networkId: invitationGate.networkId, peerId,
+              peerCertificateFingerprint: peerFingerprint, tlsAuthorized: socket.authorized === true, requestApproval: invitationGate.requestApproval
+            });
+            if (!result.allowed) throw new Error("Invitation admission denied: " + result.reason);
+            admitted = true;
+            socket.write(encodePeerFrame({ type: "invitation-accepted", networkId: result.networkId, peerId: result.peerId, role: result.role }, maxFrameBytes));
+            continue;
+          }
           if (frame?.type !== "envelope") throw new Error("Unsupported OTI peer frame");
           const checked = verifyEnvelope(frame.envelope, { trustedKeys });
           if (!checked.ok) {
@@ -113,11 +131,11 @@ export async function createOtiPeerServer({
 
 /** Send one signed envelope to an explicitly named mutual-TLS peer. */
 export function sendOtiPeerEnvelope({
-  host, port, key, cert, ca, expectedPeerFingerprint, envelope,
+  host, port, key, cert, ca, expectedPeerFingerprint, envelope, invitation,
   timeoutMs = 5000, maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
 } = {}) {
   if (!host || !Number.isInteger(port) || port < 1 || port > 65535) return Promise.reject(new TypeError("Explicit peer host and valid port are required"));
-  if (!key || !cert || !ca || !expectedPeerFingerprint || !envelope) return Promise.reject(new TypeError("Client credentials, peer pin and signed envelope are required"));
+  if (!key || !cert || !ca || !expectedPeerFingerprint || !envelope || !invitation) return Promise.reject(new TypeError("Client credentials, peer pin, signed envelope and invitation are required"));
   return new Promise((resolve, reject) => {
     let settled = false;
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
@@ -141,13 +159,15 @@ export function sendOtiPeerEnvelope({
           finish(new Error("OTI peer certificate trust check failed"));
           return;
         }
-        socket.write(encodePeerFrame({ type: "envelope", envelope }, maxFrameBytes));
+        socket.write(encodePeerFrame({ type: "invitation", invitation }, maxFrameBytes));
       } catch (error) { finish(error); }
     });
     socket.on("data", chunk => {
       try {
         for (const frame of decoder.push(chunk)) {
-          if (frame?.type === "ack" && frame.messageId === envelope.messageId && frame.digest === envelope.digest) {
+          if (frame?.type === "invitation-accepted") {
+            socket.write(encodePeerFrame({ type: "envelope", envelope }, maxFrameBytes));
+          } else if (frame?.type === "ack" && frame.messageId === envelope.messageId && frame.digest === envelope.digest) {
             finish(null, Object.freeze({ accepted: true, messageId: frame.messageId, digest: frame.digest }));
           } else if (frame?.type === "reject") {
             finish(new Error("OTI peer rejected envelope: " + String(frame.reason || "unspecified")));
