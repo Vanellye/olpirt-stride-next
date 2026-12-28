@@ -104,6 +104,14 @@ export class OtiAlgorithmSwitcher {
     });
   }
 
+  seal(payload, aad) {
+    return this.#adapters.get(this.#profile.id).seal(payload, aad);
+  }
+
+  open(frame) {
+    return this.#adapters.get(this.#profile.id).open(frame);
+  }
+
   getCatalogue() {
     return OTI_ALGORITHM_PROFILES.map(profile => Object.freeze({
       ...profile,
