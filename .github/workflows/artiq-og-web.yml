@@ -42,7 +42,7 @@ jobs:
       - run: node --test tools/test_oti_algorithm_switcher.mjs
       - run: node --check tools/bench_oti_qrc.mjs
       - run: node --check artiq/network/oti-headless.mjs
-      - run: node --check tools/oti.mjs
+      - run: node --check tools/oti.mjs\n      - run: node --check tools/oti-termux-preflight.mjs\n      - run: node tools/oti-termux-preflight.mjs
       - run: node --test tools/test_oti_headless.mjs
       - run: node --check tools/oti-capabilities.mjs
       - run: node --test tools/test_oti_capabilities.mjs
