@@ -2,33 +2,25 @@
 
 The network is private by default. A reachable endpoint is not an enrolled member.
 
-## Admission requirements
+## Mandatory admission requirements
 
-1. Mutual TLS must validate successfully.
-2. The invitation must be signed by an issuer in the operator-managed trust registry.
-3. The invitation binds one network ID, peer ID, certificate SHA-256 fingerprint, role, validity interval and unique nonce.
-4. The fingerprint must come from the already-validated TLS peer certificate and match the invitation.
-5. The invitation must be within its validity window.
-6. The nonce must be atomically consumed by a durable shared store. If the store is unavailable, admission fails closed.
-7. Revocation and issuer-key rotation are operator-controlled.
+1. Mutual TLS 1.3 validates successfully and the peer certificate matches an operator-provisioned pin.
+2. A signed invitation from an operator-managed trusted issuer binds exactly one network ID, peer ID, certificate SHA-256 fingerprint, role, validity interval and unique nonce.
+3. An explicit operator approval callback returns true for this admission. Missing, unavailable or negative approval denies admission.
+4. The nonce is atomically consumed by durable shared storage. If storage is unavailable, admission fails closed.
+5. Only after all checks succeed may the classic OTI envelope listener accept application frames or the quantum peer listener begin its ML-KEM/X25519 and ML-DSA handshake.
+6. Revocation and issuer-key rotation are operator-controlled.
 
-## Important separation
+Both peer servers require an invitation-gate configuration at startup. The quantum client and classic client require an invitation before connecting. No anonymous enrollment, public discovery, self-service role escalation, open relay, or trust-on-first-use is supported.
 
-TLS proves the transport peer's certificate chain and possession of its private key. The invitation gate separately proves that the operator admitted that peer to this network. Neither a public HTTPS connection nor knowledge of the endpoint URL grants membership.
+## Production requirements not satisfied by this module alone
 
-No public peer discovery, anonymous enrollment, self-service role escalation, open relay, or automatic trust-on-first-use is provided. Invitations should be delivered out of band. Do not put invitation secrets, private keys, or bearer credentials in logs or screenshots.
+The production store must implement atomic, durable, cross-process nonce consumption and revocation checks. Operator approval must be backed by a real authenticated control surface, not a hard-coded callback that always returns true. The quantum listener's handshake replay cache is currently process-local and must be replaced by durable shared replay state before multi-instance production.
 
-## Production storage requirement
+## Device and carrier boundary
 
-The gate accepts a store adapter with an atomic `consume(nonce, expiresAt)` operation. Production must implement this with durable transactional storage shared by all admission instances and integrate revocation checks. An in-memory Set is suitable only for isolated tests, not production.
+The software does not grant Android runtime permissions, change APN or carrier provisioning, enable radios, create cellular subscriptions, or install OS routes. Those require Android platform APIs and explicit device-owner/operator action. Termux preflight and local control-plane health do not prove cellular upstream connectivity.
 
 ## Recovery
 
-If the trust registry, certificate validation, clock, revocation state, or nonce store is unavailable, reject new admission and preserve existing established sessions according to operator policy. Rotate compromised issuer keys and revoke affected invitations. Do not disable the gate to restore availability.
-
-
-## Listener enforcement status
-
-The classic OTI envelope listener supports an optional invitationGate configuration. When configured, it requires an invitation frame before accepting application envelopes and returns an invitation-accepted response only after signature, peer/network binding, certificate fingerprint, expiry and atomic nonce consumption succeed. Configure this gate on every private listener; leaving invitationGate unset retains legacy certificate-pin-only behavior and is not invitation-only.
-
-The quantum-resilient peer listener is not yet wired to this invitation frame. Do not expose that listener as an invitation-only endpoint until equivalent enforcement is integrated and tested there. The gate module and classic listener do not by themselves complete production rollout.
+If trust registry, certificate validation, operator approval, clock, revocation state, or nonce store is unavailable, reject new admissions. Preserve original signed evidence and existing sessions according to operator policy. Rotate compromised issuer keys and revoke affected invitations. Never disable the gate to restore availability.
