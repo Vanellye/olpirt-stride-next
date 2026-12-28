@@ -42,3 +42,13 @@ test("director enforces inflight backpressure and explicit authorization", () =>
   assert.equal(director.release("one", 100), true);
   assert.equal(director.plan({ bytes: 1 }).selected, "one");
 });
+
+test("director never over-reserves path capacity for a single frame or batch", () => {
+  const director = new OtiPathDirector();
+  director.register({ id: "small", state: "connected", authorized: true, security: "hybrid-pq", maxInFlightBytes: 100, lastSeen: Date.now() });
+  assert.equal(director.plan({ bytes: 101 }).selected, null);
+  const batch = director.planBatch(Array.from({ length: 5 }, () => ({ bytes: 30 })), { concurrency: 2 });
+  assert.equal(batch.assignments.length, 3);
+  assert.equal(batch.unassigned, 2);
+  assert.equal(director.snapshot("small").inFlightBytes, 90);
+});
