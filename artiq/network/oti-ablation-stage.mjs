@@ -78,7 +78,7 @@ export function stageOtiReplacement({
     replacementNodesPresent: replacements.length > 0,
     semanticContractNamed: true,
     contractTestsPassedWithDigests: validTests,
-    independentVerifications: uniqueIssuers.size >= 2,
+    independentCryptographicVerifications: uniqueIssuers.size >= 2,
     noUnresolvedTargetDependencies: unknownCriticalEdges.length === 0,
     noStrandedConsumers: cut.potentiallyStrandedConsumers.length === 0
   };
