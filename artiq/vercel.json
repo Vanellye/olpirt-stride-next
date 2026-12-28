@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/workroom", "destination": "/transient.html", "permanent": false },
+    { "source": "/workroom/", "destination": "/transient.html", "permanent": false },
+    { "source": "/oti", "destination": "/transient.html", "permanent": false },
+    { "source": "/oti/", "destination": "/transient.html", "permanent": false }
+  ]
+}
