@@ -4,7 +4,7 @@ This branch contains the software-only network foundation and the OTI (7'OG Tran
 
 ## Run locally
 
-From the repository root with Node.js 20 or newer:
+From the repository root with Node.js 24.7 or newer (the hybrid ML-KEM implementation requires the Node crypto KEM API):
 
 ```sh
 node tools/og-serve.mjs
@@ -30,7 +30,9 @@ The server binds to loopback only. It does not expose a LAN service, activate a 
 - **OTI-FABRIC** — expiring contact leases, authorized upstream selection and adapter boundaries.
 - **OTI-DTN** — bounded store-and-forward queue with TTL, payload digests, custody leases, retries and acknowledgements. The base queue is memory-backed.
 - **OTI-SECURE-DTN** — signs outbound messages before queueing and verifies inbound messages against operator-enrolled Ed25519 keys. Replay state is committed on accepted acknowledgement. Queue and replay state remain memory-backed in this prototype.
-- **OTI-ENVELOPE** — signed payload identity, content type, expiry, key fingerprint and digest.
+- **OTI-ENVELOPE** — signed payload identity, content type, expiry, key fingerprint and digest. Its existing Ed25519 profile remains useful for compatibility, but is not post-quantum authentication.
+- **OTI-QUANTUM-CHANNEL** — a separate hybrid transport handshake using ML-KEM-768 + ephemeral X25519 for shared-secret establishment, ML-DSA-65 for both peer identities, transcript binding, HKDF-SHA-384 key separation and AES-256-GCM frame protection. Binary wire fields are hexadecimal; no Base64 conversion is used. It fails closed if the runtime lacks the required algorithms.
+- **OTI-PATH-DIRECTOR** — EWMA RTT/loss tracking, capacity/cost/congestion scoring, strict hybrid-PQ route eligibility, bounded multipath batch assignment and in-flight backpressure. It plans paths; a real socket adapter must execute the plan.
 - **OTI-PEER** — explicit-address mutual-TLS 1.3 peer transport with certificate pinning, Ed25519 envelope verification, bounded length-prefixed frames and replay protection. It does not scan for peers; credentials, CA trust and peer pins must be supplied by the operator.
 - **OTI-BROADCAST** — authorized source ingestion with provenance. It does not intercept private transmissions or bypass access controls.
 - **OTI-PROVIDER** — service plans, subscriber states and authorization-gated provisioning. It is not yet a packet-forwarding gateway, billing platform, routing system or complete ISP.
@@ -46,6 +48,8 @@ node --test tools/test_oti_network.mjs
 node --test tools/test_oti_envelope.mjs
 node --test tools/test_oti_peer.mjs
 node --test tools/test_oti_secure_dtn.mjs
+node --test tools/test_oti_quantum_channel.mjs
+node --test tools/test_oti_path_director.mjs
 ```
 
 ## Security and service boundaries
@@ -55,6 +59,9 @@ node --test tools/test_oti_secure_dtn.mjs
 - Queue custody is not delivery; a valid authenticated receipt is required before acknowledging an item.
 - Sender signatures are verified against operator-enrolled public keys; caller-provided verification flags are not trusted.
 - Peer transport requires mutual TLS 1.3, certificate-chain validation and explicit peer certificate pins.
+- OTI-QUANTUM-CHANNEL requires operator-enrolled ML-DSA-65 identities at both ends and hybrid ML-KEM-768/X25519 key establishment. No trust-on-first-use is permitted.
+- The hybrid key schedule binds both handshake messages and both nonces; each direction receives a distinct AES-256-GCM key and nonce prefix.
+- Frame batches use bounded asynchronous Web Crypto dispatch and per-frame sequence numbers. Throughput improvement must be measured on target devices; concurrency is not assumed to guarantee faster execution.
 - Classical cryptography, semantic encodings and virtual adapters are not quantum transmission.
 - The Ɣơ semantic layer can enrich and structure information; it does not exceed physical channel capacity.
 - Physical connectivity still requires authorized fiber, copper, cellular, Wi-Fi, CBRS or other actual bearer infrastructure and its applicable approvals.
@@ -67,7 +74,7 @@ node --test tools/test_oti_secure_dtn.mjs
 - **OG-MESH** — permitted local topology and shortest-path routing.
 - **OG-Q** — pluggable entropy boundary. The current implementation uses classical Web Crypto and does not claim quantum hardware or quantum entropy.
 
-The bespoke OG-TUNNEL module, its ECDH handshake and its workroom test have been removed. OTI's separately scoped mutual-TLS peer adapter is not dependent on that module. OTI signed envelopes use hexadecimal binary fields; Base64 is not used in the OTI envelope or peer-frame path.
+The bespoke OG-TUNNEL module, its ECDH handshake and its workroom test have been removed. The replacement is a distinct OTI Quantum-Resilient Channel with a hybrid post-quantum handshake and a separate adaptive path director. The mutual-TLS peer adapter remains a separate authenticated carrier boundary. OTI binary fields use hexadecimal representation, not Base64.
 
 Mode A uses an existing lawful upstream. Browser JavaScript cannot enumerate or control cellular/Wi-Fi radios, install kernel routes, create interfaces or prove an ISP path. A production transport adapter must run in an authorized host runtime and connect to an actual upstream interface.
 
