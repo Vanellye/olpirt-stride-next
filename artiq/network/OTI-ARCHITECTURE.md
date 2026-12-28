@@ -10,7 +10,7 @@ OTI replaces a single mirrored, always-on upstream assumption with a **time-boun
 2. **Path diversity** — OG-PATH ranks available paths. OTI adds time-aware lease selection and makes no promise that a path exists.
 3. **Delay-tolerant delivery** — OTI-DTN stores bounded, expiring payloads, exposes custody leases, and requires digest-matched acknowledgement. The initial queue is memory-backed; production requires an encrypted durable store, quotas, abuse controls and authenticated custody receipts.
 4. **Authorized stream ingestion** — OTI-BROADCAST normalizes frames from an explicitly authorized source adapter, preserves provenance and records whether a source signature was actually verified. It does not tune a receiver, defeat encryption, or bypass subscription/access controls.
-5. **Provider control plane** — OTI-PROVIDER models plans, subscribers and authorization-gated sessions. It is a control-plane prototype, not packet forwarding, billing, peering or a complete ISP.
+5. **Authenticated delay-tolerant delivery** — OTI-ENVELOPE binds payload bytes, sender key fingerprint, content type, message identity and expiry into an Ed25519 signature. OTI-SECURE-DTN signs before queueing, verifies against an operator-enrolled key map, and commits replay state only when a consumer acknowledges accepted content. Queue and replay state are currently in memory.\n6. **Explicit peer transport** — OTI-PEER uses mutual TLS 1.3, CA validation, certificate fingerprint pins, bounded length-prefixed frames and signed-envelope verification. Peers are addressed explicitly; there is no network scanning or opportunistic joining. The transport is a software adapter and still needs controlled certificate provisioning, network/firewall policy and end-to-end field testing.\n7. **Provider control plane** — OTI-PROVIDER models plans, subscribers and authorization-gated sessions. It is a control-plane prototype, not packet forwarding, billing, peering or a complete ISP.
 
 ## What “below binary / quantum” means in engineering
 
@@ -38,7 +38,7 @@ Do not capture private communications, defeat access controls, impersonate subsc
 ## Running tests
 
 ```sh
-node --test tools/test_oti_network.mjs
+node --test tools/test_oti_network.mjs\nnode --test tools/test_oti_envelope.mjs\nnode --test tools/test_oti_secure_dtn.mjs\nnode --test tools/test_oti_peer.mjs
 ```
 
 ## Authenticated delay-tolerant channel
@@ -53,7 +53,7 @@ The next transport boundary is `SecureDelayTolerantChannel`:
 
 This is still an in-memory prototype. Production must persist the queue and replay ledger atomically, protect private keys in hardware-backed storage where available, support key enrollment/rotation/revocation, and produce authenticated custody receipts.
 
-## Production gates
+## Peer trust and delivery contract\n\nThe mutual-TLS peer adapter requires a CA-issued client and server certificate, explicit peer certificate fingerprint pins, and an operator-maintained Ed25519 trusted-key map. A peer message is accepted only after its envelope signature, payload digest and expiry pass validation. The receiving application must complete its acceptance callback before the peer adapter commits the replay identifier and returns a digest-matched acknowledgement. If the callback fails, the connection closes without acknowledging, allowing the sender to retry. The in-memory replay ledger is not crash-safe; production must persist acceptance and replay state atomically.\n\n## Production gates
 
 - Durable encrypted queue and subscriber isolation.
 - Authenticated peer identity, signed custody receipts and key rotation.
