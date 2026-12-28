@@ -94,7 +94,7 @@ export async function createInitiator() {
       if (answer?.protocol !== PROTOCOL || answer?.suite !== SUITE) throw new Error("Tunnel negotiation mismatch");
       const remote = await api.subtle.importKey("raw", fromBase64(answer.publicKey), { name: "ECDH", namedCurve: "P-256" }, false, []);
       const shared = await api.subtle.deriveBits({ name: "ECDH", public: remote }, pair.privateKey, 256);
-      const saltBytes = fromBase64(salt);
+      const saltBytes = salt;
       const tx = await derive(shared, saltBytes, "initiator-to-responder", api.subtle);
       const rx = await derive(shared, saltBytes, "responder-to-initiator", api.subtle);
       return session(tx, rx, "initiator", api);
