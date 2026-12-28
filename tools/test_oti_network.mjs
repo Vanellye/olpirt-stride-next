@@ -41,7 +41,7 @@ test("OTI DTN queue preserves payload digest, leases, acknowledges and expires",
 test("OTI broadcast accepts only explicitly authorized adapters and records provenance", async () => {
   const ingest = new BroadcastIngest();
   assert.throws(() => ingest.register({ id: "no", subscribe: async () => {}, authorized: false }), /authorized/);
-  ingest.register(new VirtualBroadcastSource({ frames: [{ payload: "weather", sequence: 7 }] }));
+  ingest.register(new VirtualBroadcastSource({ frames: [{ payload: "weather", sequence: 7, signatureVerified: true }] }));
   const received = [];
   await ingest.receive("virtual-broadcast", frame => received.push(frame));
   assert.equal(received.length, 1);
