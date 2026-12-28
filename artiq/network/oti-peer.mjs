@@ -1,6 +1,7 @@
 import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
 import { ReplayGuard, verifyEnvelope } from "./oti-envelope.mjs";
+import { authorizeInvitedPeer } from "./og-invitation-gate.mjs";
 
 const DEFAULT_MAX_FRAME_BYTES = 1024 * 1024;
 const normalizeFingerprint = value => String(value || "").replaceAll(":", "").toLowerCase();
@@ -45,12 +46,13 @@ export class PeerFrameDecoder {
  */
 export async function createOtiPeerServer({
   host = "127.0.0.1", port = 0, key, cert, ca,
-  allowedPeerFingerprints, trustedKeys, onMessage = async () => {},
+  allowedPeerFingerprints, trustedKeys, invitationGate, onMessage = async () => {},
   maxFrameBytes = DEFAULT_MAX_FRAME_BYTES
 } = {}) {
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS key, certificate and CA are required");
   if (!(allowedPeerFingerprints instanceof Set) || allowedPeerFingerprints.size === 0) throw new TypeError("An explicit peer certificate fingerprint allowlist is required");
   if (!(trustedKeys instanceof Map)) throw new TypeError("An operator-controlled trustedKeys Map is required");
+  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
   if (typeof onMessage !== "function") throw new TypeError("onMessage must be a function");
   const pins = new Set([...allowedPeerFingerprints].map(normalizeFingerprint));
   const replayGuard = new ReplayGuard();
@@ -65,6 +67,8 @@ export async function createOtiPeerServer({
       if (!socket.authorized || !pins.has(fingerprint)) { socket.destroy(); return; }
     } catch { socket.destroy(); return; }
 
+    const peerFingerprint = fingerprint;
+    let admitted = !invitationGate;
     const decoder = new PeerFrameDecoder({ maxFrameBytes });
     socket.on("data", chunk => {
       let frames;
@@ -74,6 +78,19 @@ export async function createOtiPeerServer({
       socket.pause();
       Promise.resolve().then(async () => {
         for (const frame of frames) {
+          if (!admitted) {
+            if (frame?.type !== "invitation") throw new Error("Invitation required before application data");
+            const peerId = await invitationGate.resolvePeerId(Object.freeze({ fingerprint: peerFingerprint, certificate: socket.getPeerCertificate(true) }));
+            const result = await authorizeInvitedPeer({
+              invitation: frame.invitation, trustedIssuers: invitationGate.trustedIssuers,
+              store: invitationGate.store, networkId: invitationGate.networkId, peerId,
+              peerCertificateFingerprint: peerFingerprint, tlsAuthorized: socket.authorized === true
+            });
+            if (!result.allowed) throw new Error("Invitation admission denied: " + result.reason);
+            admitted = true;
+            socket.write(encodePeerFrame({ type: "invitation-accepted", networkId: result.networkId, peerId: result.peerId, role: result.role }, maxFrameBytes));
+            continue;
+          }
           if (frame?.type !== "envelope") throw new Error("Unsupported OTI peer frame");
           const checked = verifyEnvelope(frame.envelope, { trustedKeys });
           if (!checked.ok) {
