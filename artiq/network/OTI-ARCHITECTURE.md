@@ -107,3 +107,9 @@ The director returns a routing plan; it does not itself open sockets, install op
 - Android/Termux target build and device benchmarks.
 - Integration with the OTI mutual-TLS peer carrier and an actual authorized upstream.
 
+
+## OTI-QRC peer socket adapter
+
+`oti-quantum-peer.mjs` connects the cryptographic channel to an explicitly addressed TLS socket. It requires mutual TLS 1.3, a CA-validated certificate chain, an operator-provisioned certificate fingerprint pin, and a separate ML-DSA-65 identity trust map. The first application frame is the signed QRC handshake; all subsequent payloads and acknowledgements are protected by the derived directional AES-GCM keys. Writes are serialized so anti-replay sequence order is preserved even when application callers submit multiple sends concurrently. A message is acknowledged only after the receiver's application callback completes.
+
+The adapter does not scan for peers, bypass firewalls, install routes or create an upstream. It is an endpoint transport component, not an ISP by itself.
