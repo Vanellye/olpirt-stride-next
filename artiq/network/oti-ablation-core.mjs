@@ -25,7 +25,7 @@ function analyzeText(file, source) {
   const ext=path.extname(file).toLowerCase();
   if([".mjs",".cjs",".js",".ts",".tsx",".jsx"].includes(ext)) {
     for(const specifier of extractSpecifiers(source)) add("source-import",specifier,{resolution:"pending"});
-    for(const m of source.matchAll(/\b(?:import|require)\s*\(\s*([^"'\s][^)]*)\)/g)) unknown("computed-module-load",m[1].trim(),"computed module specifier cannot be resolved statically");
+    for(const m of source.matchAll(/\b(?:import|require)\s*\(\s*(?!["'][^"']+["']\s*\))([^)]*)\)/g)) unknown("computed-module-load",m[1].trim(),"computed module specifier cannot be resolved statically");
     for(const m of source.matchAll(/\b(?:fetch|WebSocket|EventSource)\s*\(\s*[`"']([^`"']+)[`"']/g)) add("network-endpoint",m[1],{resolution:"observed-literal"});
     for(const m of source.matchAll(/\bhttps?:\/\/[^\s"'\x60<>]+/g)) add("network-url-literal",m[0].replace(/[),;]+$/,""),{resolution:"observed-literal"});
     for(const m of source.matchAll(/\b(?:register|load|use)Plugin\s*\(\s*["']([^"']+)["']/g)) add("plugin-registration",m[1],{resolution:"observed-literal"});
@@ -75,7 +75,7 @@ export async function discoverOtiAblation({roots,maxFiles=10000,maxBytes=4*1024*
         if(entriesExamined>maxFiles*20){skipped.push({root,path:relative,reason:"entry_scan_limit"});return;}
         if(entry.isSymbolicLink()){skipped.push({root,path:relative,reason:"symlink"});continue;}
         if(entry.isDirectory()){if(SKIP.has(entry.name)){skipped.push({root,path:relative,reason:"excluded_directory"});continue;}await walk(absolute);continue;}
-        if(!entry.isFile()||!SOURCE.has(path.extname(entry.name).toLowerCase()))continue;
+        if(!entry.isFile()||(!SOURCE.has(path.extname(entry.name).toLowerCase())&&entry.name.toLowerCase()!=="cmakelists.txt"))continue;
         if(files.length>=maxFiles){skipped.push({root,path:relative,reason:"file_limit"});continue;}
         const stat=await fs.stat(absolute);if(stat.size>maxBytes){skipped.push({root,path:relative,reason:"size_limit"});continue;}
         const bytes=await fs.readFile(absolute),text=bytes.toString("utf8");
