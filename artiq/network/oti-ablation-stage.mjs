@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify as verifySignature } from "node:crypto";
 import { simulateOtiAblation } from "./oti-ablation-core.mjs";
 
 const digest = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
-const has = (value, key) => Object.prototype.hasOwnProperty.call(value ?? {}, key);
+
 
 /**
  * Prepare an evidence-gated replacement proposal. This function never detaches,
@@ -12,15 +12,15 @@ const has = (value, key) => Object.prototype.hasOwnProperty.call(value ?? {}, ke
  * - graph: a supported static inventory
  * - targetIds/replacementIds: nodes in that graph
  * - contract: named semantic contract and passing contract-test evidence
- * - verification: independent verification records with issuer, method, result,
- *   timestamp and evidence digest
+ * - verification: Ed25519 signatures from explicitly trusted, authorized issuers
  */
-export function stageOtiReplacement({
+export function otiVerificationPayload({ graph, targetIds, replacementIds, contract } = {}) {\n  const graphDigest = digest({ schema: graph?.schema, nodes: graph?.nodes, edges: graph?.edges, unresolved: graph?.unresolved });\n  const contractDigest = digest(contract ?? null);\n  return JSON.stringify({ schema: "oti-ablation-verification/v1", graphDigest, targetIds: [...(targetIds ?? [])].sort(), replacementIds: [...(replacementIds ?? [])].sort(), contractDigest });\n}\n\nexport function stageOtiReplacement({
   graph,
   targetIds = [],
   replacementIds = [],
   contract,
   verification = [],
+  trustedIssuers = {},
   now = Date.now()
 } = {}) {
   if (!["oti-ablation-graph/v1", "oti-ablation-graph/v2"].includes(graph?.schema)) {
@@ -44,13 +44,19 @@ export function stageOtiReplacement({
   const validTests = tests.length > 0 && tests.every(test =>
     test.id && test.status === "passed" && /^[a-f0-9]{64}$/i.test(test.evidenceDigest ?? "")
   );
-  const validVerifications = verification.filter(item =>
-    item && typeof item.issuer === "string" && item.issuer.trim() &&
-    typeof item.method === "string" && item.method.trim() &&
-    item.result === "passed" &&
-    typeof item.timestamp === "string" && Number.isFinite(Date.parse(item.timestamp)) &&
-    /^[a-f0-9]{64}$/i.test(item.evidenceDigest ?? "")
-  );
+  const signedPayload = otiVerificationPayload({ graph, targetIds: targets, replacementIds: replacements, contract });
+  const validVerifications = verification.filter(item => {
+    if (!item || typeof item.issuer !== "string" || !item.issuer.trim() ||
+        item.algorithm !== "Ed25519" || typeof item.signature !== "string") return false;
+    const trust = trustedIssuers[item.issuer];
+    if (!trust || trust.authorized !== true || !Array.isArray(trust.scopes) ||
+        !trust.scopes.includes("oti-ablation:verify") || typeof trust.publicKey !== "string") return false;
+    try {
+      const key = createPublicKey(trust.publicKey);
+      return key.asymmetricKeyType === "ed25519" &&
+        verifySignature(null, Buffer.from(signedPayload), key, Buffer.from(item.signature, "base64"));
+    } catch { return false; }
+  });
   const uniqueIssuers = new Set(validVerifications.map(item => item.issuer));
   const unknownCriticalEdges = (graph.unresolved ?? []).filter(item =>
     targets.includes(item.from) || targets.includes(item.fromId)
@@ -73,14 +79,13 @@ export function stageOtiReplacement({
     targets: targets.map(id => ({ id, path: nodes.get(id).path, sha256: nodes.get(id).sha256 })),
     replacements: replacements.map(id => ({ id, path: nodes.get(id).path, sha256: nodes.get(id).sha256 })),
     contract: { name: contract.name, tests },
-    verification: validVerifications.map(({ issuer, method, result, timestamp, evidenceDigest }) =>
-      ({ issuer, method, result, timestamp, evidenceDigest })),
+    verification: validVerifications.map(({ issuer, algorithm }) => ({ issuer, algorithm, verified: true })),
     gates,
     blockers: [
       ...(unknownCriticalEdges.length ? ["unresolved dependencies originate from target components"] : []),
       ...(cut.potentiallyStrandedConsumers.length ? ["one or more consumers may be stranded"] : []),
       ...(!validTests ? ["semantic contract tests lack complete passing evidence and SHA-256 digests"] : []),
-      ...(uniqueIssuers.size < 2 ? ["two distinct independent verification issuers are required"] : [])
+      ...(uniqueIssuers.size < 2 ? ["two distinct trusted, authorized Ed25519 verification signatures over the exact proposal payload are required"] : [])
     ],
     simulation: cut,
     mutationPerformed: false,
