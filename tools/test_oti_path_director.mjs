@@ -18,6 +18,7 @@ test("quantum-resilient policy fails closed for classical, stale and unauthorize
   const untrustedSession = await liveSession();
   const staleSession = await liveSession();
   director.register({ id: "classical", state: "connected", authorized: true, security: "classical", rttMs: 2 });
+  director.register({ id: "spoofed-label", state: "connected", authorized: true, security: "hybrid-pq", rttMs: 1 });
   director.register({ id: "untrusted", state: "connected", authorized: false, session: untrustedSession });
   director.register({ id: "stale", state: "connected", authorized: true, session: staleSession, lastSeen: 1 });
   const result = director.plan({ bytes: 1200, now: Date.now(), staleAfterMs: 100 });
