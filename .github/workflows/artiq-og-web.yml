@@ -2,7 +2,7 @@ name: ARTIQ Ɣơ Live Web Validation # independent source and browser contract
 on:
   push:
     branches: [feature/artiq-live-og-web]
-    paths: ['artiq/**','tools/og-serve.mjs','tools/test_og_serve.mjs','tools/test_oti_envelope.mjs','tools/og-build*','tools/test_artiq_og.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
+    paths: ['artiq/**','tools/og-serve.mjs','tools/test_og_serve.mjs','tools/test_oti_envelope.mjs','tools/test_oti_secure_dtn.mjs','tools/og-build*','tools/test_artiq_og.js','tools/check_inline_scripts.js','.github/workflows/artiq-og-web.yml']
   pull_request:
     paths: ['artiq/**','tools/og-serve.mjs','tools/test_og_serve.mjs','tools/test_oti_envelope.mjs','tools/og-build*','tools/test_artiq_og.js','.github/workflows/artiq-og-web.yml']
 jobs:
@@ -28,3 +28,5 @@ jobs:
       - run: node --check artiq/network/oti-envelope.mjs
       - run: node --test tools/test_oti_network.mjs
       - run: node --test tools/test_oti_envelope.mjs
+      - run: node --check artiq/network/oti-secure-dtn.mjs
+      - run: node --test tools/test_oti_secure_dtn.mjs
