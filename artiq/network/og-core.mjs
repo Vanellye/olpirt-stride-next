@@ -55,7 +55,7 @@ export class NetworkCore {
     if (!adapter || typeof adapter.connect !== "function") {
       throw new Error("Transport does not support connect()");
     }
-    if (link.authorized === false) throw new Error("Link is not authorized for use");
+    if (link.authorized !== true) throw new Error("Link is not explicitly authorized for use");
     await adapter.connect(linkId);
     this.#links.set(linkId, Object.freeze({ ...link, state: "connected" }));
     this.#emit("link-connected", { id: linkId });
@@ -68,7 +68,7 @@ export class NetworkCore {
       links,
       transports: [...this.#adapters.keys()],
       connected: links.filter(link => link.state === "connected").length,
-      internetCandidates: links.filter(link => link.state === "connected" && link.internet === true && link.authorized !== false).length
+      internetCandidates: links.filter(link => link.state === "connected" && link.internet === true && link.authorized === true).length
     });
   }
 
