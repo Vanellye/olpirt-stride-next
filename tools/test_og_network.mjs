@@ -21,10 +21,12 @@ test("OG-PATH selects the best eligible authorized upstream and excludes unautho
   const result = new PathEngine().select([
     { id: "slow", state: "connected", authorized: true, internet: true, latencyMs: 90, lossPercent: 1, costPerGb: 1 },
     { id: "fast", state: "connected", authorized: true, internet: true, latencyMs: 20, lossPercent: 0.2, costPerGb: 1 },
-    { id: "blocked", state: "connected", authorized: false, internet: true, latencyMs: 1 }
+    { id: "blocked", state: "connected", authorized: false, internet: true, latencyMs: 1 },
+    { id: "unknown-auth", state: "connected", internet: true, latencyMs: 2 }
   ]);
   assert.equal(result.selected.id, "fast");
   assert.equal(result.ranked.find(x => x.id === "blocked").eligible, false);
+  assert.equal(result.ranked.find(x => x.id === "unknown-auth").eligible, false);
 });
 
 test("OG-MESH computes a permitted shortest route and excludes prohibited edges", () => {
@@ -34,6 +36,7 @@ test("OG-MESH computes a permitted shortest route and excludes prohibited edges"
   mesh.addLink({ from: "b", to: "c", cost: 2, permitted: true });
   mesh.addLink({ from: "a", to: "c", cost: 9, permitted: true });
   mesh.addLink({ from: "c", to: "d", cost: 1, permitted: false });
+  mesh.addLink({ from: "a", to: "d", cost: 1 });
   assert.deepEqual(mesh.route("a", "c").nodes, ["a", "b", "c"]);
   assert.equal(mesh.route("a", "d"), null);
 });
