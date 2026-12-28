@@ -50,3 +50,5 @@ jobs:
       - run: node --check artiq/network/oti-adapters.mjs
       - run: node --check tools/oti-seeds.mjs
       - run: node --test tools/test_oti_seed_adapters.mjs
+      - run: node --check tools/oti-background.mjs
+      - run: node --check tools/oti-adapter-worker.mjs
