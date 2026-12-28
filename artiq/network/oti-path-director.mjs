@@ -1,3 +1,5 @@
+import { isOtiQuantumSession } from "./oti-quantum-channel.mjs";
+
 /**
  * OTI adaptive path director.
  * It selects only explicitly authorized, live, policy-compatible paths.
@@ -21,7 +23,8 @@ export class OtiPathDirector {
       id: path.id,
       state: path.state || "unknown",
       authorized: path.authorized === true,
-      security: path.security || "unverified",
+      session: path.session || null,
+      security: isOtiQuantumSession(path.session) ? "hybrid-pq" : (path.security === "classical" ? "classical" : "unverified"),
       capacityMbps: Number.isFinite(path.capacityMbps) && path.capacityMbps > 0 ? path.capacityMbps : 1,
       rttMs: Number.isFinite(path.rttMs) && path.rttMs >= 0 ? path.rttMs : 250,
       loss: Number.isFinite(path.loss) ? Math.min(1, Math.max(0, path.loss)) : 0.02,
@@ -44,7 +47,9 @@ export class OtiPathDirector {
     if (!path) throw new Error("Unknown OTI path");
     if ("authorized" in patch) path.authorized = patch.authorized === true;
     if ("state" in patch) path.state = String(patch.state);
-    if ("security" in patch) path.security = String(patch.security);
+    if ("session" in patch) { path.session = patch.session; path.security = isOtiQuantumSession(path.session) ? "hybrid-pq" : "unverified"; }
+    if ("security" in patch && patch.security === "hybrid-pq" && !isOtiQuantumSession(path.session)) throw new Error("Hybrid-PQ route status requires a live OTI-QRC session attestation");
+    if ("security" in patch && patch.security !== "hybrid-pq") path.security = String(patch.security);
     if ("capacityMbps" in patch && Number.isFinite(patch.capacityMbps) && patch.capacityMbps > 0) path.capacityMbps = patch.capacityMbps;
     if ("costPerGb" in patch && Number.isFinite(patch.costPerGb) && patch.costPerGb >= 0) path.costPerGb = patch.costPerGb;
     if ("maxInFlightBytes" in patch && Number.isFinite(patch.maxInFlightBytes) && patch.maxInFlightBytes > 0) path.maxInFlightBytes = patch.maxInFlightBytes;
@@ -67,7 +72,7 @@ export class OtiPathDirector {
   #eligible(path, now, staleAfterMs) {
     return path.state === "connected" &&
       path.authorized === true &&
-      (!this.requireHybridPostQuantum || path.security === "hybrid-pq") &&
+      (!this.requireHybridPostQuantum || (path.security === "hybrid-pq" && isOtiQuantumSession(path.session))) &&
       now - path.lastSeen <= staleAfterMs &&
       path.inFlightBytes < path.maxInFlightBytes;
   }
@@ -156,6 +161,6 @@ export class OtiPathDirector {
   snapshot(id) {
     const p = this.#paths.get(id);
     if (!p) return null;
-    return Object.freeze({ id: p.id, state: p.state, authorized: p.authorized, security: p.security, capacityMbps: p.capacityMbps, rttMs: p.ewmaRttMs, loss: p.ewmaLoss, inFlightBytes: p.inFlightBytes, maxInFlightBytes: p.maxInFlightBytes, lastSeen: p.lastSeen });
+    return Object.freeze({ id: p.id, state: p.state, authorized: p.authorized, security: isOtiQuantumSession(p.session) ? "hybrid-pq" : p.security, capacityMbps: p.capacityMbps, rttMs: p.ewmaRttMs, loss: p.ewmaLoss, inFlightBytes: p.inFlightBytes, maxInFlightBytes: p.maxInFlightBytes, lastSeen: p.lastSeen });
   }
 }
