@@ -52,7 +52,7 @@ export async function createOtiPeerServer({
   if (!key || !cert || !ca) throw new TypeError("Mutual TLS key, certificate and CA are required");
   if (!(allowedPeerFingerprints instanceof Set) || allowedPeerFingerprints.size === 0) throw new TypeError("An explicit peer certificate fingerprint allowlist is required");
   if (!(trustedKeys instanceof Map)) throw new TypeError("An operator-controlled trustedKeys Map is required");
-  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
+  if (invitationGate && (!invitationGate.networkId || !(invitationGate.trustedIssuers instanceof Map) || typeof invitationGate.store?.consume !== "function" || typeof invitationGate.resolvePeerId !== "function" || typeof invitationGate.requestApproval !== "function")) throw new TypeError("Invitation gate requires networkId, trustedIssuers, atomic store and resolvePeerId");
   if (typeof onMessage !== "function") throw new TypeError("onMessage must be a function");
   const pins = new Set([...allowedPeerFingerprints].map(normalizeFingerprint));
   const replayGuard = new ReplayGuard();
@@ -84,7 +84,7 @@ export async function createOtiPeerServer({
             const result = await authorizeInvitedPeer({
               invitation: frame.invitation, trustedIssuers: invitationGate.trustedIssuers,
               store: invitationGate.store, networkId: invitationGate.networkId, peerId,
-              peerCertificateFingerprint: peerFingerprint, tlsAuthorized: socket.authorized === true
+              peerCertificateFingerprint: peerFingerprint, tlsAuthorized: socket.authorized === true, requestApproval: invitationGate.requestApproval
             });
             if (!result.allowed) throw new Error("Invitation admission denied: " + result.reason);
             admitted = true;
