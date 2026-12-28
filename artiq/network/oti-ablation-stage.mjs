@@ -14,7 +14,19 @@ const digest = value => createHash("sha256").update(JSON.stringify(value)).diges
  * - contract: named semantic contract and passing contract-test evidence
  * - verification: Ed25519 signatures from explicitly trusted, authorized issuers
  */
-export function otiVerificationPayload({ graph, targetIds, replacementIds, contract } = {}) {\n  const graphDigest = digest({ schema: graph?.schema, nodes: graph?.nodes, edges: graph?.edges, unresolved: graph?.unresolved });\n  const contractDigest = digest(contract ?? null);\n  return JSON.stringify({ schema: "oti-ablation-verification/v1", graphDigest, targetIds: [...(targetIds ?? [])].sort(), replacementIds: [...(replacementIds ?? [])].sort(), contractDigest });\n}\n\nexport function stageOtiReplacement({
+export function otiVerificationPayload({ graph, targetIds, replacementIds, contract } = {}) {
+  const graphDigest = digest({ schema: graph?.schema, nodes: graph?.nodes, edges: graph?.edges, unresolved: graph?.unresolved });
+  const contractDigest = digest(contract ?? null);
+  return JSON.stringify({
+    schema: "oti-ablation-verification/v1",
+    graphDigest,
+    targetIds: [...(targetIds ?? [])].sort(),
+    replacementIds: [...(replacementIds ?? [])].sort(),
+    contractDigest
+  });
+}
+
+export function stageOtiReplacement({
   graph,
   targetIds = [],
   replacementIds = [],
