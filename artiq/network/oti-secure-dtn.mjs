@@ -1,4 +1,4 @@
-import { ReplayGuard, verifyEnvelope } from "./oti-envelope.mjs";
+import { createEnvelope, ReplayGuard, verifyEnvelope } from "./oti-envelope.mjs";
 import { DelayTolerantQueue } from "./oti-dtn.mjs";
 
 /**
@@ -19,7 +19,7 @@ export class SecureDelayTolerantChannel {
   enqueueSigned({ payload, senderId, privateKey, destination, ttlMs = 300_000, contentType = "application/octet-stream" } = {}) {
     if (!destination) throw new TypeError("A destination is required");
     const now = this.clock();
-    const envelope = createSigned({ payload, senderId, privateKey, ttlMs, contentType, now });
+    const envelope = createEnvelope({ payload, senderId, privateKey, ttlMs, contentType, now });
     const encoded = Buffer.from(JSON.stringify(envelope));
     const receipt = this.queue.enqueue({ payload: encoded, destination, ttlMs, contentType: "application/oti-envelope+json" });
     return Object.freeze({ ...receipt, senderId, messageId: envelope.messageId, keyId: envelope.keyId });
@@ -32,11 +32,9 @@ export class SecureDelayTolerantChannel {
       let verification;
       try {
         envelope = JSON.parse(item.payload.toString("utf8"));
-        verification = verifyEnvelope(envelope, {
-          trustedKeys: this.trustedKeys,
-          now: this.clock(),
-          replayGuard: this.replayGuard
-        });
+        // Replay state is committed only on acknowledgement, after the caller
+        // has accepted the verified payload. A retry does not poison the replay guard.
+        verification = verifyEnvelope(envelope, { trustedKeys: this.trustedKeys, now: this.clock() });
       } catch {
         verification = Object.freeze({ ok: false, reason: "malformed-envelope" });
       }
@@ -47,9 +45,12 @@ export class SecureDelayTolerantChannel {
         attempts: item.attempts,
         expiresAt: item.expiresAt,
         verification,
-        // The original signed envelope bytes are retained for audit/retry.
         rawEnvelope: Buffer.from(item.payload),
-        acknowledge: () => verification.ok && this.queue.acknowledge(item.id, item.digest),
+        acknowledge: () => {
+          if (!verification.ok) return false;
+          if (!this.replayGuard.accept(envelope.messageId, envelope.expiresAt, this.clock())) return false;
+          return this.queue.acknowledge(item.id, item.digest);
+        },
         retry: () => this.queue.retry(item.id)
       });
     });
@@ -57,5 +58,3 @@ export class SecureDelayTolerantChannel {
 
   stats() { return this.queue.stats(); }
 }
-
-import { createEnvelope as createSigned } from "./oti-envelope.mjs";
