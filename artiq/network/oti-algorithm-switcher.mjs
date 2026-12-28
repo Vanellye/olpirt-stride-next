@@ -1,4 +1,5 @@
-import { createHash, verify as verifySignature } from "node:crypto";
+import { createHash, sign as signSignature, verify as verifySignature } from "node:crypto";
+import { isOtiQuantumSession } from "./oti-quantum-channel.mjs";
 
 const SEMANTIC_CONTRACT = "oti-envelope-v1";
 const TRANSITION_VERSION = 1;
@@ -125,7 +126,7 @@ export class OtiAlgorithmSwitcher {
    * Apply a signed authority transition. Epochs are strictly monotonic;
    * semantic contract cannot change; weaker or unimplemented suites fail closed.
    */
-  applyTransition(envelope) {
+  async applyTransition(envelope) {
     const now = this.now();
     const fields = signedFields(envelope);
     if (fields.version !== TRANSITION_VERSION || fields.previousEpoch !== this.#epoch || fields.nextEpoch !== this.#epoch + 1) {
@@ -147,6 +148,14 @@ export class OtiAlgorithmSwitcher {
     const adapter = this.#assertAdapter(target.id);
     const prior = this.#profile;
     const priorEpoch = this.#epoch;
+    const priorAdapter = this.#adapters.get(prior.id);
+    if (typeof adapter.activate === "function") await adapter.activate({ epoch: fields.nextEpoch, previousProfile: prior.id });
+    try {
+      if (priorAdapter && typeof priorAdapter.deactivate === "function") await priorAdapter.deactivate({ nextProfile: target.id, nextEpoch: fields.nextEpoch });
+    } catch (error) {
+      if (typeof adapter.deactivate === "function") await adapter.deactivate({ rollback: true }).catch?.(() => {});
+      throw error;
+    }
     this.#profile = target;
     this.#epoch = fields.nextEpoch;
     const event = Object.freeze({
@@ -199,7 +208,7 @@ export class OtiAlgorithmSwitcher {
       expiresAt: now + 30_000
     });
     const envelope = await authorizeTransition(proposal);
-    const result = this.applyTransition(envelope);
+    const result = await this.applyTransition(envelope);
     return Object.freeze({ rotated: true, eventId: event.eventId, proposal, profileId: result.to, epoch: result.epoch });
   }
 }
@@ -210,10 +219,42 @@ export function otiAlgorithmFingerprint(profileId) {
   return createHash("sha256").update(canonical(profile)).digest("hex");
 }
 
-export function otiCanonicalTransition(fields, privateKey) {
-  const body = { ...fields };
+
+/** Wrap a live QRC-01 session as a profile adapter; it does not create new crypto. */
+export function createOtiQrcAdapter(session) {
+  if (!isOtiQuantumSession(session) || session.suite !== "OTI-HYBRID-MLKEM768-X25519-MLDSA65-AES256GCM-SHA384") {
+    throw new TypeError("A live OTI-QRC-01 cryptographic session is required");
+  }
   return Object.freeze({
-    ...body,
-    authorityFingerprint: fingerprint(privateKey.asymmetricKeyType ? privateKey.type === "private" ? privateKey : (() => { throw new TypeError("Private signing key required"); })() : privateKey)
+    profileId: "OTI-QRC-01",
+    seal: (payload, aad) => session.seal(payload, aad),
+    open: frame => session.open(frame),
+    activate: () => true,
+    deactivate: () => true,
+    close: () => session.close()
+  });
+}
+
+/** Sign a policy transition using an operator-enrolled ML-DSA-65 authority key. */
+export function signOtiAlgorithmTransition(proposal, authorityIdentity) {
+  if (authorityIdentity?.algorithm !== "ML-DSA-65" || !authorityIdentity.privateKey || !authorityIdentity.publicKey) {
+    throw new TypeError("An enrolled ML-DSA-65 authority identity is required");
+  }
+  const fields = { ...proposal, authorityFingerprint: fingerprint(authorityIdentity.publicKey) };
+  return Object.freeze({
+    ...fields,
+    signatureHex: signSignature(null, Buffer.from(canonical(fields)), authorityIdentity.privateKey).toString("hex")
+  });
+}
+
+/** Sign a high-confidence exposure record from an enrolled security observer. */
+export function signOtiExposureEvent(event, observerIdentity) {
+  if (observerIdentity?.algorithm !== "ML-DSA-65" || !observerIdentity.privateKey || !observerIdentity.publicKey) {
+    throw new TypeError("An enrolled ML-DSA-65 observer identity is required");
+  }
+  const fields = { ...event, observerFingerprint: fingerprint(observerIdentity.publicKey) };
+  return Object.freeze({
+    ...fields,
+    signatureHex: signSignature(null, Buffer.from(canonical(fields)), observerIdentity.privateKey).toString("hex")
   });
 }
