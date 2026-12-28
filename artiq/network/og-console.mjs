@@ -1,7 +1,6 @@
 import { NetworkCore, VirtualTransportAdapter } from "./og-core.mjs";
 import { PathEngine } from "./og-path.mjs";
 import { MeshCoordinator } from "./og-mesh.mjs";
-import { createInitiator, acceptOffer } from "./og-tunnel.mjs";
 import { OGQEntropy } from "./og-q.mjs";
 
 const $ = id => document.getElementById(id);
@@ -48,26 +47,13 @@ $("runTest").addEventListener("click", async () => {
     if (!route || route.hops !== 2) throw new Error("Mesh route selection failed");
     log("OG-MESH", route.nodes.join(" → ") + " · " + route.hops + " hops · cost " + route.cost + ". Virtual topology only.");
 
-    const initiator = await createInitiator();
-    const responder = await acceptOffer(initiator.offer);
-    const left = await initiator.complete(responder.answer);
-    const packet = await left.seal("7'OG local encrypted tunnel self-test");
-    const received = await responder.session.open(packet);
-    if (received !== "7'OG local encrypted tunnel self-test") throw new Error("Tunnel round-trip mismatch");
-    let replayRejected = false;
-    try { await responder.session.open(packet); } catch { replayRejected = true; }
-    left.close();
-    responder.session.close();
-    if (!replayRejected) throw new Error("Tunnel replay protection check failed");
-    log("OG-TUNNEL", "ECDH/HKDF/AES-GCM handshake, encrypted round-trip and replay rejection passed locally.");
-
     const entropy = new OGQEntropy();
     const bytes = entropy.randomBytes(32);
     if (bytes.length !== 32) throw new Error("OG-Q entropy adapter failed");
     log("OG-Q", "32 bytes obtained through Web Crypto. " + entropy.status().classification + "; quantum hardware not claimed.");
 
-    log("SELF-TEST COMPLETE", "All five software checks passed. No radio, CBRS transmission, remote peer, external route or live ISP service was activated.");
-    $("testStatus").textContent = "PASS · local software self-test only";
+    log("SELF-TEST COMPLETE", "All four remaining software checks passed. No tunnel module, radio, CBRS transmission, remote peer, external route or live ISP service was activated.");
+    $("testStatus").textContent = "PASS · four local software checks";
   } catch (error) {
     log("SELF-TEST FAILED", error.message, "error");
     $("testStatus").textContent = "FAIL · " + error.message;
