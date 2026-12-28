@@ -47,6 +47,7 @@ const base = overrides => ({
   peerId: "peer-vivo-01",
   peerCertificateFingerprint: fingerprint,
   tlsAuthorized: true,
+  requestApproval: async () => true,
   now
 });
 
