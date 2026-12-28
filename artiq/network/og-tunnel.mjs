@@ -14,8 +14,16 @@ const toBase64 = bytes => {
   return Buffer.from(bytes).toString("base64");
 };
 const fromBase64 = value => {
+  if (typeof value !== "string" || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
+    throw new TypeError("Invalid base64 tunnel field");
+  }
+  if (typeof Buffer !== "undefined") {
+    const bytes = Buffer.from(value, "base64");
+    if (bytes.toString("base64") !== value) throw new TypeError("Non-canonical base64 tunnel field");
+    return new Uint8Array(bytes);
+  }
   if (typeof atob === "function") return Uint8Array.from(atob(value), char => char.charCodeAt(0));
-  return new Uint8Array(Buffer.from(value, "base64"));
+  throw new Error("No supported base64 decoder is available");
 };
 const makeIv = (prefix, sequence) => {
   const iv = new Uint8Array(12);
