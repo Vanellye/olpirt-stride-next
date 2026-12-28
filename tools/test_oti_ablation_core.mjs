@@ -75,6 +75,7 @@ test("CLI resolves root paths and refuses to overwrite graph output",async()=>{
 test("rejects overlapping roots and unknown ablation targets",async()=>{
   const root=await mkdtemp(path.join(os.tmpdir(),"oti-graph-"));
   try {
+    await mkdir(path.join(root,"nested"));
     await assert.rejects(discoverOtiAblation({roots:[root,path.join(root,"nested")]}),/overlap/);
     const graph=await discoverOtiAblation({roots:[root]});
     assert.throws(()=>simulateOtiAblation(graph,["not-a-node"]),/Unknown ablation candidate/);
