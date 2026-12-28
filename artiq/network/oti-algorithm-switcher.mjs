@@ -153,7 +153,7 @@ export class OtiAlgorithmSwitcher {
     try {
       if (priorAdapter && typeof priorAdapter.deactivate === "function") await priorAdapter.deactivate({ nextProfile: target.id, nextEpoch: fields.nextEpoch });
     } catch (error) {
-      if (typeof adapter.deactivate === "function") await adapter.deactivate({ rollback: true }).catch?.(() => {});
+      if (typeof adapter.deactivate === "function") { try { await adapter.deactivate({ rollback: true }); } catch {} }
       throw error;
     }
     this.#profile = target;
