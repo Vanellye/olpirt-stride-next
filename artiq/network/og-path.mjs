@@ -8,7 +8,7 @@ export class PathEngine {
   evaluate(links) {
     return (links || []).map(link => {
       const eligible = link.state === "connected" &&
-        link.authorized !== false &&
+        link.authorized === true &&
         link.internet === true &&
         link.available !== false;
       const latency = Math.max(0, finite(link.latencyMs, 1000));
@@ -34,7 +34,7 @@ export class PathEngine {
   }
 
   #reason(link) {
-    if (link.authorized === false) return "not-authorized";
+    if (link.authorized !== true) return "not-authorized";
     if (link.state !== "connected") return "not-connected";
     if (link.internet !== true) return "not-declared-internet-uplink";
     if (link.available === false) return "unavailable";
