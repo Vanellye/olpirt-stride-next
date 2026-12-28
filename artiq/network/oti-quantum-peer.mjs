@@ -150,6 +150,7 @@ export function connectOtiQuantumPeer({
             resolve(Object.freeze({
               peerId: incoming.response.responderId,
               suite: session.suite,
+              session,
               send: (payload, { aad = Buffer.alloc(0), timeout = timeoutMs } = {}) => {
                 if (closed || !session) return Promise.reject(fail("channel is closed"));
                 let resolveAck;
