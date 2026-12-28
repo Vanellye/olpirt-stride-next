@@ -23,7 +23,7 @@ http://127.0.0.1:8877/artiq/transient.html
 
 Health check: `http://127.0.0.1:8877/healthz`.
 
-The server binds to loopback only. It does not expose a LAN service, activate a radio, create an ISP uplink or enable live subscriber traffic. The root and ARTIQ Vercel configs also redirect /workroom and /oti to the correct page whether the hosted project root is the repository or the artiq directory. Vercel SSO protection remains enabled.
+The server binds to loopback only. It does not expose a LAN service, activate a radio, create an ISP uplink or enable live subscriber traffic. Virtual hosting deployment configuration has been removed from this branch. The supported deployment direction is native, operator-controlled hosting; see [NATIVE-DEPLOYMENT.md](NATIVE-DEPLOYMENT.md). CI validates source and is not a production host.
 
 ## OTI foundation
 
