@@ -133,3 +133,18 @@ test("transition authority signatures and expiry are mandatory", { skip: !suppor
   await assert.rejects(() => switcher.applyTransition(expired), /expired/i);
   assert.equal(observer.algorithm, "ML-DSA-65");
 });
+
+test("adapter activation fails without a current signed validation attestation", { skip: !supported }, () => {
+  const authority = createOtiQuantumIdentity({ id: "adapter-validation-authority" });
+  const observer = createOtiQuantumIdentity({ id: "adapter-validation-observer" });
+  const now = 1_900_000_000_000;
+  const invalid = adapter("OTI-QRC-01", authority, now);
+  invalid.validation = { ...invalid.validation, evidenceDigestHex: "00".repeat(32) };
+  assert.throws(() => new OtiAlgorithmSwitcher({
+    adapters: new Map([["OTI-QRC-01", invalid]]),
+    trustedAuthorities: new Map([[authority.fingerprint, authority.publicKey]]),
+    trustedObservers: new Map([[observer.fingerprint, observer.publicKey]]),
+    trustedAdapterAuthorities: new Map([[authority.fingerprint, authority.publicKey]]),
+    now: () => now
+  }), /validation attestation/i);
+});
