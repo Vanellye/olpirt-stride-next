@@ -8,7 +8,7 @@ import { DelayTolerantQueue } from "./oti-dtn.mjs";
  * Queue and replay state are memory-backed in this prototype.
  */
 export class SecureDelayTolerantChannel {
-  constructor({ trustedKeys, queue = new DelayTolerantQueue(), replayGuard = new ReplayGuard(), clock = () => Date.now() } = {}) {
+  constructor({ trustedKeys, queue = new DelayTolerantQueue({ maxItemBytes: 2 * 1024 * 1024 }), replayGuard = new ReplayGuard(), clock = () => Date.now() } = {}) {
     if (!(trustedKeys instanceof Map)) throw new TypeError("Operator-enrolled trustedKeys Map is required");
     this.trustedKeys = trustedKeys;
     this.queue = queue;
