@@ -34,6 +34,21 @@ export class ProviderControlPlane {
     return session;
   }
 
+  getSessionContext(session) {
+    if (!session?.id || this.#sessions.get(session.id) !== session) throw new Error("Session handle is not active or was not issued by this provider");
+    const subscriber = this.#subscribers.get(session.subscriberId);
+    const plan = this.#plans.get(session.planId);
+    if (!subscriber || subscriber.status !== "active" || !subscriber.authorized || !plan?.enabled) {
+      throw new Error("Subscriber or service plan is no longer eligible");
+    }
+    return Object.freeze({ session, subscriber, plan });
+  }
+
+  closeSession(session) {
+    if (!session?.id || this.#sessions.get(session.id) !== session) return false;
+    return this.#sessions.delete(session.id);
+  }
+
   snapshot() {
     return Object.freeze({
       plans: [...this.#plans.values()],
