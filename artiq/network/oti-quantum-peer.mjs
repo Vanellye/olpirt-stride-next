@@ -50,7 +50,7 @@ export async function createOtiQuantumPeerServer({
         chain = chain.then(async () => {
           if (!admitted) {
             if (incoming?.type !== "invitation") throw fail("invitation required before quantum handshake");
-            const peerId = await invitationGate.resolvePeerId(Object.freeze({ fingerprint: pin, certificate: socket.getPeerCertificate(true) }));
+            peerId = await invitationGate.resolvePeerId(Object.freeze({ fingerprint: pin, certificate: socket.getPeerCertificate(true) }));
             const admission = await authorizeInvitedPeer({ invitation: incoming.invitation, trustedIssuers: invitationGate.trustedIssuers, store: invitationGate.store, networkId: invitationGate.networkId, peerId, peerCertificateFingerprint: pin, tlsAuthorized: socket.authorized === true, requestApproval: invitationGate.requestApproval });
             if (!admission.allowed) throw fail("invitation admission denied: " + admission.reason);
             admitted = true;
@@ -122,6 +122,7 @@ export function connectOtiQuantumPeer({
     let sendChain = Promise.resolve();
     let receiveChain = Promise.resolve();
     let timer;
+    let pin = "";
 
     const rejectPending = error => {
       for (const entry of pending.values()) { clearTimeout(entry.timer); entry.reject(error); }
