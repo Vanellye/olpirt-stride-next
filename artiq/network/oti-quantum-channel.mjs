@@ -8,6 +8,7 @@ const VERSION = 1;
 const SUITE = "OTI-HYBRID-MLKEM768-X25519-MLDSA65-AES256GCM-SHA384";
 const CONTEXT = Buffer.from("7OG-OTI-QUANTUM-RESILIENT-CHANNEL-v1");
 const MAX_FRAME_BYTES = 1024 * 1024;
+const LIVE_QRC_SESSIONS = new WeakSet();
 const nowMs = () => Date.now();
 const hex = bytes => Buffer.from(bytes).toString("hex");
 const unhex = value => {
@@ -107,7 +108,7 @@ async function makeSession(material, role) {
     return Buffer.from(plain);
   }
 
-  return Object.freeze({
+  const channel = Object.freeze({
     role,
     suite: SUITE,
     seal: (payload, aad) => sealOne(payload, aad),
@@ -140,9 +141,10 @@ async function makeSession(material, role) {
       closed = true;
       for (const key of [i2rKey, r2iKey, i2rPrefix, r2iPrefix]) key.fill(0);
     },
-    stats: () => Object.freeze({ sent: sent.toString(), received: received.toString(), closed })
-  });
-}
+    stats: () => Object.freeze({ sent: sent.toString(), received: received.toString(), closed })  });
+  LIVE_QRC_SESSIONS.add(channel);
+  return channel;
+}}
 
 /** Create a durable operator identity using NIST ML-DSA-65. */
 export function createOtiQuantumIdentity({ id } = {}) {
@@ -236,4 +238,10 @@ export async function acceptOtiQuantumOffer(offer, { identity, trustedInitiators
 /** Fingerprint helper for out-of-band identity enrollment. */
 export function otiQuantumFingerprint(publicKey) {
   return fingerprint(publicKey);
+}
+
+
+/** True only for a live session created by a completed OTI-QRC handshake. */
+export function isOtiQuantumSession(session) {
+  return Boolean(session && LIVE_QRC_SESSIONS.has(session) && session.stats().closed === false);
 }
