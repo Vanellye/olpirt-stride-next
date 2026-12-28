@@ -23,7 +23,7 @@ http://127.0.0.1:8877/artiq/transient.html
 
 Health check: `http://127.0.0.1:8877/healthz`.
 
-The server binds to loopback only. It does not expose a LAN service, activate a radio, create an ISP uplink or enable live subscriber traffic.
+The server binds to loopback only. It does not expose a LAN service, activate a radio, create an ISP uplink or enable live subscriber traffic. The root and ARTIQ Vercel configs also redirect /workroom and /oti to the correct page whether the hosted project root is the repository or the artiq directory. Vercel SSO protection remains enabled.
 
 ## OTI foundation
 
@@ -31,6 +31,7 @@ The server binds to loopback only. It does not expose a LAN service, activate a 
 - **OTI-DTN** — bounded store-and-forward queue with TTL, payload digests, custody leases, retries and acknowledgements. The base queue is memory-backed.
 - **OTI-SECURE-DTN** — signs outbound messages before queueing and verifies inbound messages against operator-enrolled Ed25519 keys. Replay state is committed on accepted acknowledgement. Queue and replay state remain memory-backed in this prototype.
 - **OTI-ENVELOPE** — signed payload identity, content type, expiry, key fingerprint and digest.
+- **OTI-PEER** — explicit-address mutual-TLS 1.3 peer transport with certificate pinning, signed-envelope verification, bounded length-prefixed frames and replay protection. It does not scan for peers; credentials, CA trust and peer pins must be supplied by the operator.
 - **OTI-PEER** — explicit-address mutual-TLS 1.3 peer transport with certificate pinning, Ed25519 envelope verification, bounded length-prefixed frames and replay protection. It does not scan for peers; credentials, CA trust and peer pins must be supplied by the operator.
 - **OTI-BROADCAST** — authorized source ingestion with provenance. It does not intercept private transmissions or bypass access controls.
 - **OTI-PROVIDER** — service plans, subscriber states and authorization-gated provisioning. It is not yet a packet-forwarding gateway, billing platform, routing system or complete ISP.
@@ -46,6 +47,7 @@ node --test tools/test_oti_network.mjs
 node --test tools/test_oti_envelope.mjs
 node --test tools/test_oti_peer.mjs
 node --test tools/test_oti_secure_dtn.mjs
+node --test tools/test_oti_peer.mjs
 ```
 
 ## Security and service boundaries
