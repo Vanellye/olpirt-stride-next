@@ -61,6 +61,107 @@ function analyzeText(file, source) {
   return {edges,unresolved,observations};
 }
 
+
+function resolveBuildTargets(files,nodes,edges,unresolved) {
+  const byRootPath=new Map(files.map(file=>[file.root+"\0"+file.path,file]));
+  const nodeByFile=new Map(files.map(file=>[file.root+"\0"+file.path,nodes.find(node=>node.root===file.root&&node.path===file.path)]));
+  const addNode=(id,root,filePath,kind,name)=> {
+    if(nodes.some(node=>node.id===id)) return nodes.find(node=>node.id===id);
+    const node={id,root,path:filePath,bytes:0,sha256:null,extension:kind,classification:kind,ablationDecision:"undetermined",execution:"not-executed",synthetic:true,name,behavior:{schema:"oti-behavior/v1",languageFamily:"build-target",confidence:"declaration-only",entryPoints:[],declarations:[],stateEffects:[],limitations:["Build target is a declaration-level graph node, not proof of a linked or executed artifact."]},dependencyCount:0,consumerCount:0};
+    nodes.push(node);return node;
+  };
+  const link=(from,to,kind,evidence,resolution="resolved")=> {
+    if(!from||!to){unresolved.push({kind,expression:evidence,reason:"declared build reference could not be resolved"});return;}
+    pushUnique(edges,{from:from.id,to:to.id,fromPath:from.path,toPath:to.path,kind,resolution,evidence},edgeSeenLocal);
+  };
+  const edgeSeenLocal=new Set(edges.map(edge=>JSON.stringify(edge)));
+  const findFile=(root,candidates)=>candidates.map(candidate=>byRootPath.get(root+"\0"+candidate)).find(Boolean);
+  const buildFile=(root,base)=>findFile(root,[path.posix.join(base,"build.gradle"),path.posix.join(base,"build.gradle.kts")]);
+  for(const file of files) {
+    const source=file.text;
+    const from=nodeByFile.get(file.root+"\0"+file.path);
+    if(/(^|\/)settings\.gradle(\.kts)?$/i.test(file.path)) {
+      const projectPaths=new Map();
+      for(const match of source.matchAll(/\binclude\s*\(?\s*["']([^"']+)["']/g)) {
+        const projectPath=match[1],segments=projectPath.replace(/^:/,"").split(":").filter(Boolean),directory=segments.join("/");
+        const build=buildFile(file.root,directory);
+        const project=addNode(hash(Buffer.from(file.root+"\0gradle-project:"+projectPath)).slice(0,24),file.root,projectPath,"gradle-project",projectPath);
+        link(from,project,"gradle-includes-project",{line:source.slice(0,match.index).split("\n").length,projectPath});
+        if(build) link(project,nodeByFile.get(build.root+"\0"+build.path),"gradle-project-build-file",{buildFile:build.path});
+        else unresolved.push({from:from.id,fromPath:file.path,kind:"gradle-project-include",expression:projectPath,reason:"included project has no scanned build.gradle or build.gradle.kts"});
+        projectPaths.set(projectPath,project);
+      }
+      for(const match of source.matchAll(/\bincludeFlat\s*\(?\s*["']([^"']+)["']/g)) {
+        const projectPath=match[1],build=findFile(file.root,[projectPath+"/build.gradle",projectPath+"/build.gradle.kts"]);
+        if(build) link(from,nodeByFile.get(build.root+"\0"+build.path),"gradle-includes-flat-project",{projectPath});
+        else unresolved.push({from:from.id,fromPath:file.path,kind:"gradle-include-flat",expression:projectPath,reason:"flat project build file not found"});
+      }
+    }
+    if(/(^|\/)build\.gradle(\.kts)?$/i.test(file.path)) {
+      const modulePath=path.posix.dirname(file.path)==="."?":":":"+path.posix.dirname(file.path).split("/").join(":");
+      const module=addNode(hash(Buffer.from(file.root+"\0gradle-project:"+modulePath)).slice(0,24),file.root,modulePath,"gradle-project",modulePath);
+      link(module,from,"gradle-project-build-file",{buildFile:file.path});
+      for(const match of source.matchAll(/\bproject\s*\(\s*["'](:[^"']+)["']\s*\)/g)) {
+        const targetPath=match[1],segments=targetPath.replace(/^:/,"").split(":").filter(Boolean),targetBuild=buildFile(file.root,segments.join("/"));
+        if(targetBuild) link(module,nodeByFile.get(targetBuild.root+"\0"+targetBuild.path),"gradle-project-dependency",{targetPath,line:source.slice(0,match.index).split("\n").length});
+        else unresolved.push({from:from.id,fromPath:file.path,kind:"gradle-project-dependency",expression:targetPath,reason:"project dependency has no scanned target build file"});
+      }
+    }
+    if(/(^|\/)CMakeLists\.txt$/i.test(file.path)||file.extension===".cmake") {
+      for(const match of source.matchAll(/\badd_subdirectory\s*\(\s*([^\s)]+)/gi)) {
+        const directory=path.posix.normalize(path.posix.join(path.posix.dirname(file.path),match[1]));
+        const child=findFile(file.root,[path.posix.join(directory,"CMakeLists.txt")]);
+        if(child) link(from,nodeByFile.get(child.root+"\0"+child.path),"cmake-subdirectory",{directory,line:source.slice(0,match.index).split("\n").length});
+        else unresolved.push({from:from.id,fromPath:file.path,kind:"cmake-subdirectory",expression:match[1],reason:"subdirectory CMakeLists.txt not present in scanned roots"});
+      }
+      for(const match of source.matchAll(/\b(add_library|add_executable)\s*\(\s*([A-Za-z0-9_.:+-]+)\s*([^)]*)\)/gi)) {
+        const [,command,name,body]=match,target=addNode(hash(Buffer.from(file.root+"\0cmake-target:"+name)).slice(0,24),file.root,name,"cmake-target",name);
+        link(from,target,"cmake-defines-target",{command,line:source.slice(0,match.index).split("\n").length});
+        const sourceTokens=body.split(/\s+/).filter(token=>/\.(?:c|cc|cpp|cxx|h|hpp)$/i.test(token));
+        for(const token of sourceTokens) {
+          const candidate=path.posix.normalize(path.posix.join(path.posix.dirname(file.path),token));
+          const sourceFile=findFile(file.root,[candidate]);
+          if(sourceFile) link(target,nodeByFile.get(sourceFile.root+"\0"+sourceFile.path),"cmake-target-source",{declaredSource:token});
+          else unresolved.push({from:target.id,fromPath:name,kind:"cmake-target-source",expression:token,reason:"declared source file not found in scanned roots"});
+        }
+      }
+      for(const match of source.matchAll(/\b(target_link_libraries|target_sources)\s*\(\s*([A-Za-z0-9_.:+-]+)\s+([^)]*)\)/gi)) {
+        const [,command,name,tail]=match,owner=nodes.find(node=>node.root===file.root&&node.classification==="cmake-target"&&node.name===name);
+        if(!owner){unresolved.push({from:from.id,fromPath:file.path,kind:"cmake-target-reference",expression:name,reason:"target referenced before or without a scanned add_library/add_executable declaration"});continue;}
+        const tokens=tail.split(/\s+/).filter(Boolean).filter(token=>!["PRIVATE","PUBLIC","INTERFACE","BEFORE","AFTER","FILE_SET","BASE_DIRS","FILES"].includes(token));
+        for(const token of tokens) {
+          if(command==="target_sources"&&/\.(?:c|cc|cpp|cxx|h|hpp)$/i.test(token)) {
+            const candidate=path.posix.normalize(path.posix.join(path.posix.dirname(file.path),token)),sourceFile=findFile(file.root,[candidate]);
+            if(sourceFile) link(owner,nodeByFile.get(sourceFile.root+"\0"+sourceFile.path),"cmake-target-source",{declaredSource:token});
+            else unresolved.push({from:owner.id,fromPath:name,kind:"cmake-target-source",expression:token,reason:"target source file not found"});
+          } else if(command==="target_link_libraries") {
+            const dependency=nodes.find(node=>node.root===file.root&&node.classification==="cmake-target"&&node.name===token);
+            if(dependency) link(owner,dependency,"cmake-target-link",{library:token});
+            else unresolved.push({from:owner.id,fromPath:name,kind:"cmake-link-library",expression:token,reason:"external or unresolved library; not treated as an internal target"});
+          }
+        }
+      }
+    }
+  }
+  // Resolve manifest component names only when a unique package/class declaration matches.
+  const jvmFiles=files.filter(file=>[".kt",".java"].includes(file.extension));
+  for(const file of files.filter(file=>/AndroidManifest\.xml$/i.test(file.path))) {
+    const manifest=nodeByFile.get(file.root+"\0"+file.path);
+    for(const match of file.text.matchAll(/<(activity|activity-alias|service|receiver|provider)\b[^>]*\bandroid:name\s*=\s*["']([^"']+)/gi)) {
+      const raw=match[2],pkg=(file.text.match(/<manifest\b[^>]*\bpackage\s*=\s*["']([^"']+)/i)||[])[1]||"";
+      const fqcn=raw.startsWith(".")?pkg+raw:raw.includes(".")?raw:(pkg?pkg+"."+raw:raw);
+      const candidates=jvmFiles.filter(candidate=>{
+        if(candidate.root!==file.root)return false;
+        const declaredPackage=(candidate.text.match(/^\s*package\s+([A-Za-z0-9_.]+)/m)||[])[1]||"";
+        const declaredClass=[...candidate.text.matchAll(/\bclass\s+([A-Za-z_$][\w$]*)/g)].map(item=>item[1]);
+        return (declaredPackage?declaredPackage+".":"")+path.basename(candidate.path).replace(/\.(kt|java)$/i,"")===fqcn || declaredClass.includes(fqcn.split(".").pop());
+      });
+      if(candidates.length===1) link(manifest,nodeByFile.get(candidates[0].root+"\0"+candidates[0].path),"android-component-class",{component:fqcn,line:file.text.slice(0,match.index).split("\n").length});
+      else unresolved.push({from:manifest?.id,fromPath:file.path,kind:"android-component-class",expression:fqcn,reason:candidates.length?"ambiguous source class match":"component class not found in scanned JVM sources"});
+    }
+  }
+}
+
 /** Read-only static inventory. No project code is executed and no source is changed. */
 export async function discoverOtiAblation({roots,maxFiles=10000,maxBytes=4*1024*1024}={}) {
   if(!Array.isArray(roots)||!roots.length) throw new TypeError("Explicit source roots are required");
@@ -102,9 +203,10 @@ export async function discoverOtiAblation({roots,maxFiles=10000,maxBytes=4*1024*
     for(const u of a.unresolved)pushUnique(unresolved,{from:f.id,...u},unresolvedSeen);
     for(const o of a.observations)observations.push({from:f.id,fromPath:f.path,...o});
   }
+  resolveBuildTargets(files,nodes,edges,unresolved);
   const consumers=new Map(nodes.map(n=>[n.id,0]));for(const e of edges)if(e.to&&consumers.has(e.to))consumers.set(e.to,consumers.get(e.to)+1);
   for(const n of nodes){n.dependencyCount=edges.filter(e=>e.from===n.id).length;n.consumerCount=consumers.get(n.id)||0;}
-  return {schema:"oti-ablation-graph/v2",generatedAt:new Date().toISOString(),mode:"read-only-static-analysis",roots:canonical,limits:{maxFiles,maxBytes,entriesExamined},nodes,edges,unresolved,skipped,observations,limitations:["Gradle and CMake extraction is declaration-level; variables, generated configuration, toolchain resolution and conditional branches are not evaluated.","Android manifest extraction records declared components and permissions; runtime permission requests and platform policy are not inferred.","Shell command extraction is heuristic and does not model expansions, functions, sourced scripts or execution effects.","Network literals and selected API calls are indicators, not proof of reachable network behavior.","Computed module loads, reflection, generated code, native linker behavior and runtime plugin loading may remain unresolved.","No component is automatically classified as obsolete or safe to detach."]};
+  return {schema:"oti-ablation-graph/v2",generatedAt:new Date().toISOString(),mode:"read-only-static-analysis",roots:canonical,limits:{maxFiles,maxBytes,entriesExamined},nodes,edges,unresolved,skipped,observations,limitations:["Gradle project includes and project dependencies are resolved to scanned build files; plugin DSL, variables, included builds, generated configuration and conditional branches remain unresolved.","Android manifest components are mapped to JVM source only on a unique package/class match; runtime permission requests and platform policy are not inferred.","Shell command extraction is heuristic and does not model expansions, functions, sourced scripts or execution effects.","Network literals and selected API calls are indicators, not proof of reachable network behavior.","Computed module loads, reflection, generated code, native linker behavior, external CMake libraries and runtime plugin loading may remain unresolved.","No component is automatically classified as obsolete or safe to detach."]};
 }
 
 export function simulateOtiAblation(graph,candidateIds=[]) {
