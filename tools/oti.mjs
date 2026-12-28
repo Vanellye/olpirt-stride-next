@@ -2,12 +2,14 @@
 import { randomBytes } from "node:crypto";
 import { createOtiHeadlessServer } from "../artiq/network/oti-headless.mjs";
 import { OTI_ALGORITHM_PROFILES } from "../artiq/network/oti-algorithm-switcher.mjs";
+import { inspectOtiCryptoCapabilities } from "./oti-capabilities.mjs";
 
 const [command = "help", ...args] = process.argv.slice(2);
 const usage = () => process.stdout.write([
   "OTI headless control",
   "  node tools/oti.mjs status",
   "  node tools/oti.mjs profiles",
+  "  node tools/oti.mjs capabilities",
   "  OTI_API_TOKEN=<32+ bytes> node tools/oti.mjs serve [port]",
   "  node tools/oti.mjs token",
   "",
@@ -20,6 +22,8 @@ else if (command === "profiles") {
   for (const profile of OTI_ALGORITHM_PROFILES) process.stdout.write(
     profile.id + "\t" + profile.name + "\t" + profile.runtime + "\t" + profile.kem.join("+") + "\n"
   );
+} else if (command === "capabilities") {
+  process.stdout.write(JSON.stringify(inspectOtiCryptoCapabilities(), null, 2) + "\\n");
 } else if (command === "status") {
   process.stdout.write(JSON.stringify({
     service: "oti-headless", mode: "local-control-plane", internetService: false,
