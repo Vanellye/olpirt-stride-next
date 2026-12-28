@@ -107,7 +107,7 @@ test("algorithm switcher rejects downgrade, wrong epoch, altered contract and un
   await assert.rejects(() => switcher.applyTransition(wrongEpoch), /epoch/i);
   const unsupported = signOtiAlgorithmTransition({
     version: 1, previousEpoch: 2, nextEpoch: 3,
-    fromProfile: "OTI-QRC-02", toProfile: "OTI-QRC-03",
+    fromProfile: "OTI-QRC-02", toProfile: "OTI-QRC-04",
     trigger: "algorithm_break", issuedAt: now, expiresAt: now + 20_000,
     nonceHex: "56".repeat(16)
   }, authority);
