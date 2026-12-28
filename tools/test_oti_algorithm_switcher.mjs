@@ -4,13 +4,15 @@ import {
   OTI_ALGORITHM_PROFILES,
   OtiAlgorithmSwitcher,
   signOtiAlgorithmTransition,
-  signOtiExposureEvent
+  signOtiExposureEvent,
+  signOtiAdapterValidation
 } from "../artiq/network/oti-algorithm-switcher.mjs";
 import { createOtiQuantumIdentity } from "../artiq/network/oti-quantum-channel.mjs";
 
 const supported = Number(process.versions.node.split(".")[0]) >= 24;
-const adapter = profileId => ({
+const adapter = (profileId, authority, now) => ({
   profileId,
+  validation: signOtiAdapterValidation(profileId, { evidenceDigestHex: "ef".repeat(32), issuedAt: now, expiresAt: now + 60_000 }, authority),
   active: false,
   async seal(value) { return Buffer.from(value); },
   async open(value) { return Buffer.from(value); },
@@ -20,15 +22,16 @@ const adapter = profileId => ({
 const makeSystem = () => {
   const authority = createOtiQuantumIdentity({ id: "oti-rotation-authority" });
   const observer = createOtiQuantumIdentity({ id: "oti-security-observer" });
-  const adapters = new Map([
-    ["OTI-QRC-01", adapter("OTI-QRC-01")],
-    ["OTI-QRC-02", adapter("OTI-QRC-02")]
-  ]);
   const now = 1_900_000_000_000;
+  const adapters = new Map([
+    ["OTI-QRC-01", adapter("OTI-QRC-01", authority, now)],
+    ["OTI-QRC-02", adapter("OTI-QRC-02", authority, now)]
+  ]);
   const switcher = new OtiAlgorithmSwitcher({
     adapters,
     trustedAuthorities: new Map([[authority.fingerprint, authority.publicKey]]),
     trustedObservers: new Map([[observer.fingerprint, observer.publicKey]]),
+    trustedAdapterAuthorities: new Map([[authority.fingerprint, authority.publicKey]]),
     now: () => now
   });
   return { authority, observer, adapters, switcher, now };
