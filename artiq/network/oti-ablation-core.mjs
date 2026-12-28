@@ -1,3 +1,4 @@
+import { analyzeOtiBehavior } from "./oti-behavior-core.mjs";
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -85,7 +86,7 @@ export async function discoverOtiAblation({roots,maxFiles=10000,maxBytes=4*1024*
     await walk(root);
   }
   const byRootPath=new Map(files.map(f=>[f.root+"\0"+f.path,f]));
-  const nodes=files.map(f=>({id:f.id,root:f.root,path:f.path,bytes:f.bytes,sha256:f.sha256,extension:f.extension,classification:f.extension===".og"?"language-source-candidate":/package\.json$/.test(f.path)?"dependency-manifest":/AndroidManifest\.xml$/i.test(f.path)?"android-manifest":/CMakeLists\.txt$/i.test(f.path)||f.extension===".cmake"?"native-build-manifest":f.extension===".gradle"||f.extension===".kts"?"gradle-build-manifest":"unclassified-source",ablationDecision:"undetermined",execution:"not-executed"}));
+  const nodes=files.map(f=>({id:f.id,root:f.root,path:f.path,bytes:f.bytes,sha256:f.sha256,extension:f.extension,behavior:analyzeOtiBehavior(f.path,f.text),classification:f.extension===".og"?"language-source-candidate":/package\.json$/.test(f.path)?"dependency-manifest":/AndroidManifest\.xml$/i.test(f.path)?"android-manifest":/CMakeLists\.txt$/i.test(f.path)||f.extension===".cmake"?"native-build-manifest":f.extension===".gradle"||f.extension===".kts"?"gradle-build-manifest":"unclassified-source",ablationDecision:"undetermined",execution:"not-executed"}));
   const edges=[],unresolved=[],observations=[],edgeSeen=new Set(),unresolvedSeen=new Set();
   for(const f of files){
     const a=analyzeText(f.path,f.text);
