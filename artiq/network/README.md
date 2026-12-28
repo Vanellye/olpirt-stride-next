@@ -31,7 +31,6 @@ The server binds to loopback only. It does not expose a LAN service, activate a 
 - **OTI-DTN** — bounded store-and-forward queue with TTL, payload digests, custody leases, retries and acknowledgements. The base queue is memory-backed.
 - **OTI-SECURE-DTN** — signs outbound messages before queueing and verifies inbound messages against operator-enrolled Ed25519 keys. Replay state is committed on accepted acknowledgement. Queue and replay state remain memory-backed in this prototype.
 - **OTI-ENVELOPE** — signed payload identity, content type, expiry, key fingerprint and digest.
-- **OTI-PEER** — explicit-address mutual-TLS 1.3 peer transport with certificate pinning, signed-envelope verification, bounded length-prefixed frames and replay protection. It does not scan for peers; credentials, CA trust and peer pins must be supplied by the operator.
 - **OTI-PEER** — explicit-address mutual-TLS 1.3 peer transport with certificate pinning, Ed25519 envelope verification, bounded length-prefixed frames and replay protection. It does not scan for peers; credentials, CA trust and peer pins must be supplied by the operator.
 - **OTI-BROADCAST** — authorized source ingestion with provenance. It does not intercept private transmissions or bypass access controls.
 - **OTI-PROVIDER** — service plans, subscriber states and authorization-gated provisioning. It is not yet a packet-forwarding gateway, billing platform, routing system or complete ISP.
@@ -47,7 +46,6 @@ node --test tools/test_oti_network.mjs
 node --test tools/test_oti_envelope.mjs
 node --test tools/test_oti_peer.mjs
 node --test tools/test_oti_secure_dtn.mjs
-node --test tools/test_oti_peer.mjs
 ```
 
 ## Security and service boundaries
@@ -67,8 +65,9 @@ node --test tools/test_oti_peer.mjs
 - **OG-CORE** — transport adapter registration, discovery, link state and event observers.
 - **OG-PATH** — policy-based selection of connected, explicitly authorized upstream candidates.
 - **OG-MESH** — permitted local topology and shortest-path routing.
-- **OG-TUNNEL** — ephemeral ECDH P-256 key agreement, HKDF-SHA-256 key separation, AES-256-GCM payload protection and replay rejection. Its current handshake is not peer-identity authentication.
 - **OG-Q** — pluggable entropy boundary. The current implementation uses classical Web Crypto and does not claim quantum hardware or quantum entropy.
+
+The bespoke OG-TUNNEL module, its ECDH handshake and its workroom test have been removed. OTI's separately scoped mutual-TLS peer adapter is not dependent on that module. OTI signed envelopes use hexadecimal binary fields; Base64 is not used in the OTI envelope or peer-frame path.
 
 Mode A uses an existing lawful upstream. Browser JavaScript cannot enumerate or control cellular/Wi-Fi radios, install kernel routes, create interfaces or prove an ISP path. A production transport adapter must run in an authorized host runtime and connect to an actual upstream interface.
 
