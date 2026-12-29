@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, open, readdir, readFile, rm } from "node:fs/promises";
+import { mkdir, open, readdir, readFile, rmdir } from "node:fs/promises";
 import path from "node:path";
 
 const stable = value => {
@@ -62,7 +62,7 @@ export async function appendReceipt({ root, type, subject, actor, evidenceRefs =
     try { await directory.sync(); } finally { await directory.close(); }
     return Object.freeze(record);
   } finally {
-    await rm(lock, { recursive: false, force: true });
+    await rmdir(lock);
   }
 }
 
