@@ -56,11 +56,8 @@ test("local workroom server exposes stable OTI routes and explicit health state"
   assert.equal(rejected.headers.get("x-content-type-options"), "nosniff");
 });
 
-test("Vercel entry redirects resolve the OTI workroom from either project root", async () => {
-  const rootConfig = JSON.parse(await readFile(resolve(root, "vercel.json"), "utf8"));
-  const artiqConfig = JSON.parse(await readFile(resolve(root, "artiq/vercel.json"), "utf8"));
-  for (const source of ["/workroom", "/workroom/", "/oti", "/oti/"]) {
-    assert.equal(rootConfig.redirects.find(route => route.source === source)?.destination, "/artiq/transient.html");
-    assert.equal(artiqConfig.redirects.find(route => route.source === source)?.destination, "/transient.html");
-  }
+test("local workroom remains explicitly loopback-only without a Vercel redirect dependency", async () => {
+  const source = await readFile(resolve(root, "tools/og-serve.mjs"), "utf8");
+  assert.match(source, /process\.env\.OG_HOST \|\| "127\.0\.0\.1"/);
+  assert.match(source, /liveInternetService: false/);
 });
