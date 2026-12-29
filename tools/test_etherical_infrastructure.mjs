@@ -28,6 +28,9 @@ test("adapter registration requires authorized Ed25519 signature and remains dis
     assert.equal(result.state, "verified-disabled");
     assert.equal(result.activationPermitted, false);
     assert.equal((await loadAdapterRegistry({ root, trustedIssuers })).length, 1);
+    const custody = await verifyReceiptLedger(path.join(root, "receipts"));
+    assert.equal(custody.count, 1);
+    assert.equal(custody.records[0].type, "adapter-registered-disabled");
     assert.equal((await registerAdapterManifest({ root, envelope: signed, trustedIssuers })).reason, "version-already-registered");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
