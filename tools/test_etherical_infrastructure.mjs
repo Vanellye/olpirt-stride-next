@@ -4,6 +4,7 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { verifyAdapterManifest, registerAdapterManifest, loadAdapterRegistry } from "../artiq/network/adapter-registry.mjs";
 import { appendReceipt, verifyReceiptLedger } from "../artiq/network/persistent-receipts.mjs";
 import { evaluateDream } from "../artiq/network/dream-evaluator.mjs";
@@ -83,4 +84,23 @@ test("dream evaluator preserves climbs, plateaus and honest regressions", () => 
   assert.equal(report.points[3].direction, "regression-detected");
   assert.equal(report.promotionAdvice, "HOLD_PROMOTION_INVESTIGATE_REGRESSION");
   assert.equal(report.graph.edges.length, 3);
+});
+
+test("RRS CLI consumes a real OTI graph and writes a durable audit receipt", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "7og-rrs-cli-"));
+  try {
+    const source = path.join(root, "source");
+    const out = path.join(root, "out", "report.json");
+    const receipts = path.join(root, "receipts");
+    await import("node:fs/promises").then(fs => fs.mkdir(source));
+    await import("node:fs/promises").then(fs => fs.writeFile(path.join(source, "entry.mjs"), 'fetch("https://example.invalid");\\n'));
+    const cli = path.resolve("tools/etherical-rrs.mjs");
+    const result = spawnSync(process.execPath, [cli, "audit", "--root", source, "--output", out, "--receipts", receipts], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(await readFile(out, "utf8"));
+    assert.equal(report.mode, "read-only-evidence-audit");
+    assert.equal(report.sourceGraph.edgeCount, 1);
+    assert.equal(report.summary.networkIndicators, 1);
+    assert.equal((await verifyReceiptLedger(receipts)).count, 1);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
