@@ -6,6 +6,7 @@ on:
       - 'artiq/network/persistent-receipts.mjs'
       - 'artiq/network/dream-evaluator.mjs'
       - 'tools/test_etherical_infrastructure.mjs'
+      - 'tools/etherical-rrs.mjs'
       - '.github/workflows/etherical-infrastructure.yml'
   push:
     branches:
@@ -31,6 +32,7 @@ jobs:
           node --check artiq/network/adapter-registry.mjs
           node --check artiq/network/persistent-receipts.mjs
           node --check artiq/network/dream-evaluator.mjs
+          node --check tools/etherical-rrs.mjs
       - name: Run infrastructure and RRS tests
         run: |
           node --test tools/test_etherical_infrastructure.mjs
