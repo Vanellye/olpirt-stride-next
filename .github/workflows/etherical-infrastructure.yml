@@ -16,6 +16,7 @@ on:
       - 'artiq/network/persistent-receipts.mjs'
       - 'artiq/network/dream-evaluator.mjs'
       - 'tools/test_etherical_infrastructure.mjs'
+      - 'tools/etherical-rrs.mjs'
       - '.github/workflows/etherical-infrastructure.yml'
 permissions:
   contents: read
