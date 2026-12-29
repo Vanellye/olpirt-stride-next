@@ -1,0 +1,33 @@
+name: Etherical RRS Validation
+on:
+  pull_request:
+    paths:
+      - 'artiq/network/etherical-rrs.mjs'
+      - 'tools/test_etherical_rrs.mjs'
+      - 'artiq/network/oti-ablation-core.mjs'
+      - '.github/workflows/etherical-rrs.yml'
+  push:
+    branches:
+      - feature/7og-rrs-auditor-runtime
+    paths:
+      - 'artiq/network/etherical-rrs.mjs'
+      - 'tools/test_etherical_rrs.mjs'
+      - 'artiq/network/oti-ablation-core.mjs'
+      - '.github/workflows/etherical-rrs.yml'
+jobs:
+  rrs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.7'
+      - name: Syntax checks
+        run: |
+          node --check artiq/network/etherical-rrs.mjs
+          node --check artiq/network/oti-ablation-core.mjs
+      - name: RRS and ablation tests
+        run: |
+          node --test tools/test_etherical_rrs.mjs
+          node --test tools/test_oti_ablation_core.mjs
+          node --test tools/test_oti_ablation_stage.mjs
