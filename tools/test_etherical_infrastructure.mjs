@@ -54,6 +54,19 @@ test("receipt ledger is durable, ordered and hash chained", async () => {
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test("concurrent receipt writers serialize without sequence collisions", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "7og-receipts-concurrent-"));
+  try {
+    const records = await Promise.all(Array.from({ length: 8 }, (_, index) => appendReceipt({
+      root, type: "concurrent-test", subject: "writer-" + index, actor: "test"
+    })));
+    assert.equal(records.length, 8);
+    const ledger = await verifyReceiptLedger(root);
+    assert.equal(ledger.count, 8);
+    assert.deepEqual(ledger.records.map(item => item.sequence), [1,2,3,4,5,6,7,8]);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test("dream evaluator preserves climbs, plateaus and honest regressions", () => {
   const report = evaluateDream([
     { id: "baseline", gateCoverage: 3, gateTotal: 7, verifiedArtifacts: 2, independentTests: 4, unresolvedCritical: 4, regressions: 1 },
