@@ -1,0 +1,32 @@
+name: Permission Oblation Gate
+on:
+  pull_request:
+    paths:
+      - 'artiq/network/permission-oblation-gate.mjs'
+      - 'schemas/pog-request-v1.schema.json'
+      - 'tools/test_permission_oblation_gate.mjs'
+      - '.github/workflows/permission-oblation-gate.yml'
+  push:
+    branches:
+      - feature/7og-pog-policy-evaluator
+    paths:
+      - 'artiq/network/permission-oblation-gate.mjs'
+      - 'schemas/pog-request-v1.schema.json'
+      - 'tools/test_permission_oblation_gate.mjs'
+      - '.github/workflows/permission-oblation-gate.yml'
+jobs:
+  policy-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax check
+        run: node --check artiq/network/permission-oblation-gate.mjs
+      - name: Validate request schema JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('schemas/pog-request-v1.schema.json','utf8'))"
+      - name: Run policy tests
+        run: node --test tools/test_permission_oblation_gate.mjs
