@@ -1,0 +1,42 @@
+name: 7'OG Etherical Infrastructure Validation
+on:
+  pull_request:
+    paths:
+      - 'artiq/network/adapter-registry.mjs'
+      - 'artiq/network/persistent-receipts.mjs'
+      - 'artiq/network/dream-evaluator.mjs'
+      - 'tools/test_etherical_infrastructure.mjs'
+      - 'tools/etherical-rrs.mjs'
+      - '.github/workflows/etherical-infrastructure.yml'
+  push:
+    branches:
+      - feature/7og-signed-adapters-receipts-dream-evaluator
+    paths:
+      - 'artiq/network/adapter-registry.mjs'
+      - 'artiq/network/persistent-receipts.mjs'
+      - 'artiq/network/dream-evaluator.mjs'
+      - 'tools/test_etherical_infrastructure.mjs'
+      - 'tools/etherical-rrs.mjs'
+      - '.github/workflows/etherical-infrastructure.yml'
+permissions:
+  contents: read
+jobs:
+  infrastructure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.7'
+      - name: Syntax checks
+        run: |
+          node --check artiq/network/adapter-registry.mjs
+          node --check artiq/network/persistent-receipts.mjs
+          node --check artiq/network/dream-evaluator.mjs
+          node --check tools/etherical-rrs.mjs
+      - name: Run infrastructure and RRS tests
+        run: |
+          node --test tools/test_etherical_infrastructure.mjs
+          node --test tools/test_etherical_rrs.mjs
+          node --test tools/test_oti_ablation_core.mjs
+          node --test tools/test_oti_ablation_stage.mjs
