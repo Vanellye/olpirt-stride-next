@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, open, readdir, readFile } from "node:fs/promises";
+import { mkdir, open, readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 
 const stable = value => {
@@ -28,7 +28,19 @@ async function readLedger(root) {
   return records;
 }
 
-/** Append an immutable receipt. Concurrent writers contend on an exclusive sequence filename and retry. */
+async function acquireLock(dir) {
+  const lock = path.join(dir, ".append.lock");
+  for (let attempt = 0; attempt < 150; attempt++) {
+    try { await mkdir(lock, { mode: 0o700 }); return lock; }
+    catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+  }
+  throw new Error("Receipt ledger is locked; inspect the lock owner and recover explicitly");
+}
+
+/** Append an immutable receipt. An exclusive directory lock serializes writers; stale locks fail closed. */
 export async function appendReceipt({ root, type, subject, actor, evidenceRefs = [], payloadDigest = null, timestamp = new Date().toISOString() } = {}) {
   if (typeof root !== "string" || !root.trim()) throw new TypeError("Receipt root is required");
   if (typeof type !== "string" || !type.trim() || typeof subject !== "string" || !subject.trim() || typeof actor !== "string" || !actor.trim()) throw new TypeError("Receipt type, subject and actor are required");
@@ -36,24 +48,22 @@ export async function appendReceipt({ root, type, subject, actor, evidenceRefs =
   if (payloadDigest !== null && (typeof payloadDigest !== "string" || !/^[a-f0-9]{64}$/i.test(payloadDigest))) throw new TypeError("payloadDigest must be SHA-256 or null");
   const dir = path.resolve(root);
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  for (let attempt = 0; attempt < 32; attempt++) {
+  const lock = await acquireLock(dir);
+  try {
     const records = await readLedger(dir);
     const previousHash = records.at(-1)?.receiptHash ?? "GENESIS";
     const body = { schema: "7og-receipt/v1", sequence: records.length + 1, timestamp, type, subject, actor, evidenceRefs: [...evidenceRefs], payloadDigest, previousHash };
     const receiptHash = hash(body);
     const record = { ...body, receiptHash };
-    let handle;
-    try { handle = await open(path.join(dir, filename(body.sequence)), "wx", 0o600); }
-    catch (error) { if (error.code === "EEXIST") continue; throw error; }
-    try {
-      await handle.writeFile(JSON.stringify(record) + "\n", "utf8");
-      await handle.sync();
-    } finally { await handle.close(); }
+    const handle = await open(path.join(dir, filename(body.sequence)), "wx", 0o600);
+    try { await handle.writeFile(JSON.stringify(record) + "\n", "utf8"); await handle.sync(); }
+    finally { await handle.close(); }
     const directory = await open(dir, "r");
     try { await directory.sync(); } finally { await directory.close(); }
     return Object.freeze(record);
+  } finally {
+    await rm(lock, { recursive: false, force: true });
   }
-  throw new Error("Receipt append contention exceeded retry limit");
 }
 
 export async function verifyReceiptLedger(root) {
