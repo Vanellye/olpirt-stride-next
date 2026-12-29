@@ -1,0 +1,28 @@
+name: Backstitch Quarantine Policy
+on:
+  pull_request:
+    paths:
+      - 'artiq/network/backstitch-quarantine.mjs'
+      - 'tools/test_backstitch_quarantine.mjs'
+      - 'docs/security/BACKSTITCH-QUARANTINE-ETHICS.md'
+      - '.github/workflows/backstitch-quarantine.yml'
+  push:
+    branches:
+      - feature/7og-backstitch-quarantine
+    paths:
+      - 'artiq/network/backstitch-quarantine.mjs'
+      - 'tools/test_backstitch_quarantine.mjs'
+      - 'docs/security/BACKSTITCH-QUARANTINE-ETHICS.md'
+      - '.github/workflows/backstitch-quarantine.yml'
+jobs:
+  backstitch-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check artiq/network/backstitch-quarantine.mjs
+      - run: node --test tools/test_backstitch_quarantine.mjs
