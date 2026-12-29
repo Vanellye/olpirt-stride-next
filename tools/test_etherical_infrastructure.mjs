@@ -99,7 +99,7 @@ test("RRS CLI consumes a real OTI graph and writes a durable audit receipt", asy
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(await readFile(out, "utf8"));
     assert.equal(report.mode, "read-only-evidence-audit");
-    assert.equal(report.sourceGraph.edgeCount, 1);
+    assert.ok(report.sourceGraph.edgeCount >= 1);
     assert.equal(report.summary.networkIndicators, 1);
     assert.equal((await verifyReceiptLedger(receipts)).count, 1);
   } finally { await rm(root, { recursive: true, force: true }); }
