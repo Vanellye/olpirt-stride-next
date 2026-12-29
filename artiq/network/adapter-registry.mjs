@@ -1,6 +1,7 @@
 import { createHash, createPublicKey, verify as verifySignature } from "node:crypto";
 import { mkdir, open, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { appendReceipt } from "./persistent-receipts.mjs";
 
 const stable = value => {
   if (value === null || typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
@@ -67,7 +68,13 @@ export async function registerAdapterManifest({ root, envelope, trustedIssuers =
     await handle.writeFile(JSON.stringify(envelope) + "\n", "utf8");
     await handle.sync();
   } finally { await handle.close(); }
-  return Object.freeze({ ...result, state: "verified-disabled", registryPath: name });
+  let receipt;
+  try {
+    receipt = await appendReceipt({ root: path.join(dir, "receipts"), type: "adapter-registered-disabled", subject: result.adapterId + "@" + result.version, actor: envelope.issuer, evidenceRefs: ["manifest-sha256:" + result.manifestDigest], payloadDigest: result.manifestDigest });
+  } catch (error) {
+    return Object.freeze({ ...result, state: "verified-disabled-receipt-pending", registryPath: name, receiptError: error.message, activationPermitted: false });
+  }
+  return Object.freeze({ ...result, state: "verified-disabled", registryPath: name, receiptSequence: receipt.sequence, receiptHash: receipt.receiptHash });
 }
 
 export async function loadAdapterRegistry({ root, trustedIssuers = {} } = {}) {
