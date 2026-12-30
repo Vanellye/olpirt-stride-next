@@ -1,6 +1,9 @@
 package org.olpirt.protectedskin;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.VpnService;
+import android.os.Build;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -20,6 +23,8 @@ public final class MainActivity extends Activity {
     private TextView status;
     private TextView previewNote;
     private boolean previewOpen;
+    private static final int VPN_REQUEST = 7402;
+    private TextView networkStatus;
 
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -119,6 +124,22 @@ public final class MainActivity extends Activity {
             controls.addView(button("Close preview", () -> setPreview(false)));
             root.addView(controls);
 
+            LinearLayout network = panel();
+            network.addView(text("INTENT-GATED NETWORK", 11, MINT));
+            network.addView(text(
+                    "When you turn this lock on and approve Android's VPN prompt, Protected Skin routes IPv4 and IPv6 traffic into a local sink and discards it. It does not connect to a VPN company or forward traffic.",
+                    13, MUTED));
+            networkStatus = text("NETWORK LOCK: OFF", 15, Color.rgb(255, 202, 110));
+            networkStatus.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+            network.addView(networkStatus);
+            network.addView(button("Enable network lock", this::requestNetworkLock));
+            network.addView(button("Disable network lock", this::disableNetworkLock));
+            network.addView(text(
+                    "While enabled, internet access and data-based services are blocked, including notifications and Wi-Fi calling. Disable the lock to restore normal connectivity. Android system traffic and cellular voice behavior can vary by device and carrier.",
+                    12, Color.rgb(255, 202, 110)));
+            root.addView(network);
+
+
             LinearLayout principles = panel();
             principles.addView(text("BUILT AROUND TRUST", 11, MINT));
             principles.addView(text(
@@ -158,6 +179,7 @@ public final class MainActivity extends Activity {
 
             setContentView(scroll);
             if (state != null) setPreview(state.getBoolean("preview_open", false));
+            refreshNetworkStatus();
         } catch (RuntimeException error) {
             TextView fallback = text(
                     "Protected Skin\n\nThe dashboard could not finish loading. Please update to the latest build and try again.",
@@ -166,6 +188,52 @@ public final class MainActivity extends Activity {
             fallback.setBackgroundColor(BG);
             setContentView(fallback);
         }
+    }
+
+
+    private void requestNetworkLock() {
+        Intent permission = VpnService.prepare(this);
+        if (permission != null) {
+            startActivityForResult(permission, VPN_REQUEST);
+        } else {
+            startLockService();
+        }
+    }
+
+    private void startLockService() {
+        Intent service = new Intent(this, IntentGateVpnService.class);
+        service.setAction(IntentGateVpnService.ACTION_START);
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
+        else startService(service);
+        if (networkStatus != null) networkStatus.setText("NETWORK LOCK: STARTING");
+    }
+
+    private void disableNetworkLock() {
+        stopService(new Intent(this, IntentGateVpnService.class));
+        if (networkStatus != null) networkStatus.setText("NETWORK LOCK: OFF");
+    }
+
+    private void refreshNetworkStatus() {
+        if (networkStatus != null) {
+            boolean active = IntentGateVpnService.isActive();
+            networkStatus.setText(active ? "NETWORK LOCK: ACTIVE — ALL IP TRAFFIC BLOCKED" : "NETWORK LOCK: OFF");
+            networkStatus.setTextColor(active ? MINT : Color.rgb(255, 202, 110));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VPN_REQUEST) {
+            if (resultCode == RESULT_OK) startLockService();
+            else if (networkStatus != null) networkStatus.setText("NETWORK LOCK: NOT AUTHORIZED");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshNetworkStatus();
     }
 
     @Override
