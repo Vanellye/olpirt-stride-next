@@ -18,7 +18,6 @@ int main() {
   Policy p;
   assert(p.state() == State::Closed);
   assert(p.evaluate("sync", "endpoint-A", "metadata", 1) == Decision::Deny);
-
   assert(p.transition(Action::Preview));
   Capability c = approved_capability();
   assert(p.stage(c));
@@ -29,26 +28,24 @@ int main() {
   assert(p.evaluate("sync", "endpoint-A", "payload", 99) == Decision::Deny);
   assert(p.evaluate("delete", "endpoint-A", "metadata", 99) == Decision::Deny);
   assert(p.evaluate("sync", "endpoint-A", "metadata", 100) == Decision::Deny);
-
   assert(p.transition(Action::Freeze));
   assert(p.state() == State::Frozen);
   assert(p.evaluate("sync", "endpoint-A", "metadata", 10) == Decision::Deny);
   assert(p.transition(Action::BeginRecovery));
   assert(p.evaluate("recovery", "signed-recovery", "control", 10) ==
          Decision::NeedsApproval);
+  assert(p.evaluate("recovery", "untrusted-host", "control", 10) == Decision::Deny);
   assert(p.transition(Action::EndRecovery));
   assert(p.state() == State::Closed);
-
   Policy no_approval;
   assert(no_approval.transition(Action::Preview));
   c.explicitly_approved = false;
   assert(!no_approval.stage(c));
   assert(!no_approval.transition(Action::Approve));
   assert(no_approval.state() == State::Preview);
-
   Policy invalid;
   assert(!invalid.transition(Action::Activate));
   assert(!invalid.transition(Action::Approve));
-  std::cout << "Protected Skin policy tests: 12 assertions passed\n";
+  std::cout << "Protected Skin policy test harness: PASS\n";
   return 0;
 }
