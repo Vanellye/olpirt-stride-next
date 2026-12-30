@@ -14,6 +14,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(CTest)
 add_subdirectory(native)
 add_subdirectory(canis)
+add_subdirectory(protected_skin)
 
 if(ANDROID AND STRIDE_BUILD_ANDROID_ADAPTER)
   add_subdirectory(android)
