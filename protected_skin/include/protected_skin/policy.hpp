@@ -22,7 +22,6 @@ struct Capability {
 class Policy {
  public:
   Policy() : state_(State::Closed), has_capability_(false) {}
-
   State state() const { return state_; }
 
   bool transition(Action action) {
@@ -63,7 +62,11 @@ class Policy {
 
   Decision evaluate(const std::string& action, const std::string& destination,
                     const std::string& data_class, std::uint64_t now) const {
-    if (state_ == State::Recovery) return Decision::NeedsApproval;
+    if (state_ == State::Recovery) {
+      if (action == "recovery" && destination == "signed-recovery" &&
+          data_class == "control") return Decision::NeedsApproval;
+      return Decision::Deny;
+    }
     if (state_ != State::Active || !has_capability_) return Decision::Deny;
     if (now >= capability_.expires_at) return Decision::Deny;
     if (action != capability_.action || destination != capability_.destination ||
