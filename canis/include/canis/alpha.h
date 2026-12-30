@@ -43,6 +43,7 @@ class AlphaEngine {
   void set_memory_store(ConversationMemory* memory);
   void set_external_provider_consent(bool approved);
   void set_memory_consent(bool approved);
+  bool last_response_used_external_provider() const;
   bool delete_companion_memory(const std::string& companion_id);
   std::string converse(const CompanionProfile&, const std::string& user_text);
   void clear_session();
@@ -50,6 +51,7 @@ class AlphaEngine {
   AlphaConfig config_;
   ConversationProvider* provider_;
   ConversationMemory* memory_;
+  bool last_response_used_external_provider_;
   std::vector<ChatMessage> session_;
 };
 } }
