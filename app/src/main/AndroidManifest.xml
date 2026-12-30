@@ -7,12 +7,8 @@
         <service
             android:name=".IntentGateVpnService"
             android:permission="android.permission.BIND_VPN_SERVICE"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:exported="false">
             <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-enabled local VPN traffic blocking; packets are discarded and never forwarded." />
         </service>
     </application>
 </manifest>
