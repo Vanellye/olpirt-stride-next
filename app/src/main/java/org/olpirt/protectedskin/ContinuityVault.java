@@ -162,8 +162,6 @@ public final class ContinuityVault {
             if (!actualDigest.equals(expectedDigest)) throw new IOException("Snapshot integrity check failed");
             String fileId = file.getName().substring(0, file.getName().length() - 4);
             return new Snapshot(new Record(fileId, path, timestamp, actualDigest, length), source);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IOException("SHA-256 unavailable", e);
         }
     }
 
