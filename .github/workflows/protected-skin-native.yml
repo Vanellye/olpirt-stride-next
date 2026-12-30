@@ -1,0 +1,21 @@
+name: Protected Skin native policy checks
+on:
+  push:
+    branches:
+      - feat/protected-skin-continuity
+  pull_request:
+    paths:
+      - "native/**"
+      - ".github/workflows/protected-skin-native.yml"
+      - "CMakeLists.txt"
+jobs:
+  native-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DSTRIDE_BUILD_TESTS=ON -DCANIS_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Run offline tests
+        run: ctest --test-dir build --output-on-failure
