@@ -37,6 +37,17 @@ public final class MainActivity extends Activity {
     root.addView(button("Close preview", () -> { preview=false; status.setText("CLOSED  /  PREVIEW ONLY"); }));
     root.addView(text("SECURITY PRINCIPLES",12,Color.rgb(107,220,195)));
     root.addView(text("• No precise location permission requested\n• No network permission requested\n• No background listener\n• No automatic connection or data sharing\n• Activation requires a later verified platform build",14,Color.WHITE));
+    root.addView(text("SOURCE CONTINUITY",12,Color.rgb(107,220,195)));
+    try {
+      ContinuityVault vault = new ContinuityVault(this);
+      int snapshots = vault.list().size();
+      root.addView(text("Local source snapshots: " + snapshots +
+          "\\nSnapshots are append-only and SHA-256 checked before recovery. " +
+          "Recovery returns source bytes for review; it never overwrites live project files.",
+          13, Color.WHITE));
+    } catch (java.io.IOException e) {
+      root.addView(text("Continuity vault unavailable: " + e.getMessage(), 13, Color.rgb(255,160,130)));
+    }
     root.addView(text("BUILD STATUS",12,Color.rgb(107,220,195)));
     root.addView(text("Interface prototype • protection services not installed • not a VPN or anonymity guarantee",12,Color.LTGRAY));
     root.addView(text("Protected Skin 0.1.0",11,Color.GRAY));
