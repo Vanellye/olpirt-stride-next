@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.olpirt.protectedskin'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.olpirt.protectedskin'
+        minSdk 26
+        targetSdk 29
+        versionCode 3
+        versionName '0.2.0'
+    }
+}
