@@ -27,20 +27,28 @@ const CompanionProfile* CompanionRegistry::find(const std::string& id) const {
   return 0;
 }
 const std::vector<CompanionProfile>& CompanionRegistry::all() const { return profiles_; }
-AlphaEngine::AlphaEngine(const AlphaConfig& c) : config_(c), provider_(0), memory_(0) {}
+AlphaEngine::AlphaEngine(const AlphaConfig& c)
+    : config_(c), provider_(0), memory_(0),
+      last_response_used_external_provider_(false) {}
 void AlphaEngine::set_external_provider(ConversationProvider* p) { provider_=p; }
 void AlphaEngine::set_memory_store(ConversationMemory* m) { memory_=m; }
 void AlphaEngine::set_external_provider_consent(bool approved) { config_.allow_external_provider=approved; }
 void AlphaEngine::set_memory_consent(bool approved) { config_.memory_consent=approved; }
+bool AlphaEngine::last_response_used_external_provider() const {
+  return last_response_used_external_provider_;
+}
 bool AlphaEngine::delete_companion_memory(const std::string& id) {
   if (!memory_ || id.empty()) return false;
   return memory_->erase(id);
 }
 std::string AlphaEngine::converse(const CompanionProfile& pet,const std::string& input) {
+  last_response_used_external_provider_ = false;
   if (input.empty()) return "I'm here when you're ready to talk.";
   std::string answer;
-  if (config_.allow_external_provider && provider_ && provider_->available())
+  if (config_.allow_external_provider && provider_ && provider_->available()) {
     answer=provider_->respond(pet,session_,input);
+    last_response_used_external_provider_ = !answer.empty();
+  }
   if (answer.empty())
     answer="Hello, I'm "+pet.name+". I can keep you company, explore ideas, and help with your next step. What would you like to talk about?";
   ChatMessage user_message={"user",input};
